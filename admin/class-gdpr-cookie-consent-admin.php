@@ -14683,6 +14683,8 @@ public function gdpr_support_request_handler() {
 					'notify_message_pdpl'                    => $new_options['notify_message_pdpl'],
 					'notify_message_pipeda'                  => $new_options['notify_message_pipeda'],
 					'notify_message_app'                     => $new_options['notify_message_app'],
+					'notify_message_default_opt_out'         => $new_options['notify_message_default_opt_out'],
+					'notify_message_pure_opt_out'            => $new_options['notify_message_pure_opt_out'],
 				)
 			),
 			200

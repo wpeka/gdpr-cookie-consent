@@ -511,7 +511,7 @@ $remaining_percentage_scan_limit = ( get_option( 'gdpr_no_of_page_scan' ) / $tot
 
 			
 					
-			<div class="notice-content-body" :style="{'gap': cookie_bar_spacing + 'px'}" style="width: 100%; flex-direction: <?php echo esc_attr($banner_layouts['c2']['direction'] == 'col' ? ($banner_structure['c2'][0] === 'bannerText' ? 'column' : 'column-reverse') : ($banner_structure['c2'][0] === 'bannerText' ? 'row' : 'row-reverse')); ?>;" :class="'notice-template-name-' + (template == 'default' || template == 'new_default' ? default_template_json : json_templates[template])?.name + ' template-' + (template == 'default' || template == 'new_default' ? default_template_json : json_templates[template])?.['static-settings']?.['layout']">
+			<div class="notice-content-body" :style="{'gap': cookie_bar_spacing + 'px'}" style="width: 100%; flex-direction: <?php echo esc_attr($banner_layouts['c2']['direction'] == 'col' ? ($banner_structure['c2'][0] === 'bannerText' ? 'column' : 'column-reverse') : ($banner_structure['c2'][0] === 'bannerText' ? 'row' : 'row-reverse')); ?>;<?php echo $banner_layouts['c2']['direction'] == 'row' ? ' align-items: center;' : ''; ?>" :class="'notice-template-name-' + (template == 'default' || template == 'new_default' ? default_template_json : json_templates[template])?.name + ' template-' + (template == 'default' || template == 'new_default' ? default_template_json : json_templates[template])?.['static-settings']?.['layout']">
 				<div style="display: flex; flex-direction: column; gap:10px;">
 					<p :style="{
 						'color': cookie_text_color,
@@ -915,13 +915,29 @@ $remaining_percentage_scan_limit = ( get_option( 'gdpr_no_of_page_scan' ) / $tot
 								<?php } ?>
 
 								<c-row>
-									<c-col class="col-sm-4"><label><?php esc_html_e( 'Restrict Pages and/or Posts', 'gdpr-cookie-consent' ); ?> <tooltip text="<?php esc_attr_e( 'Restrict Pages and/or Posts during scanning of your website for cookies.', 'gdpr-cookie-consent' ); ?>"></tooltip></label></c-col>
+								<c-col class="col-sm-4"><label><?php esc_html_e( 'Restrict Pages and/or Posts', 'gdpr-cookie-consent' ); ?> <tooltip text="<?php esc_attr_e( 'Restrict Pages and/or Posts during scanning of your website for cookies.', 'gdpr-cookie-consent' ); ?>"></tooltip>
+									<a href="https://wplegalpages.com/pricing?utm_source=wp_cookie_consent&utm_medium=font&utm_campaign=plugin_upgrade" style="margin-left:5px;vertical-align:middle" class="probadge bg-badge">
+										<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 640 640" fill="#f5af2f">
+											<path d="M345 151.2C354.2 143.9 360 132.6 360 120C360 97.9 342.1 80 320 80C297.9 80 280 97.9 280 120C280 132.6 285.9 143.9 295 151.2L226.6 258.8C216.6 274.5 195.3 278.4 180.4 267.2L120.9 222.7C125.4 216.3 128 208.4 128 200C128 177.9 110.1 160 88 160C65.9 160 48 177.9 87.2 240L119.8 457.5C124.5 488.8 151.4 512 183.1 512L456.9 512C488.6 512 515.5 488.8 520.2 457.5L552.8 240C574.5 239.6 592 221.8 592 200C592 177.9 574.1 160 552 160C529.9 160 512 177.9 512 200C512 208.4 514.6 216.3 519.1 222.7L459.7 267.3C444.8 278.5 423.5 274.6 413.5 258.9L345 151.2z"/>
+											<path d="M180 550H460" fill="none" stroke="#f5af2f" stroke-width="28" stroke-linecap="round"/>
+										</svg>
+									</a>
+								</label></c-col>
 									<c-col class="col-sm-8">
-										<v-select  placeholder="Select Pages and Posts" id="gdpr-cookie-consent-restrict-posts" :reduce="label => label.code" class="form-group" :options="list_of_contents" multiple v-model="restrict_array" @input="onPostsSelect"></v-select>
-										<input type="hidden" name="gcc-restrict-posts" v-model="restrict_posts">
+										<?php if ( !$is_user_connected || empty($is_user_connected) || $api_user_plan === 'free' ) : ?>
+											<div class="gdpr-disabled-restrict-posts-integration">
+												<v-select placeholder="Select Pages and Posts" id="gdpr-cookie-consent-restrict-posts" :reduce="label => label.code" class="form-group" :options="list_of_contents" multiple v-model="restrict_array" disabled></v-select>
+												<input type="hidden" name="gcc-restrict-posts" v-model="restrict_posts">
+												<p class="gdpr-restrict_page-gdpr">
+													<?php esc_html_e( 'To enable this feature, connect to your pro account', 'gdpr-cookie-consent' ); ?>
+												</p>
+											</div>
+										<?php else : ?>
+											<v-select placeholder="Select Pages and Posts" id="gdpr-cookie-consent-restrict-posts" :reduce="label => label.code" class="form-group" :options="list_of_contents" multiple v-model="restrict_array" @input="onPostsSelect"></v-select>
+											<input type="hidden" name="gcc-restrict-posts" v-model="restrict_posts">
+										<?php endif; ?>
 									</c-col>
 								</c-row>
-
 
 								<c-row>
 									<c-col class="col-sm-4"><label><?php esc_html_e( 'Banner Initialization', 'gdpr-cookie-consent' ); ?> <tooltip text="<?php esc_attr_e( 'Control when the cookie banner should appear, immediately on page load or after user interaction.', 'gdpr-cookie-consent'); ?>"></tooltip></label></c-col>
@@ -1950,9 +1966,14 @@ $remaining_percentage_scan_limit = ( get_option( 'gdpr_no_of_page_scan' ) / $tot
 											<div class="gdpr-pro-label"><div class="gdpr-pro-label-text">Pro</div></div>
 										</c-col>
 										<c-col class="col-sm-8">
+											<div class="gdpr-disabled-font-integration">
 											<v-select disabled class="form-group" id="gdpr-cookie-font" :reduce="label => label.code" :options="font_options" v-model="cookie_font">
 											</v-select>
 											<input type="hidden" name="gdpr-cookie-font" v-model="cookie_font">
+											<p class="gdpr-font-message">
+												<?php esc_html_e( 'To enable this feature, upgrade to a pro plan', 'gdpr-cookie-consent' ); ?>
+											</p>
+										</div>
 										</c-col>
 									</c-row>
 								<?php endif ?>
@@ -1961,11 +1982,31 @@ $remaining_percentage_scan_limit = ( get_option( 'gdpr_no_of_page_scan' ) / $tot
 							} else {
 								?>
 									<c-row>
-										<c-col class="col-sm-4"><label><?php esc_html_e( 'Font', 'gdpr-cookie-consent' ); ?></label></c-col>
+										<c-col class="col-sm-4">
+											<label>
+												<?php esc_html_e( 'Font', 'gdpr-cookie-consent' ); ?>
+												<a style="margin-left:5px;vertical-align:bottom" class="probadge bg-badge">
+													<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 640 640" fill="#f5af2f">
+														<path d="M345 151.2C354.2 143.9 360 132.6 360 120C360 97.9 342.1 80 320 80C297.9 80 280 97.9 280 120C280 132.6 285.9 143.9 295 151.2L226.6 258.8C216.6 274.5 195.3 278.4 180.4 267.2L120.9 222.7C125.4 216.3 128 208.4 128 200C128 177.9 110.1 160 88 160C65.9 160 48 177.9 87.2 240L119.8 457.5C124.5 488.8 151.4 512 183.1 512L456.9 512C488.6 512 515.5 488.8 520.2 457.5L552.8 240C574.5 239.6 592 221.8 592 200C592 177.9 574.1 160 552 160C529.9 160 512 177.9 512 200C512 208.4 514.6 216.3 519.1 222.7L459.7 267.3C444.8 278.5 423.5 274.6 413.5 258.9L345 151.2z"/>
+														<path d="M180 550H460" fill="none" stroke="#f5af2f" stroke-width="28" stroke-linecap="round"/>
+													</svg>
+												</a>
+											</label>
+										</c-col>
 										<c-col class="col-sm-8">
-											<v-select class="form-group" id="gdpr-cookie-font" :reduce="label => label.code" :options="font_options" v-model="cookie_font">
+											<?php if ( !$is_user_connected || empty($is_user_connected) || $api_user_plan === 'free' ) : ?>
+											<div class="gdpr-disabled-font-integration">
+											<v-select disabled class="form-group" id="gdpr-cookie-font" :reduce="label => label.code" :options="font_options" v-model="cookie_font">
 											</v-select>
 											<input type="hidden" name="gdpr-cookie-font" v-model="cookie_font">
+											<p class="gdpr-font-message">
+												<?php esc_html_e( 'To enable this feature, upgrade to a pro plan', 'gdpr-cookie-consent' ); ?>
+											</p>
+										</div>
+										<?php else : ?>
+												<v-select class="form-group" id="gdpr-cookie-font" :reduce="label => label.code" :options="font_options" v-model="cookie_font"></v-select>
+												<input type="hidden" name="gdpr-cookie-font" v-model="cookie_font">
+											<?php endif; ?>
 										</c-col>
 									</c-row>
 								<?php } ?>
@@ -11429,8 +11470,21 @@ $remaining_percentage_scan_limit = ( get_option( 'gdpr_no_of_page_scan' ) / $tot
 							do_action( 'gdpr_custom_css' );
 						} else {
 							?>
+									<div class="gdpr-disabled-custom-css-integration">
 										<c-row>
-											<c-col class="col-sm-32"><div id="gdpr-cookie-consent-settings-cookie-notice"><?php esc_html_e( 'Add Your Custom CSS', 'gdpr-cookie-consent' ); ?></div></c-col>
+										<c-col class="col-sm-32">
+											<div id="gdpr-cookie-consent-settings-cookie-notice"><?php esc_html_e( 'Add Your Custom CSS', 'gdpr-cookie-consent' ); ?>
+												<a style="margin-left:5px;" class="probadge bg-badge">
+													<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 640 640" fill="#f5af2f">
+														<path d="M345 151.2C354.2 143.9 360 132.6 360 120C360 97.9 342.1 80 320 80C297.9 80 280 97.9 280 120C280 132.6 285.9 143.9 295 151.2L226.6 258.8C216.6 274.5 195.3 278.4 180.4 267.2L120.9 222.7C125.4 216.3 128 208.4 128 200C128 177.9 110.1 160 88 160C65.9 160 48 177.9 87.2 240L119.8 457.5C124.5 488.8 151.4 512 183.1 512L456.9 512C488.6 512 515.5 488.8 520.2 457.5L552.8 240C574.5 239.6 592 221.8 592 200C592 177.9 574.1 160 552 160C529.9 160 512 177.9 512 200C512 208.4 514.6 216.3 519.1 222.7L459.7 267.3C444.8 278.5 423.5 274.6 413.5 258.9L345 151.2z"/>
+														<path d="M180 550H460" fill="none" stroke="#f5af2f" stroke-width="28" stroke-linecap="round"/>
+													</svg>
+												</a>
+												<p class="gdpr-custom-css-message">
+													<?php esc_html_e( 'To enable this feature, upgrade to a pro plan', 'gdpr-cookie-consent' ); ?>
+												</p>
+											</div>
+										</c-col>
 										</c-row>
 										<c-col class="col-sm-12" style="padding-left:0px;">
 											<aceeditor
@@ -11455,16 +11509,67 @@ $remaining_percentage_scan_limit = ( get_option( 'gdpr_no_of_page_scan' ) / $tot
 												@keydown.native.stop
 											/>
 										</c-col>
+								</div>
 							<?php
 						}
 					} else {
 						?>
+						<?php if ( !$is_user_connected || empty($is_user_connected) || $api_user_plan === 'free' ) : ?>
+						<div class="gdpr-disabled-custom-css-integration">
 						<c-row>
-							<c-col class="col-sm-32"><div id="gdpr-cookie-consent-settings-cookie-notice"><?php esc_html_e( 'Add Your Custom CSS', 'gdpr-cookie-consent' ); ?></div></c-col>
+							<c-col class="col-sm-32"><div id="gdpr-cookie-consent-settings-cookie-notice"><?php esc_html_e( 'Add Your Custom CSS', 'gdpr-cookie-consent' ); ?>
+								<a style="margin-left:5px;" class="probadge bg-badge">
+									<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 640 640" fill="#f5af2f">
+										<path d="M345 151.2C354.2 143.9 360 132.6 360 120C360 97.9 342.1 80 320 80C297.9 80 280 97.9 280 120C280 132.6 285.9 143.9 295 151.2L226.6 258.8C216.6 274.5 195.3 278.4 180.4 267.2L120.9 222.7C125.4 216.3 128 208.4 128 200C128 177.9 110.1 160 88 160C65.9 160 48 177.9 87.2 240L119.8 457.5C124.5 488.8 151.4 512 183.1 512L456.9 512C488.6 512 515.5 488.8 520.2 457.5L552.8 240C574.5 239.6 592 221.8 592 200C592 177.9 574.1 160 552 160C529.9 160 512 177.9 512 200C512 208.4 514.6 216.3 519.1 222.7L459.7 267.3C444.8 278.5 423.5 274.6 413.5 258.9L345 151.2z"/>
+										<path d="M180 550H460" fill="none" stroke="#f5af2f" stroke-width="28" stroke-linecap="round"/>
+									</svg>
+								</a>
+								<p class="gdpr-custom-css-message">
+									<?php esc_html_e( 'To enable this feature, upgrade to a pro plan', 'gdpr-cookie-consent' ); ?>
+								</p>
+						</div></c-col>
 						</c-row>
 						<c-col class="col-sm-12" style="padding-left:0px;">
 							<aceeditor
 								id = "aceEditor"
+								name="gdpr_css_text_field"
+								v-model="gdpr_css_text"
+								@init="editorInit"
+								lang="css"
+								theme="monokai"
+								width="100%"
+								height="300px"
+								:options="{
+									enableBasicAutocompletion: true,
+									enableLiveAutocompletion: true,
+									fontSize: 14,
+									readOnly: true,
+									highlightActiveLine: true,
+									enableSnippets: true,
+									showLineNumbers: true,
+									tabSize: 2,
+									showPrintMargin: false,
+									showGutter: true,
+								}"
+								@keydown.native.stop
+							/>
+						</c-col>
+					</div>
+
+					<?php else : ?>
+						<c-row>
+							<c-col class="col-sm-32"><div id="gdpr-cookie-consent-settings-cookie-notice"><?php esc_html_e( 'Add Your Custom CSS', 'gdpr-cookie-consent' ); ?>
+						 <a style="margin-left:5px;" class="probadge bg-badge">
+								<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 640 640" fill="#f5af2f">
+									<path d="M345 151.2C354.2 143.9 360 132.6 360 120C360 97.9 342.1 80 320 80C297.9 80 280 97.9 280 120C280 132.6 285.9 143.9 295 151.2L226.6 258.8C216.6 274.5 195.3 278.4 180.4 267.2L120.9 222.7C125.4 216.3 128 208.4 128 200C128 177.9 110.1 160 88 160C65.9 160 48 177.9 87.2 240L119.8 457.5C124.5 488.8 151.4 512 183.1 512L456.9 512C488.6 512 515.5 488.8 520.2 457.5L552.8 240C574.5 239.6 592 221.8 592 200C592 177.9 574.1 160 552 160C529.9 160 512 177.9 512 200C512 208.4 514.6 216.3 519.1 222.7L459.7 267.3C444.8 278.5 423.5 274.6 413.5 258.9L345 151.2z"/>
+									<path d="M180 550H460" fill="none" stroke="#f5af2f" stroke-width="28" stroke-linecap="round"/>
+								</svg>
+							</a>
+						</div></c-col>
+						</c-row>
+						<c-col class="col-sm-12" style="padding-left:0px;">
+							<aceeditor
+								id="aceEditor"
 								name="gdpr_css_text_field"
 								v-model="gdpr_css_text"
 								@init="editorInit"
@@ -11486,6 +11591,7 @@ $remaining_percentage_scan_limit = ( get_option( 'gdpr_no_of_page_scan' ) / $tot
 								@keydown.native.stop
 							/>
 						</c-col>
+					<?php endif; ?>
 						<?php
 					}
 					?>
