@@ -393,18 +393,21 @@ class Gdpr_Cookie_Consent_Cookie_Custom {
 			'data'  => array(),
 		);
 
-		$count_arr = $wpdb->get_row( 'SELECT COUNT(id_gdpr_cookie_post_cookies) AS ttnum FROM `' . $wpdb->prefix . 'gdpr_cookie_post_cookies`', ARRAY_A ); // db call ok; no-cache ok.
-		if ( $count_arr ) {
-			$out['total'] = $count_arr['ttnum'];
-		}
-
 		if ( $limit > 0 ) {
+			$count_arr = $wpdb->get_row( 'SELECT COUNT(id_gdpr_cookie_post_cookies) AS ttnum FROM `' . $wpdb->prefix . 'gdpr_cookie_post_cookies`', ARRAY_A ); // db call ok; no-cache ok.
+			if ( $count_arr ) {
+				$out['total'] = (int) $count_arr['ttnum'];
+			}
 			$data_arr = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM `' . $wpdb->prefix . 'gdpr_cookie_post_cookies` ORDER BY id_gdpr_cookie_post_cookies DESC LIMIT %d, %d', array( $offset, $limit ) ), ARRAY_A ); // db call ok; no-cache ok.
 		} else {
 			$data_arr = $wpdb->get_results( 'SELECT * FROM `' . $wpdb->prefix . 'gdpr_cookie_post_cookies` ORDER BY id_gdpr_cookie_post_cookies DESC', ARRAY_A ); // db call ok; no-cache ok.
 		}
 		if ( $data_arr ) {
 			$out['data'] = $data_arr;
+		}
+		if ( $limit <= 0 ) {
+			// Every row was fetched, so no separate COUNT is needed.
+			$out['total'] = count( $out['data'] );
 		}
 		return $out;
 	}

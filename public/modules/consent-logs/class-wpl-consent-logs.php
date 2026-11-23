@@ -31,6 +31,13 @@ class WPL_Consent_Logs extends WP_List_Table {
 	 */
 	const PAGED_ARG = 'wpl_cl_paged';
 
+	/**
+	 * Page number used instead of the query arg once it is known to be past the last page.
+	 *
+	 * @var int|null
+	 */
+	private $clamped_paged = null;
+
 
 	/**
 	 * Number of items per page.
@@ -316,6 +323,9 @@ class WPL_Consent_Logs extends WP_List_Table {
 	 * @since 3.0.0
 	 */
 	public function get_paged() {
+		if ( null !== $this->clamped_paged ) {
+			return $this->clamped_paged;
+		}
 		return isset( $_GET[ self::PAGED_ARG ] ) ? max( 1, absint( $_GET[ self::PAGED_ARG ] ) ) : 1; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only pagination arg, cast with absint().
 	}
 
@@ -529,6 +539,11 @@ class WPL_Consent_Logs extends WP_List_Table {
 		$this->items           = $this->reports_data();
 		$this->total           = $this->count_requests();
 		$total_pages           = $this->per_page ? ceil( (int) $this->total / (int) $this->per_page ) : 1;
+		// An out-of-range page (e.g. a stale link after deletions) shows the last page, not an empty one.
+		if ( $total_pages > 0 && $this->get_paged() > $total_pages ) {
+			$this->clamped_paged = (int) $total_pages;
+			$this->items         = $this->reports_data();
+		}
 		$this->set_pagination_args(
 			array(
 				'total_items' => $this->total,
