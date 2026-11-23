@@ -44,11 +44,12 @@ class GDPR_Policy_Data_Table extends WP_List_Table {
 	public function display() {
 		$uri = isset( $_SERVER['REQUEST_URI'] ) ? $_SERVER['REQUEST_URI'] : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
 		$get = $_GET; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$list_uri = $uri;
 		if ( ! $this->is_current_list() ) {
-			$_SERVER['REQUEST_URI'] = remove_query_arg( array( 's', 'paged', 'orderby', 'order' ), $uri );
-			unset( $_GET['orderby'], $_GET['order'] );
+			$list_uri = remove_query_arg( array( 's', 'paged', 'orderby', 'order' ), $uri );
+			unset( $_GET['orderby'], $_GET['order'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Drops another table's sort args only; $_GET is restored below.
 		}
-		$_SERVER['REQUEST_URI'] = add_query_arg( 'wpl_list', self::LIST_ID, $_SERVER['REQUEST_URI'] );
+		$_SERVER['REQUEST_URI'] = add_query_arg( 'wpl_list', self::LIST_ID, $list_uri );
 		parent::display();
 		$_SERVER['REQUEST_URI'] = $uri;
 		$_GET                   = $get;
@@ -126,13 +127,13 @@ class GDPR_Policy_Data_Table extends WP_List_Table {
 		$input_id = $input_id . '-search-input-policy-data';
 		echo '<input type="hidden" name="wpl_list" value="' . esc_attr( self::LIST_ID ) . '" />';
 
-		if ( $this->is_current_list() && ! empty( $_REQUEST['orderby'] ) ) {
-			echo '<input type="hidden" name="orderby" value="'
-				. esc_attr( sanitize_key( wp_unslash( $_REQUEST['orderby'] ) ) ) . '" />';
+		$order_by = $this->is_current_list() && ! empty( $_REQUEST['orderby'] ) ? sanitize_key( wp_unslash( $_REQUEST['orderby'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only list view arg, sanitized.
+		if ( '' !== $order_by ) {
+			echo '<input type="hidden" name="orderby" value="' . esc_attr( $order_by ) . '" />';
 		}
-		if ( $this->is_current_list() && ! empty( $_REQUEST['order'] ) ) {
-			echo '<input type="hidden" name="order" value="'
-				. esc_attr( sanitize_key( wp_unslash( $_REQUEST['order'] ) ) ) . '" />';
+		$order = $this->is_current_list() && ! empty( $_REQUEST['order'] ) ? sanitize_key( wp_unslash( $_REQUEST['order'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only list view arg, sanitized.
+		if ( '' !== $order ) {
+			echo '<input type="hidden" name="order" value="' . esc_attr( $order ) . '" />';
 		}
 		$search = $this->get_search();
 		?>
@@ -358,7 +359,7 @@ class GDPR_Policy_Data_Table extends WP_List_Table {
 	 * @since 2.16.0
 	 */
 	public function get_paged() {
-		return $this->is_current_list() && isset( $_GET['paged'] ) ? absint( $_GET['paged'] ) : 1;
+		return $this->is_current_list() && isset( $_GET['paged'] ) ? absint( $_GET['paged'] ) : 1; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only pagination arg, cast with absint().
 	}
 
 	/**
@@ -368,7 +369,7 @@ class GDPR_Policy_Data_Table extends WP_List_Table {
 	 * @since 2.16.0
 	 */
 	public function get_search() {
-		return $this->is_current_list() && isset( $_GET['s'] ) && is_string( $_GET['s'] ) ? sanitize_text_field( wp_unslash( $_GET['s'] ) ) : false;
+		return $this->is_current_list() && isset( $_GET['s'] ) && is_string( $_GET['s'] ) ? sanitize_text_field( wp_unslash( $_GET['s'] ) ) : false; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only search filter, sanitized.
 	}
 
 
@@ -439,10 +440,8 @@ class GDPR_Policy_Data_Table extends WP_List_Table {
 		$paged   = $this->get_paged();
 		$offset  = $this->per_page * ( $paged - 1 );
 		$search  = $this->get_search();
-		$order   = $this->is_current_list() && isset( $_GET['order'] )
-			? sanitize_text_field( $_GET['order'] ) : 'DESC';
-		$orderby = $this->is_current_list() && isset( $_GET['orderby'] )
-			? sanitize_text_field( $_GET['orderby'] ) : 'id';
+		$order   = $this->is_current_list() && isset( $_GET['order'] ) ? sanitize_text_field( wp_unslash( $_GET['order'] ) ) : 'DESC'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only list view arg, sanitized.
+		$orderby = $this->is_current_list() && isset( $_GET['orderby'] ) ? sanitize_text_field( wp_unslash( $_GET['orderby'] ) ) : 'id'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only list view arg, sanitized.
 
 		$args = array(
 			'number'  => $this->per_page,

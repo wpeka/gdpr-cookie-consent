@@ -49,11 +49,12 @@ class WPL_Data_Req_Table extends WP_List_Table {
 	public function display() {
 		$uri = isset( $_SERVER['REQUEST_URI'] ) ? $_SERVER['REQUEST_URI'] : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
 		$get = $_GET; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$list_uri = $uri;
 		if ( ! $this->is_current_list() ) {
-			$_SERVER['REQUEST_URI'] = remove_query_arg( array( 's', 'paged', 'orderby', 'order' ), $uri );
-			unset( $_GET['orderby'], $_GET['order'] );
+			$list_uri = remove_query_arg( array( 's', 'paged', 'orderby', 'order' ), $uri );
+			unset( $_GET['orderby'], $_GET['order'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Drops another table's sort args only; $_GET is restored below.
 		}
-		$_SERVER['REQUEST_URI'] = add_query_arg( 'wpl_list', self::LIST_ID, $_SERVER['REQUEST_URI'] );
+		$_SERVER['REQUEST_URI'] = add_query_arg( 'wpl_list', self::LIST_ID, $list_uri );
 		parent::display();
 		$_SERVER['REQUEST_URI'] = $uri;
 		$_GET                   = $get;
