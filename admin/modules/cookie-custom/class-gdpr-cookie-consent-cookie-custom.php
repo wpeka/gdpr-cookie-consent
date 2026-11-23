@@ -394,7 +394,7 @@ class Gdpr_Cookie_Consent_Cookie_Custom {
 		);
 
 		if ( $limit > 0 ) {
-			$count_arr = $wpdb->get_row( 'SELECT COUNT(id_gdpr_cookie_post_cookies) AS ttnum FROM `' . $wpdb->prefix . 'gdpr_cookie_post_cookies`', ARRAY_A ); // db call ok; no-cache ok.
+			$count_arr = $wpdb->get_row( 'SELECT COUNT(id_gdpr_cookie_post_cookies) AS ttnum FROM `' . $wpdb->prefix . 'gdpr_cookie_post_cookies`', ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Plugin's own table; admin screen needs live data.
 			if ( $count_arr ) {
 				$out['total'] = (int) $count_arr['ttnum'];
 			}

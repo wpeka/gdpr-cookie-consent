@@ -92,13 +92,13 @@ class WPL_Data_Req_Table extends WP_List_Table {
 	public function search_box( $text, $input_id ) {
 		$input_id = $input_id . '-search-input-data-request';
 
-		$order_by = isset( $_REQUEST['orderby'] ) ? sanitize_key( wp_unslash( $_REQUEST['orderby'] ) ) : '';
+		$order_by = isset( $_REQUEST['orderby'] ) ? sanitize_key( wp_unslash( $_REQUEST['orderby'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only list view arg, sanitized.
 
 		if ( '' !== $order_by && array_key_exists( $order_by, $this->get_sortable_columns() ) ) {
 			echo '<input type="hidden" name="orderby" value="' . esc_attr( $order_by ) . '" />';
 		}
 		
-		$order = isset( $_REQUEST['order'] ) ? strtolower( sanitize_key( wp_unslash( $_REQUEST['order'] ) ) ) : '';
+		$order = isset( $_REQUEST['order'] ) ? strtolower( sanitize_key( wp_unslash( $_REQUEST['order'] ) ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only list view arg, sanitized.
 
 		if ( in_array( $order, array( 'asc', 'desc' ), true ) ) {
 			echo '<input type="hidden" name="order" value="' . esc_attr( $order ) . '" />';
@@ -299,14 +299,12 @@ class WPL_Data_Req_Table extends WP_List_Table {
 			$ids = array( $ids );
 		}
 
+		global $wpdb;
 		foreach ( $ids as $id ) {
 			if ( 'delete' === $action ) {
-				global $wpdb;
-				$wpdb->delete( $wpdb->prefix . 'wpl_data_req', array( 'ID' => intval( $id ) ) );
-				$paged = isset( $_GET[ self::PAGED_ARG ] ) ? self::PAGED_ARG . '=' . intval( $_GET[ self::PAGED_ARG ] ) : '';
+				$wpdb->delete( $wpdb->prefix . 'wpl_data_req', array( 'ID' => intval( $id ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Plugin's own table; admin action, nothing to cache.
 			} elseif ( 'reslove' === $action ) {
-				global $wpdb;
-				$wpdb->update(
+				$wpdb->update( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Plugin's own table; admin action, nothing to cache.
 					$wpdb->prefix . 'wpl_data_req',
 					array(
 						'resolved' => 1,
@@ -317,11 +315,11 @@ class WPL_Data_Req_Table extends WP_List_Table {
 		}
 		$paged = isset( $_GET[ self::PAGED_ARG ] ) ? self::PAGED_ARG . '=' . absint( $_GET[ self::PAGED_ARG ] ) : '';
 		$redirect_url = admin_url( 'admin.php?page=gdpr-cookie-consent' . ( $paged ? '&' . $paged : '' ) . '#compliance_records#data_request' );
-		if ( headers_sent() ) {
-			echo '<script>window.location.replace(' . wp_json_encode( esc_url_raw( $redirect_url ) ) . ');</script>';
-		} else {
+		if ( ! headers_sent() ) {
 			wp_safe_redirect( $redirect_url );
+			exit;
 		}
+		echo '<script>window.location.replace(' . wp_json_encode( esc_url_raw( $redirect_url ) ) . ');</script>';
 		exit;
 	}
 
@@ -404,8 +402,8 @@ class WPL_Data_Req_Table extends WP_List_Table {
 		);
 		$selected = 0;
 
-		if ( isset( $_GET['wpl_resolved_select2'] ) ) {
-			$selected = intval( $_GET['wpl_resolved_select2'] );
+		if ( isset( $_GET['wpl_resolved_select2'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only list view arg, sanitized.
+			$selected = intval( $_GET['wpl_resolved_select2'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only list view arg, sanitized.
 		}
 		// Generate a unique identifier for the select element
 		$unique_id = uniqid( 'wpl_resolved_select_' );
@@ -447,10 +445,8 @@ class WPL_Data_Req_Table extends WP_List_Table {
 		$paged   = $this->get_paged();
 		$offset  = $this->per_page * ( $paged - 1 );
 		$search  = $this->get_search();
-		$order   = isset( $_GET['order'] )
-			? sanitize_text_field( wp_unslash( $_GET['order'] ) ) : 'DESC';
-		$orderby = isset( $_GET['orderby'] )
-			? sanitize_text_field( wp_unslash( $_GET['orderby'] ) ) : 'id';
+		$order   = isset( $_GET['order'] ) ? sanitize_key( wp_unslash( $_GET['order'] ) ) : 'desc'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only list view arg, sanitized.
+		$orderby = isset( $_GET['orderby'] ) ? sanitize_key( wp_unslash( $_GET['orderby'] ) ) : 'id'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only list view arg, sanitized.
 
 		$args = array(
 			'number'  => $this->per_page,
@@ -466,8 +462,8 @@ class WPL_Data_Req_Table extends WP_List_Table {
 			$args['name'] = $search;
 		}
 
-		if ( isset( $_GET['wpl_resolved_select2'] ) ) {
-			$args['resolved'] = intval( $_GET['wpl_resolved_select2'] );
+		if ( isset( $_GET['wpl_resolved_select2'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only list view arg, sanitized.
+			$args['resolved'] = intval( $_GET['wpl_resolved_select2'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only list view arg, sanitized.
 		}
 
 		$this->args = $args;
@@ -557,7 +553,7 @@ class WPL_Data_Req_Table extends WP_List_Table {
 		global $wpdb;
 		$table_name = $wpdb->prefix . 'wpl_data_req';
 		
-		if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table_name ) ) ) !== $table_name ) {
+		if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table_name ) ) ) !== $table_name ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Plugin's own table; schema check.
 			// Table doesn't exist yet, return empty result set or handle as needed
 			return array();
 		}
@@ -583,7 +579,20 @@ class WPL_Data_Req_Table extends WP_List_Table {
 			}
 		}
 
-		$sql .= ' ORDER BY ' . sanitize_title( $args['orderby'] ) . ' ' . sanitize_title( $args['order'] );
+		// ORDER BY cannot be a placeholder, so only known columns and directions get in.
+		// Sortable columns without a database column of their own sort by date or ID.
+		$columns = array(
+			'id'           => 'ID',
+			'name'         => 'name',
+			'email'        => 'email',
+			'resolved'     => 'resolved',
+			'request_date' => 'request_date',
+			'date'         => 'request_date',
+		);
+		$orderby = isset( $args['orderby'] ) ? strtolower( (string) $args['orderby'] ) : 'id';
+		$orderby = isset( $columns[ $orderby ] ) ? $columns[ $orderby ] : 'ID';
+		$order   = ( isset( $args['order'] ) && 'asc' === strtolower( (string) $args['order'] ) ) ? 'ASC' : 'DESC';
+		$sql    .= ' ORDER BY ' . $orderby . ' ' . $order;
 		if ( isset( $args['number'] ) ) {
 			$sql .= ' LIMIT ' . intval( $args['number'] ) . ' OFFSET ' . intval( $args['offset'] );
 		}
