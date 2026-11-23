@@ -196,10 +196,7 @@
   width: 100%;
 }
 
-#gdpr-cookie-consent-bar.blue_split{
-  flex-direction: row !important;
 
-}
 
 /* WITH LOGO banner*/
 #gdpr-cookie-consent-bar.blue_split.gdpr-banner:has(.gdpr_logo_image) 
