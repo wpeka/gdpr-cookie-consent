@@ -41,15 +41,6 @@ class WPL_Data_Req_Table extends WP_List_Table {
 	}
 
 	/**
-	 * Current page number, ignoring another table's `paged`.
-	 *
-	 * @return int
-	 */
-	public function get_pagenum() {
-		return $this->is_current_list() ? parent::get_pagenum() : 1;
-	}
-
-	/**
 	 * Tag this table's pagination / sort links with its LIST_ID, and keep another
 	 * table's search, paging and sorting out of them.
 	 *
