@@ -1269,7 +1269,84 @@
     return best;
   }
 
-  function deniedRule(url) {
+  // Admin-whitelisted URL fragments, normalized on the server like the rules.
+  var whitelist = blocker.whitelist || [];
+
+  // Host and the rest (path, query) of a normalized URL; userinfo and port dropped.
+  function splitUrl(normalized) {
+    var cut = normalized.search(/[\/?#]/);
+    var authority = cut === -1 ? normalized : normalized.substr(0, cut);
+    var rest = cut === -1 ? "" : normalized.substr(cut);
+    var at = authority.lastIndexOf("@");
+    if (at !== -1) {
+      authority = authority.substr(at + 1);
+    }
+    var host = authority.replace(/:\d*$/, "").replace(/\.$/, "");
+    if (host.indexOf("www.") === 0) {
+      host = host.substr(4);
+    }
+    return [host, rest];
+  }
+
+  // Same matching as the server: the URL's host must be the entry's host or a
+  // subdomain of it, and its path must start with the entry's path, if any.
+  // Entries that are not a host name (no dot) keep the substring match.
+  function urlInWhitelist(url) {
+    var normalized = normalizeUrl(url);
+    if (!normalized) {
+      return false;
+    }
+    var parts = splitUrl(normalized);
+    for (var i = 0; i < whitelist.length; i++) {
+      var entry = whitelist[i];
+      if (!entry) {
+        continue;
+      }
+      var e = splitUrl(entry);
+      if (!e[0]) {
+        continue;
+      }
+      if (e[0].indexOf(".") === -1) {
+        if (normalized.indexOf(entry) !== -1) {
+          return true;
+        }
+        continue;
+      }
+      var host = parts[0];
+      var hostOk = host === e[0] || (host.length > e[0].length && host.substr(host.length - e[0].length - 1) === "." + e[0]);
+      if (hostOk && (!e[1] || parts[1].indexOf(e[1]) === 0)) {
+        return true;
+      }
+      // A bare file or path name ("fbevents.js") matches a whole path segment, never the query.
+      if (!e[1] && ("/" + parts[1].split(/[?#]/)[0] + "/").indexOf("/" + e[0] + "/") !== -1) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  // A srcset is whitelisted only when every candidate URL in it is.
+  function isWhitelisted(value, isSrcset) {
+    if (!whitelist.length) {
+      return false;
+    }
+    var urls = isSrcset
+      ? String(value || "").replace(/^\s+|\s+$/g, "").split(/\s*,\s*/).map(function (c) {
+          return c.split(/\s+/)[0];
+        })
+      : [value];
+    for (var i = 0; i < urls.length; i++) {
+      if (!urls[i] || !urlInWhitelist(urls[i])) {
+        return false;
+      }
+    }
+    return urls.length > 0;
+  }
+
+  function deniedRule(url, isSrcset) {
+    if (isWhitelisted(url, isSrcset)) {
+      return null;
+    }
     var rule = matchUrl(url);
     return rule && !isGranted(rule.c) ? rule : null;
   }
@@ -1292,7 +1369,7 @@
       return false;
     }
     var tag = el.tagName;
-    var rule = deniedRule(value);
+    var rule = deniedRule(value, name === "srcset");
     if (!rule) {
       return false;
     }

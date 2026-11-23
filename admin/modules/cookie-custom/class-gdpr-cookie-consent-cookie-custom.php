@@ -244,7 +244,10 @@ class Gdpr_Cookie_Consent_Cookie_Custom {
 	 * Function to return custom cookie list settings
 	 */
 	public function gdpr_settings_cookie_list_values() {
-		$post_cookie_list       = $this->get_post_cookie_list();
+		// Every row, with total = rows returned: the settings app loops to 'total' over 'data',
+		// so a capped list (100) with a full COUNT broke the whole admin app past 100 cookies.
+		$post_cookie_list          = $this->get_post_cookie_list( 0, 0 );
+		$post_cookie_list['total'] = count( $post_cookie_list['data'] );
 		$data_arr               = $this->get_categories();
 		$cookies_length         = count( $data_arr );
 		$cookie_list_keys       = array_keys( $data_arr );
@@ -390,18 +393,21 @@ class Gdpr_Cookie_Consent_Cookie_Custom {
 			'data'  => array(),
 		);
 
-		$count_arr = $wpdb->get_row( 'SELECT COUNT(id_gdpr_cookie_post_cookies) AS ttnum FROM `' . $wpdb->prefix . 'gdpr_cookie_post_cookies`', ARRAY_A ); // db call ok; no-cache ok.
-		if ( $count_arr ) {
-			$out['total'] = $count_arr['ttnum'];
-		}
-
 		if ( $limit > 0 ) {
+			$count_arr = $wpdb->get_row( 'SELECT COUNT(id_gdpr_cookie_post_cookies) AS ttnum FROM `' . $wpdb->prefix . 'gdpr_cookie_post_cookies`', ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Plugin's own table; admin screen needs live data.
+			if ( $count_arr ) {
+				$out['total'] = (int) $count_arr['ttnum'];
+			}
 			$data_arr = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM `' . $wpdb->prefix . 'gdpr_cookie_post_cookies` ORDER BY id_gdpr_cookie_post_cookies DESC LIMIT %d, %d', array( $offset, $limit ) ), ARRAY_A ); // db call ok; no-cache ok.
 		} else {
 			$data_arr = $wpdb->get_results( 'SELECT * FROM `' . $wpdb->prefix . 'gdpr_cookie_post_cookies` ORDER BY id_gdpr_cookie_post_cookies DESC', ARRAY_A ); // db call ok; no-cache ok.
 		}
 		if ( $data_arr ) {
 			$out['data'] = $data_arr;
+		}
+		if ( $limit <= 0 ) {
+			// Every row was fetched, so no separate COUNT is needed.
+			$out['total'] = count( $out['data'] );
 		}
 		return $out;
 	}

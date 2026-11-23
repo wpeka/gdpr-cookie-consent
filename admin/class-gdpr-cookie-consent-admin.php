@@ -2034,7 +2034,7 @@ class Gdpr_Cookie_Consent_Admin {
 				),
 				array( 'ID' => intval( $_GET['id'] ) )
 			);
-			$paged = isset( $_GET['paged'] ) ? 'paged=' . intval( $_GET['paged'] ) : '';
+			$paged = isset( $_GET['wpl_dr_paged'] ) ? 'wpl_dr_paged=' . absint( $_GET['wpl_dr_paged'] ) : '';
 			wp_redirect( admin_url( 'admin.php?page=gdpr-cookie-consent' . ( $paged ? '&' . $paged : '' ) . '#compliance_records#data_request' ) );
 			exit;
 			
@@ -2055,7 +2055,7 @@ class Gdpr_Cookie_Consent_Admin {
 		}
 		global $wpdb;
 		$wpdb->delete( $wpdb->prefix . 'wpl_data_req', array( 'ID' => intval( $_GET['id'] ) ) );
-		$paged = isset( $_GET['paged'] ) ? 'paged=' . intval( $_GET['paged'] ) : '';
+		$paged = isset( $_GET['wpl_dr_paged'] ) ? 'wpl_dr_paged=' . absint( $_GET['wpl_dr_paged'] ) : '';
 		wp_redirect( admin_url( 'admin.php?page=gdpr-cookie-consent' . ( $paged ? '&' . $paged : '' ) . '#compliance_records#data_request' ) );
 		exit;
 	}
@@ -13641,7 +13641,8 @@ public function gdpr_support_request_handler() {
 				'is_script_dependency_on'                  => $the_options['is_script_dependency_on'],
 				'header_dependency'                        => $the_options['header_dependency'] ?? '',
 				'footer_dependency'                        => $the_options['footer_dependency'] ?? '',
-				'whitelist_scripts'                        => get_option( 'wpl_options_custom-scripts' )['whitelist_script'],
+				// The option does not exist until a whitelist entry is first saved.
+				'whitelist_scripts'                        => get_option( 'wpl_options_custom-scripts' )['whitelist_script'] ?? null,
 
 				'show_language_as_options'				   => $show_language_as_options,
 				'lang_selected'							   => $language,
