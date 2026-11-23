@@ -189,12 +189,18 @@ class Gdpr_Cookie_Consent_Script_Blocker_Frontend extends Gdpr_Cookie_Consent_Sc
 		$src  = $processor->get_attribute( 'src' );
 		if ( is_string( $src ) && '' !== $src ) {
 			if ( $this->wpl_is_whitelisted( $src ) ) {
+				// Tell the consent core too, or it re-blocks the script in the browser.
+				$processor->set_attribute( 'data-wpl-skip', '' );
 				return;
 			}
 			$rule = $this->wpl_match_url( $src, $rules );
 		} elseif ( $can_read_text ) {
 			$text = $processor->get_modifiable_text();
-			if ( '' !== trim( $text ) && ! $this->wpl_is_whitelisted( $text ) ) {
+			if ( '' !== trim( $text ) ) {
+				if ( $this->wpl_is_whitelisted( $text ) ) {
+					$processor->set_attribute( 'data-wpl-skip', '' );
+					return;
+				}
 				$rule = $this->wpl_match_inline( $text, $rules );
 			}
 		}
@@ -233,8 +239,13 @@ class Gdpr_Cookie_Consent_Script_Blocker_Frontend extends Gdpr_Cookie_Consent_Sc
 			if ( ! is_string( $value ) || '' === $value ) {
 				continue;
 			}
+			if ( $this->wpl_is_whitelisted( $value ) ) {
+				// Leave the whole element alone, and tell the consent core to as well.
+				$processor->set_attribute( 'data-wpl-skip', '' );
+				return;
+			}
 			$found[ $attribute ] = $value;
-			if ( null === $rule && ! $this->wpl_is_whitelisted( $value ) ) {
+			if ( null === $rule ) {
 				// srcset holds several URLs; matching the whole string is enough.
 				$rule = $this->wpl_match_url( $value, $rules );
 			}
@@ -351,24 +362,40 @@ class Gdpr_Cookie_Consent_Script_Blocker_Frontend extends Gdpr_Cookie_Consent_Sc
 	 * @return bool
 	 */
 	private function wpl_is_whitelisted( $haystack ) {
-		if ( null === $this->whitelist ) {
-			$this->whitelist = array();
-			foreach ( $this->wpl_whitelisted_scripts() as $url ) {
-				if ( is_string( $url ) && '' !== trim( $url ) ) {
-					$this->whitelist[] = strtolower( trim( $url ) );
-				}
-			}
-		}
-		if ( empty( $this->whitelist ) ) {
+		$whitelist = $this->wpl_get_whitelist();
+		if ( empty( $whitelist ) ) {
 			return false;
 		}
-		$haystack = strtolower( $haystack );
-		foreach ( $this->whitelist as $url ) {
+		$haystack = strtolower( (string) $haystack );
+		foreach ( $whitelist as $url ) {
 			if ( false !== strpos( $haystack, $url ) ) {
 				return true;
 			}
 		}
 		return false;
+	}
+
+	/**
+	 * Enabled whitelist entries, normalized like the rules (lowercase, no scheme,
+	 * leading slashes or "www."), so "https://youtube.com" also matches
+	 * "https://www.youtube.com/embed/…". Cached per request; the consent core
+	 * gets the same list so it does not re-block what the server let through.
+	 *
+	 * @since 4.5.1
+	 * @return string[]
+	 */
+	public function wpl_get_whitelist() {
+		if ( null === $this->whitelist ) {
+			$this->whitelist = array();
+			foreach ( $this->wpl_whitelisted_scripts() as $url ) {
+				$url = is_string( $url ) ? self::wpl_normalize_url( $url ) : '';
+				if ( '' !== $url ) {
+					$this->whitelist[] = $url;
+				}
+			}
+			$this->whitelist = array_values( array_unique( $this->whitelist ) );
+		}
+		return $this->whitelist;
 	}
 
 	/**

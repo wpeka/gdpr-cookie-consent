@@ -410,10 +410,13 @@ class Gdpr_Cookie_Consent_Public {
 			/* translators: %s: cookie category name, rendered as a link that opens the consent banner. */
 			'placeholder' => __( 'Accept %s cookies to view the content.', 'gdpr-cookie-consent' ),
 			'rules'       => array(),
+			// Normalized whitelist fragments; elements added later whose URL contains one are never held.
+			'whitelist'   => array(),
 		);
 		if ( ! $config['on'] || ! class_exists( 'Gdpr_Cookie_Consent_Script_Blocker_Frontend' ) || null === Gdpr_Cookie_Consent_Script_Blocker_Frontend::$instance ) {
 			return $config;
 		}
+		$config['whitelist'] = Gdpr_Cookie_Consent_Script_Blocker_Frontend::$instance->wpl_get_whitelist();
 		foreach ( Gdpr_Cookie_Consent_Script_Blocker_Frontend::$instance->wpl_get_rules() as $rule ) {
 			if ( empty( $rule['urls'] ) ) {
 				continue;

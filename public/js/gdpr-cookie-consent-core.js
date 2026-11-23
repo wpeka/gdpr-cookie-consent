@@ -1269,7 +1269,23 @@
     return best;
   }
 
+  // Admin-whitelisted URL fragments, normalized on the server like the rules.
+  var whitelist = blocker.whitelist || [];
+
+  function isWhitelisted(url) {
+    var haystack = String(url || "").toLowerCase();
+    for (var i = 0; i < whitelist.length; i++) {
+      if (whitelist[i] && haystack.indexOf(whitelist[i]) !== -1) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   function deniedRule(url) {
+    if (isWhitelisted(url)) {
+      return null;
+    }
     var rule = matchUrl(url);
     return rule && !isGranted(rule.c) ? rule : null;
   }

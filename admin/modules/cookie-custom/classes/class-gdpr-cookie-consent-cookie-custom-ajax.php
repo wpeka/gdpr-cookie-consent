@@ -226,16 +226,11 @@ class Gdpr_Cookie_Consent_Cookie_Custom_Ajax extends Gdpr_Cookie_Consent_Cookie_
 			'message'   => 'An error occurred. Please refresh the page.',
 		);
 		check_admin_referer( 'gdpr_cookie_custom', 'security' );
-		global $wpdb;
-		$count_arr = $wpdb->get_row( 'SELECT COUNT(id_gdpr_cookie_post_cookies) AS ttnum FROM `' . $wpdb->prefix . 'gdpr_cookie_post_cookies`', ARRAY_A ); // db call ok; no-cache ok.
-		if ( $count_arr ) {
-			$out['total'] = $count_arr['ttnum'];
-		}
-		$data_arr = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM `' . $wpdb->prefix . 'gdpr_cookie_post_cookies` ORDER BY id_gdpr_cookie_post_cookies DESC LIMIT %d, %d', array( 0, 100 ) ), ARRAY_A ); // db call ok; no-cache ok.
-		if ( empty( $data_arr ) || $data_arr ) {
-			$out['post_list'] = $data_arr;
-			$out['response']  = true;
-		}
+		// Same contract as the initial page data: every row, total = rows returned.
+		$post_cookie_list = $this->get_post_cookie_list( 0, 0 );
+		$out['post_list'] = $post_cookie_list['data'];
+		$out['total']     = count( $post_cookie_list['data'] );
+		$out['response']  = true;
 		return $out;
 	}
 }
