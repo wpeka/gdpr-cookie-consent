@@ -189,12 +189,18 @@ class Gdpr_Cookie_Consent_Script_Blocker_Frontend extends Gdpr_Cookie_Consent_Sc
 		$src  = $processor->get_attribute( 'src' );
 		if ( is_string( $src ) && '' !== $src ) {
 			if ( $this->wpl_is_whitelisted( $src ) ) {
+				// Tell the consent core too, or it re-blocks the script in the browser.
+				$processor->set_attribute( 'data-wpl-skip', '' );
 				return;
 			}
 			$rule = $this->wpl_match_url( $src, $rules );
 		} elseif ( $can_read_text ) {
 			$text = $processor->get_modifiable_text();
-			if ( '' !== trim( $text ) && ! $this->wpl_is_whitelisted( $text ) ) {
+			if ( '' !== trim( $text ) ) {
+				if ( $this->wpl_is_inline_whitelisted( $text, $rules ) ) {
+					$processor->set_attribute( 'data-wpl-skip', '' );
+					return;
+				}
 				$rule = $this->wpl_match_inline( $text, $rules );
 			}
 		}
@@ -226,20 +232,32 @@ class Gdpr_Cookie_Consent_Script_Blocker_Frontend extends Gdpr_Cookie_Consent_Sc
 			}
 		}
 
-		$rule  = null;
-		$found = array();
+		$rule            = null;
+		$found           = array();
+		$all_whitelisted = true;
 		foreach ( self::URL_ATTRIBUTES[ $tag ] as $attribute ) {
 			$value = $processor->get_attribute( $attribute );
 			if ( ! is_string( $value ) || '' === $value ) {
 				continue;
 			}
+			// Every URL attribute is moved if the element is held, whitelisted or not,
+			// so a whitelisted srcset cannot carry a blocked src past the blocker.
 			$found[ $attribute ] = $value;
-			if ( null === $rule && ! $this->wpl_is_whitelisted( $value ) ) {
+			if ( $this->wpl_is_whitelisted( $value, 'srcset' === $attribute ) ) {
+				continue;
+			}
+			$all_whitelisted = false;
+			if ( null === $rule ) {
 				// srcset holds several URLs; matching the whole string is enough.
 				$rule = $this->wpl_match_url( $value, $rules );
 			}
 		}
 		if ( null === $rule ) {
+			if ( $found && $all_whitelisted ) {
+				// Only when every URL on the element is whitelisted is it left alone,
+				// and the consent core told to do the same.
+				$processor->set_attribute( 'data-wpl-skip', '' );
+			}
 			return;
 		}
 
@@ -345,30 +363,177 @@ class Gdpr_Cookie_Consent_Script_Blocker_Frontend extends Gdpr_Cookie_Consent_Sc
 	}
 
 	/**
-	 * Whether the URL or script text contains a whitelisted fragment.
+	 * Whether a URL attribute value is whitelisted.
 	 *
-	 * @param string $haystack URL or script text.
+	 * Entries match on host and path boundaries: "youtube.com" matches
+	 * youtube.com and its subdomains, never "tracker.example/?ref=youtube.com".
+	 * A srcset is whitelisted only when every candidate URL in it is.
+	 *
+	 * @param string $value     Attribute value.
+	 * @param bool   $is_srcset Whether the value is a srcset list.
 	 * @return bool
 	 */
-	private function wpl_is_whitelisted( $haystack ) {
-		if ( null === $this->whitelist ) {
-			$this->whitelist = array();
-			foreach ( $this->wpl_whitelisted_scripts() as $url ) {
-				if ( is_string( $url ) && '' !== trim( $url ) ) {
-					$this->whitelist[] = strtolower( trim( $url ) );
-				}
-			}
-		}
-		if ( empty( $this->whitelist ) ) {
+	private function wpl_is_whitelisted( $value, $is_srcset = false ) {
+		$whitelist = $this->wpl_get_whitelist();
+		if ( empty( $whitelist ) ) {
 			return false;
 		}
-		$haystack = strtolower( $haystack );
-		foreach ( $this->whitelist as $url ) {
-			if ( false !== strpos( $haystack, $url ) ) {
+		$urls = $is_srcset ? self::wpl_srcset_urls( $value ) : array( (string) $value );
+		if ( empty( $urls ) ) {
+			return false;
+		}
+		foreach ( $urls as $url ) {
+			if ( ! self::wpl_url_in_whitelist( $url, $whitelist ) ) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/**
+	 * Whether an inline script is whitelisted: it must load from a whitelisted
+	 * URL, and no other URL in it may match a blocking rule. Mentioning a
+	 * whitelisted domain in text or in another URL's query string is not enough.
+	 *
+	 * @param string $text  Script text.
+	 * @param array  $rules Rules.
+	 * @return bool
+	 */
+	private function wpl_is_inline_whitelisted( $text, $rules ) {
+		$whitelist = $this->wpl_get_whitelist();
+		if ( empty( $whitelist ) ) {
+			return false;
+		}
+		$whitelisted = false;
+		foreach ( self::wpl_inline_urls( $text ) as $url ) {
+			if ( self::wpl_url_in_whitelist( $url, $whitelist ) ) {
+				$whitelisted = true;
+			} elseif ( null !== $this->wpl_match_url( $url, $rules ) ) {
+				return false;
+			}
+		}
+		return $whitelisted;
+	}
+
+	/**
+	 * Absolute or protocol-relative URLs found in script text.
+	 *
+	 * @param string $text Script text.
+	 * @return string[]
+	 */
+	public static function wpl_inline_urls( $text ) {
+		// JSON-escaped slashes, as in wp_json_encode() output.
+		$text = str_replace( '\\/', '/', (string) $text );
+		if ( ! preg_match_all( '#(?:[a-z][a-z0-9+.-]*:)?//[^\s"\'`<>()\\\\,;]+#i', $text, $matches ) ) {
+			return array();
+		}
+		return $matches[0];
+	}
+
+	/**
+	 * Candidate URLs of a srcset value.
+	 *
+	 * @param string $srcset srcset value.
+	 * @return string[]
+	 */
+	public static function wpl_srcset_urls( $srcset ) {
+		$urls = array();
+		foreach ( preg_split( '/\s*,\s*/', trim( (string) $srcset ) ) as $candidate ) {
+			$parts = preg_split( '/\s+/', trim( $candidate ) );
+			if ( '' !== $parts[0] ) {
+				$urls[] = $parts[0];
+			}
+		}
+		return $urls;
+	}
+
+	/**
+	 * Whether a URL falls under one of the normalized whitelist entries.
+	 *
+	 * The URL's host must equal the entry's host or be a subdomain of it, and,
+	 * when the entry has a path, the URL's path must start with it. A bare
+	 * entry ("fbevents.js") also matches a whole path segment. Entries that
+	 * are not a host name (no dot) keep the legacy substring match.
+	 * The consent core (gdpr-cookie-consent-core.js) matches the same way.
+	 *
+	 * @param string   $url       URL.
+	 * @param string[] $whitelist Normalized entries.
+	 * @return bool
+	 */
+	public static function wpl_url_in_whitelist( $url, $whitelist ) {
+		$normalized = self::wpl_normalize_url( $url );
+		if ( '' === $normalized ) {
+			return false;
+		}
+		list( $host, $path ) = self::wpl_split_url( $normalized );
+		foreach ( $whitelist as $entry ) {
+			list( $entry_host, $entry_path ) = self::wpl_split_url( $entry );
+			if ( '' === $entry_host ) {
+				continue;
+			}
+			if ( false === strpos( $entry_host, '.' ) ) {
+				if ( false !== strpos( $normalized, $entry ) ) {
+					return true;
+				}
+				continue;
+			}
+			$host_ok = $host === $entry_host
+				|| ( strlen( $host ) > strlen( $entry_host ) && '.' . $entry_host === substr( $host, -1 - strlen( $entry_host ) ) );
+			if ( $host_ok && ( '' === $entry_path || 0 === strpos( $path, $entry_path ) ) ) {
+				return true;
+			}
+			// A bare file or path name ("fbevents.js") matches a whole segment of the
+			// URL's path, never its query string.
+			if ( '' === $entry_path && false !== strpos( '/' . substr( $path, 0, strcspn( $path, '?#' ) ) . '/', '/' . $entry_host . '/' ) ) {
 				return true;
 			}
 		}
 		return false;
+	}
+
+	/**
+	 * Split a normalized URL (no scheme or leading slashes) into host and the rest.
+	 * Userinfo ("user@") and the port are dropped from the host.
+	 *
+	 * @param string $normalized Normalized URL.
+	 * @return array{0:string,1:string} Host, and path with query.
+	 */
+	private static function wpl_split_url( $normalized ) {
+		$cut       = strcspn( $normalized, '/?#' );
+		$authority = substr( $normalized, 0, $cut );
+		$rest      = (string) substr( $normalized, $cut );
+		$at        = strrpos( $authority, '@' );
+		if ( false !== $at ) {
+			$authority = substr( $authority, $at + 1 );
+		}
+		$host = preg_replace( '/:\d*$/', '', $authority );
+		if ( 0 === strpos( $host, 'www.' ) ) {
+			$host = substr( $host, 4 );
+		}
+		return array( rtrim( (string) $host, '.' ), $rest );
+	}
+
+	/**
+	 * Enabled whitelist entries, normalized like the rules (lowercase, no scheme,
+	 * leading slashes or "www."), so "https://youtube.com" also matches
+	 * "https://www.youtube.com/embed/…". Cached per request; the consent core
+	 * gets the same list so it does not re-block what the server let through.
+	 *
+	 * @since 4.5.1
+	 * @return string[]
+	 */
+	public function wpl_get_whitelist() {
+		if ( null === $this->whitelist ) {
+			$this->whitelist = array();
+			foreach ( $this->wpl_whitelisted_scripts() as $url ) {
+				$url = is_string( $url ) ? self::wpl_normalize_url( $url ) : '';
+				if ( '' !== $url ) {
+					$this->whitelist[] = $url;
+				}
+			}
+			$this->whitelist = array_values( array_unique( $this->whitelist ) );
+		}
+		return $this->whitelist;
 	}
 
 	/**
