@@ -316,7 +316,7 @@ class WPL_Consent_Logs extends WP_List_Table {
 	 * @since 3.0.0
 	 */
 	public function get_paged() {
-		return isset( $_GET[ self::PAGED_ARG ] ) ? max( 1, absint( $_GET[ self::PAGED_ARG ] ) ) : 1;
+		return isset( $_GET[ self::PAGED_ARG ] ) ? max( 1, absint( $_GET[ self::PAGED_ARG ] ) ) : 1; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only pagination arg, cast with absint().
 	}
 
 	/**
@@ -372,7 +372,7 @@ class WPL_Consent_Logs extends WP_List_Table {
 	 * @since 3.0.0
 	 */
 	public function get_search() {
-		return ! empty( $_GET['wpl_cl_s'] ) ? sanitize_text_field( wp_unslash( $_GET['wpl_cl_s'] ) ) : false;
+		return ! empty( $_GET['wpl_cl_s'] ) ? sanitize_text_field( wp_unslash( $_GET['wpl_cl_s'] ) ) : false; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only search filter, sanitized; output escaped and queries prepared.
 	}
 
 	/**
