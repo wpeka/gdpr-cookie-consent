@@ -1482,7 +1482,7 @@ class Gdpr_Cookie_Consent_Public {
 			}
 
 			
-			// On a WPML translated view (e.g. /fr/) WPML provides the banner texts, so neither the
+			// On a WPML/Polylang translated view (e.g. /fr/) it provides the banner texts, so neither the
 			// selected banner language nor the dynamic (browser) language is applied there.
 			$wpml_language      = Gdpr_Cookie_Consent::gdpr_get_wpml_translated_language();
 			$is_dynamic_lang_on = isset( $the_options['is_dynamic_lang_on'] ) && true === $this->convert_boolean( $the_options['is_dynamic_lang_on'] );
