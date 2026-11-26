@@ -64,10 +64,6 @@ if ( 'free' === $api_user_plan ) {
 	$scan_limit     = get_transient( 'gdpr_monthly_scan_limit_exhausted' );
 	$scan_limit_int = (int) $scan_limit; 
 	$gdpr_monthly_scan_percent = ( ( $scan_limit_int ) / 5 ) * 100;
-} else if ( '3sites' === strtolower( $api_user_plan ) ) {
-	$scan_limit     = get_transient( 'gdpr_monthly_scan_limit_exhausted' );
-	$scan_limit_int = (int) $scan_limit; 
-	$gdpr_monthly_scan_percent = ( ( $scan_limit_int ) / 50 ) * 100;
 }
 
 $gdpr_monthly_page_views         = Gdpr_Cookie_Consent_Page_Views::get_monthly_views();
@@ -317,8 +313,6 @@ $total_steps = 2;
 														class="go-to-dashboard-btn"
 														<?php if(($is_user_connected==true && $api_user_plan=='free') || !$is_user_connected):?>
 															onclick="window.open('<?php echo esc_url( 'https://app.wplegalpages.com/pricing' ); ?>', '_blank');"
-														<?php elseif ($is_user_connected==true && ($api_user_plan=='3sites' || $api_user_plan=='3Sites')): ?>
-															onclick="window.open('<?php echo esc_url( 'https://app.wplegalpages.com/app/active-plans' ); ?>', '_blank');"
 														<?php endif?>
 													>
 															<?php esc_html_e("Upgrade Plan", "gdpr-cookie-consent")?>

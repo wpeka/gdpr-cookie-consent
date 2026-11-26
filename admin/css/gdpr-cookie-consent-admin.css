@@ -2601,10 +2601,9 @@ input[type="search"]:focus {
   background: rgba(0, 89, 179, 1);
 }
 .gdpr-left-field input[type="radio"]:checked::before {
-  background-color: var(--orange-50);
   margin: 0;
-  width: 10px;
-  height: 10px;
+  width: 0;
+  height: 0;
   border: none;
   position: relative;
   top: 4px;
@@ -8231,9 +8230,16 @@ button.btn.gdpr-renew-now-btn.pro,
 .select-countries-dropdown .vs__dropdown-option {
   border-bottom: 1px solid var(--gray-200) !important;
 }
+.gdpr-disabled-custom-css-integration {
+    position: relative;
+}
+
 .gdpr-eu_visitors_message-gdpr,
 .gdpr-law_region_visitors_message-gdpr,
 .gdpr-gacm_message-gdpr,
+.gdpr-restrict_page-gdpr,
+.gdpr-custom-css-message,
+.gdpr-font-message,
 .gdpr-gcm_message-gdpr,
 .gdpr-cookie-scanning-limit-exhaust-monthly-free-notice,
 .gdpr-cookie-scanning-available-in-notice,
@@ -8260,7 +8266,10 @@ button.btn.gdpr-renew-now-btn.pro,
 .gdpr-disabled-cookie-notice-integration:hover .gdpr-cookie_notice_message,
 .gdpr-disabled-show-credits:hover .gdpr-show_credits_message,
 .gdpr-disabled-export-settings:hover .gdpr-export-message,
-.gdpr-disabled-import-settings:hover .gdpr-import-message{
+.gdpr-disabled-import-settings:hover .gdpr-import-message,
+.gdpr-disabled-restrict-posts-integration:hover .gdpr-restrict_page-gdpr,
+.gdpr-disabled-custom-css-integration:hover .gdpr-custom-css-message,
+.gdpr-disabled-font-integration:hover .gdpr-font-message {
     display: block;
 }
 
@@ -8294,6 +8303,9 @@ display: block !important;
 .gdpr-eu_visitors_message-both-ccpa,
 .gdpr-show_credits_message,
 .gdpr-export-message,
+.gdpr-custom-css-message,
+.gdpr-font-message,
+.gdpr-restrict_page-gdpr,
 .gdpr-import-message {
   position: absolute;
   text-wrap: nowrap;
@@ -12898,4 +12910,22 @@ div#gdpr-scan-history {
 	display: flex;
 	align-items: center;
 	gap: 12px;
+}
+.gdpr-disabled-custom-css-integration #aceEditor {
+    pointer-events: none;
+}
+.gdpr-disabled-custom-css-integration #gdpr-cookie-consent-settings-cookie-notice {
+    display: flex;
+    align-items: center;
+}
+
+.gdpr-custom-css-message {
+    display: none;
+    margin-left: 20%;
+    white-space: nowrap;
+    margin-top: 20px;
+}
+
+.gdpr-disabled-custom-css-integration #gdpr-cookie-consent-settings-cookie-notice:hover .gdpr-custom-css-message {
+    display: inline;
 }

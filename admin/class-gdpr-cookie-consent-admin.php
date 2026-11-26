@@ -2034,7 +2034,7 @@ class Gdpr_Cookie_Consent_Admin {
 				),
 				array( 'ID' => intval( $_GET['id'] ) )
 			);
-			$paged = isset( $_GET['paged'] ) ? 'paged=' . intval( $_GET['paged'] ) : '';
+			$paged = isset( $_GET['wpl_dr_paged'] ) ? 'wpl_dr_paged=' . absint( $_GET['wpl_dr_paged'] ) : '';
 			wp_redirect( admin_url( 'admin.php?page=gdpr-cookie-consent' . ( $paged ? '&' . $paged : '' ) . '#compliance_records#data_request' ) );
 			exit;
 			
@@ -2055,7 +2055,7 @@ class Gdpr_Cookie_Consent_Admin {
 		}
 		global $wpdb;
 		$wpdb->delete( $wpdb->prefix . 'wpl_data_req', array( 'ID' => intval( $_GET['id'] ) ) );
-		$paged = isset( $_GET['paged'] ) ? 'paged=' . intval( $_GET['paged'] ) : '';
+		$paged = isset( $_GET['wpl_dr_paged'] ) ? 'wpl_dr_paged=' . absint( $_GET['wpl_dr_paged'] ) : '';
 		wp_redirect( admin_url( 'admin.php?page=gdpr-cookie-consent' . ( $paged ? '&' . $paged : '' ) . '#compliance_records#data_request' ) );
 		exit;
 	}
@@ -5521,6 +5521,7 @@ class Gdpr_Cookie_Consent_Admin {
 			$the_options['button_accept_url']                  = isset( $_POST['gdpr-cookie-accept-url'] ) ? sanitize_text_field( wp_unslash( $_POST['gdpr-cookie-accept-url'] ) ) : '#';
 			$the_options['button_accept_as_button']            = isset( $_POST['gdpr-cookie-accept-as'] ) && ( true === $_POST['gdpr-cookie-accept-as'] || 'true' === $_POST['gdpr-cookie-accept-as'] ) ? 'true' : 'false';
 			$the_options['button_accept_new_win']              = isset( $_POST['gdpr-cookie-url-new-window'] ) && ( true === $_POST['gdpr-cookie-url-new-window'] || 'true' === $_POST['gdpr-cookie-url-new-window'] ) ? 'true' : 'false';
+			$auto_generated_banner 							   = isset( $_POST['auto_generated_banner'] ) ? sanitize_text_field( wp_unslash( $_POST['auto_generated_banner'] ) ) : '0';			// if($auto_generated_banner !== '1'){
 			if($auto_generated_banner !== '1'){
 				$the_options['button_accept_button_color']         = isset( $_POST['gdpr-cookie-accept-background-color'] ) ? sanitize_text_field( wp_unslash( $_POST['gdpr-cookie-accept-background-color'] ) ) : '#18a300';
 				$the_options['button_accept_button_border_color']  = isset( $_POST['gdpr-cookie-accept-border-color'] ) ? sanitize_text_field( wp_unslash( $_POST['gdpr-cookie-accept-border-color'] ) ) : '#18a300';
@@ -13641,7 +13642,8 @@ public function gdpr_support_request_handler() {
 				'is_script_dependency_on'                  => $the_options['is_script_dependency_on'],
 				'header_dependency'                        => $the_options['header_dependency'] ?? '',
 				'footer_dependency'                        => $the_options['footer_dependency'] ?? '',
-				'whitelist_scripts'                        => get_option( 'wpl_options_custom-scripts' )['whitelist_script'],
+				// The option does not exist until a whitelist entry is first saved.
+				'whitelist_scripts'                        => get_option( 'wpl_options_custom-scripts' )['whitelist_script'] ?? null,
 
 				'show_language_as_options'				   => $show_language_as_options,
 				'lang_selected'							   => $language,
@@ -14683,6 +14685,8 @@ public function gdpr_support_request_handler() {
 					'notify_message_pdpl'                    => $new_options['notify_message_pdpl'],
 					'notify_message_pipeda'                  => $new_options['notify_message_pipeda'],
 					'notify_message_app'                     => $new_options['notify_message_app'],
+					'notify_message_default_opt_out'         => $new_options['notify_message_default_opt_out'],
+					'notify_message_pure_opt_out'            => $new_options['notify_message_pure_opt_out'],
 				)
 			),
 			200
