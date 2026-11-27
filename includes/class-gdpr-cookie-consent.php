@@ -1206,7 +1206,7 @@ class Gdpr_Cookie_Consent {
 			'ccpa_show_again'                      => false,
 			'ccpa_show_again1'                     => false,
 			'ccpa_show_again2'                     => false,
-			'is_script_blocker_on'                 => false,
+			'is_script_blocker_on'                 => true,
 			'auto_hide'                            => false,
 			'auto_banner_initialize'               => false,
 			'auto_generated_banner'                => false,

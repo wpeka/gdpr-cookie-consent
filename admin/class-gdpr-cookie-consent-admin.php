@@ -1570,6 +1570,17 @@ class Gdpr_Cookie_Consent_Admin {
 			$error   = true;
 			$message = __( "Sorry, it looks like you're a bot", 'gdpr-cookie-consent' );
 		}
+		$has_request_type = false;
+		foreach ( array_keys( $this->wpl_data_reqs_options() ) as $fieldname ) {
+			if ( isset( $params[ 'wpl_datarequest_' . $fieldname ] ) && 1 === intval( $params[ 'wpl_datarequest_' . $fieldname ] ) ) {
+				$has_request_type = true;
+				break;
+			}
+		}
+		if ( ! $has_request_type ) {
+			$error   = true;
+			$message = __( 'Please choose at least one request type.', 'gdpr-cookie-consent' );
+		}
 		if ( ! isset( $params['wpl_datarequest_email'] ) || ! is_email( $params['wpl_datarequest_email'] ) ) {
 			$error   = true;
 			$message = __( 'Please enter a valid email address.', 'gdpr-cookie-consent' );
@@ -1612,7 +1623,8 @@ class Gdpr_Cookie_Consent_Admin {
 				$this->wpl_send_notification_mail();
 				$message = __( 'Your request has been processed successfully!', 'gdpr-cookie-consent' );
 			} else {
-				$message = __( 'Your request could not be processed. A request is already in progress for this email address or the form is not complete.', 'gdpr-cookie-consent' );
+				$error   = true;
+				$message = __( 'Your request could not be processed. A request of the selected type is already in progress for this email address.', 'gdpr-cookie-consent' );
 			}
 		}
 			// response for ajax.
