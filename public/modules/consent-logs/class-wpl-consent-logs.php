@@ -204,7 +204,7 @@ class WPL_Consent_Logs extends WP_List_Table {
 			case 'wplconsentlogsip':
 			case 'wplconsentlogsdates':
 			case 'wplconsentlogscountry':
-				$value = isset( $item[ $column_name ] ) ? esc_html( $item[ $column_name ] ) : null;
+				$value = isset( $item[ $column_name ] ) ? gdpr_cookie_consent_esc_vue( $item[ $column_name ] ) : null;
 				break;
 			default:
 				$value = isset( $item[ $column_name ] ) ? $item[ $column_name ] : null;

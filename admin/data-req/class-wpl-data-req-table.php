@@ -193,7 +193,7 @@ class WPL_Data_Req_Table extends WP_List_Table {
 				$value = isset( $item[ $column_name ] ) ? $item[ $column_name ] : null;
 				break;
 			default:
-				$value = isset( $item[ $column_name ] ) ? esc_html( $item[ $column_name ] ) : null;
+				$value = isset( $item[ $column_name ] ) ? gdpr_cookie_consent_esc_vue( $item[ $column_name ] ) : null;
 				break;
 		}
 		return apply_filters( 'wpl_dnsmpd_column_' . $column_name, $value, $item['ID'] );
@@ -208,7 +208,7 @@ class WPL_Data_Req_Table extends WP_List_Table {
 	 */
 	public function column_name( $item ) {
 		$name  = '#' . esc_html( $item['ID'] ) . ' ';
-		$name .= ! empty( $item['name'] ) ? esc_html( $item['name'] ) : '<em>' . esc_html__( 'Unnamed user', 'gdpr-cookie-consent' ) . '</em>';
+		$name .= ! empty( $item['name'] ) ? gdpr_cookie_consent_esc_vue( $item['name'] ) : '<em>' . esc_html__( 'Unnamed user', 'gdpr-cookie-consent' ) . '</em>';
 		return $name;
 	}
 

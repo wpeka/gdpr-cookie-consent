@@ -62,6 +62,23 @@ if ( ! defined( 'GDPR_CC_SUFFIX' ) ) {
 if ( ! defined( 'FS_CHMOD_FILE' ) ) {
 	define( 'FS_CHMOD_FILE', ( fileperms( ABSPATH . 'index.php' ) & 0777 | 0644 ) );
 }
+
+if ( ! function_exists( 'gdpr_cookie_consent_esc_vue' ) ) {
+	/**
+	 * Escape a value for HTML output and additionally entity-encode curly braces.
+	 *
+	 * Defence-in-depth for user-supplied values printed inside a Vue in-DOM template
+	 * root: esc_html() does not touch '{' or '}', so "{{ expr }}" would survive.
+	 * Note: the browser decodes these entities before Vue compiles the DOM, so this
+	 * is NOT sufficient on its own — such output must also sit inside a v-pre element.
+	 *
+	 * @param mixed $value Value to escape.
+	 * @return string
+	 */
+	function gdpr_cookie_consent_esc_vue( $value ) {
+		return str_replace( array( '{', '}' ), array( '&#123;', '&#125;' ), esc_html( (string) $value ) );
+	}
+}
 /**
  * Check if the constant GDPR_APP_URL is not already defined.
 */
