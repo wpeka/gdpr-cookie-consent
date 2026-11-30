@@ -1139,9 +1139,12 @@ class Gdpr_Cookie_Consent_Admin {
 						<?php $consent_logs->search_box( __( 'Search Logs', 'gdpr-cookie-consent' ), 'gdpr-cookie-consent' ); ?> 
 					</div>
 				</div>
+			<?php // v-pre: this table renders visitor-supplied data inside the Vue root; stop Vue compiling it as a template. ?>
+			<div v-pre>
 			<?php
 				$consent_logs->display();
 			?>
+			</div>
 			<input type="hidden" name="page" value="gdpr-cookie-consent"/>
 			</form>
 		</div>
@@ -1156,6 +1159,7 @@ class Gdpr_Cookie_Consent_Admin {
 					'class' => array(),
 					'id'    => array(),
 					'style' => array(),
+					'v-pre' => true, // Keeps Vue from compiling the visitor-data table (template injection).
 				),
 				'h1'     => array(
 					'class' => array(),
@@ -1570,6 +1574,17 @@ class Gdpr_Cookie_Consent_Admin {
 			$error   = true;
 			$message = __( "Sorry, it looks like you're a bot", 'gdpr-cookie-consent' );
 		}
+		$has_request_type = false;
+		foreach ( array_keys( $this->wpl_data_reqs_options() ) as $fieldname ) {
+			if ( isset( $params[ 'wpl_datarequest_' . $fieldname ] ) && 1 === intval( $params[ 'wpl_datarequest_' . $fieldname ] ) ) {
+				$has_request_type = true;
+				break;
+			}
+		}
+		if ( ! $has_request_type ) {
+			$error   = true;
+			$message = __( 'Please choose at least one request type.', 'gdpr-cookie-consent' );
+		}
 		if ( ! isset( $params['wpl_datarequest_email'] ) || ! is_email( $params['wpl_datarequest_email'] ) ) {
 			$error   = true;
 			$message = __( 'Please enter a valid email address.', 'gdpr-cookie-consent' );
@@ -1581,6 +1596,12 @@ class Gdpr_Cookie_Consent_Admin {
 		if ( strlen( $params['wpl_datarequest_name'] ) > 100 ) {
 			$error   = true;
 			$message = __( "That's a long name you got there. Please try to shorten the name.", 'gdpr-cookie-consent' );
+		}
+		// Curly braces are never part of a real name/email and enable template injection in the admin UI.
+		if ( ( isset( $params['wpl_datarequest_name'] ) && preg_match( '/[{}]/', $params['wpl_datarequest_name'] ) )
+			|| ( isset( $params['wpl_datarequest_email'] ) && preg_match( '/[{}]/', $params['wpl_datarequest_email'] ) ) ) {
+			$error   = true;
+			$message = __( 'Your name or email contains invalid characters.', 'gdpr-cookie-consent' );
 		}
 		if ( ! $error ) {
 			$email = sanitize_email( $params['wpl_datarequest_email'] );
@@ -1612,7 +1633,8 @@ class Gdpr_Cookie_Consent_Admin {
 				$this->wpl_send_notification_mail();
 				$message = __( 'Your request has been processed successfully!', 'gdpr-cookie-consent' );
 			} else {
-				$message = __( 'Your request could not be processed. A request is already in progress for this email address or the form is not complete.', 'gdpr-cookie-consent' );
+				$error   = true;
+				$message = __( 'Your request could not be processed. A request of the selected type is already in progress for this email address.', 'gdpr-cookie-consent' );
 			}
 		}
 			// response for ajax.
@@ -1840,9 +1862,12 @@ class Gdpr_Cookie_Consent_Admin {
 						<?php $datarequests->search_box( __( 'Search Logs', 'gdpr-cookie-consent' ), 'gdpr-cookie-consent' ); ?> 
 					</div>
 				</div>
+				<?php // v-pre: this table renders visitor-supplied data inside the Vue root; stop Vue compiling it as a template. ?>
+				<div v-pre>
 				<?php
 					$datarequests->display();
 				?>
+				</div>
 				<input type="hidden" name="page" value="gdpr-cookie-consent"/>
 			</form>
 		</div>
@@ -1858,6 +1883,7 @@ class Gdpr_Cookie_Consent_Admin {
 					'class' => array(),
 					'id'    => array(),
 					'style' => array(),
+					'v-pre' => true, // Keeps Vue from compiling the visitor-data table (template injection).
 				),
 				'h1'     => array(
 					'class' => array(),
@@ -2034,7 +2060,7 @@ class Gdpr_Cookie_Consent_Admin {
 				),
 				array( 'ID' => intval( $_GET['id'] ) )
 			);
-			$paged = isset( $_GET['paged'] ) ? 'paged=' . intval( $_GET['paged'] ) : '';
+			$paged = isset( $_GET['wpl_dr_paged'] ) ? 'wpl_dr_paged=' . absint( $_GET['wpl_dr_paged'] ) : '';
 			wp_redirect( admin_url( 'admin.php?page=gdpr-cookie-consent' . ( $paged ? '&' . $paged : '' ) . '#compliance_records#data_request' ) );
 			exit;
 			
@@ -2055,7 +2081,7 @@ class Gdpr_Cookie_Consent_Admin {
 		}
 		global $wpdb;
 		$wpdb->delete( $wpdb->prefix . 'wpl_data_req', array( 'ID' => intval( $_GET['id'] ) ) );
-		$paged = isset( $_GET['paged'] ) ? 'paged=' . intval( $_GET['paged'] ) : '';
+		$paged = isset( $_GET['wpl_dr_paged'] ) ? 'wpl_dr_paged=' . absint( $_GET['wpl_dr_paged'] ) : '';
 		wp_redirect( admin_url( 'admin.php?page=gdpr-cookie-consent' . ( $paged ? '&' . $paged : '' ) . '#compliance_records#data_request' ) );
 		exit;
 	}
@@ -5521,6 +5547,7 @@ class Gdpr_Cookie_Consent_Admin {
 			$the_options['button_accept_url']                  = isset( $_POST['gdpr-cookie-accept-url'] ) ? sanitize_text_field( wp_unslash( $_POST['gdpr-cookie-accept-url'] ) ) : '#';
 			$the_options['button_accept_as_button']            = isset( $_POST['gdpr-cookie-accept-as'] ) && ( true === $_POST['gdpr-cookie-accept-as'] || 'true' === $_POST['gdpr-cookie-accept-as'] ) ? 'true' : 'false';
 			$the_options['button_accept_new_win']              = isset( $_POST['gdpr-cookie-url-new-window'] ) && ( true === $_POST['gdpr-cookie-url-new-window'] || 'true' === $_POST['gdpr-cookie-url-new-window'] ) ? 'true' : 'false';
+			$auto_generated_banner 							   = isset( $_POST['auto_generated_banner'] ) ? sanitize_text_field( wp_unslash( $_POST['auto_generated_banner'] ) ) : '0';			// if($auto_generated_banner !== '1'){
 			if($auto_generated_banner !== '1'){
 				$the_options['button_accept_button_color']         = isset( $_POST['gdpr-cookie-accept-background-color'] ) ? sanitize_text_field( wp_unslash( $_POST['gdpr-cookie-accept-background-color'] ) ) : '#18a300';
 				$the_options['button_accept_button_border_color']  = isset( $_POST['gdpr-cookie-accept-border-color'] ) ? sanitize_text_field( wp_unslash( $_POST['gdpr-cookie-accept-border-color'] ) ) : '#18a300';
@@ -13641,7 +13668,8 @@ public function gdpr_support_request_handler() {
 				'is_script_dependency_on'                  => $the_options['is_script_dependency_on'],
 				'header_dependency'                        => $the_options['header_dependency'] ?? '',
 				'footer_dependency'                        => $the_options['footer_dependency'] ?? '',
-				'whitelist_scripts'                        => get_option( 'wpl_options_custom-scripts' )['whitelist_script'],
+				// The option does not exist until a whitelist entry is first saved.
+				'whitelist_scripts'                        => get_option( 'wpl_options_custom-scripts' )['whitelist_script'] ?? null,
 
 				'show_language_as_options'				   => $show_language_as_options,
 				'lang_selected'							   => $language,
@@ -14683,6 +14711,8 @@ public function gdpr_support_request_handler() {
 					'notify_message_pdpl'                    => $new_options['notify_message_pdpl'],
 					'notify_message_pipeda'                  => $new_options['notify_message_pipeda'],
 					'notify_message_app'                     => $new_options['notify_message_app'],
+					'notify_message_default_opt_out'         => $new_options['notify_message_default_opt_out'],
+					'notify_message_pure_opt_out'            => $new_options['notify_message_pure_opt_out'],
 				)
 			),
 			200

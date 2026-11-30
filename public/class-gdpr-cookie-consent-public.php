@@ -410,10 +410,13 @@ class Gdpr_Cookie_Consent_Public {
 			/* translators: %s: cookie category name, rendered as a link that opens the consent banner. */
 			'placeholder' => __( 'Accept %s cookies to view the content.', 'gdpr-cookie-consent' ),
 			'rules'       => array(),
+			// Normalized whitelist fragments; elements added later whose URL contains one are never held.
+			'whitelist'   => array(),
 		);
 		if ( ! $config['on'] || ! class_exists( 'Gdpr_Cookie_Consent_Script_Blocker_Frontend' ) || null === Gdpr_Cookie_Consent_Script_Blocker_Frontend::$instance ) {
 			return $config;
 		}
+		$config['whitelist'] = Gdpr_Cookie_Consent_Script_Blocker_Frontend::$instance->wpl_get_whitelist();
 		foreach ( Gdpr_Cookie_Consent_Script_Blocker_Frontend::$instance->wpl_get_rules() as $rule ) {
 			if ( empty( $rule['urls'] ) ) {
 				continue;
@@ -951,6 +954,22 @@ class Gdpr_Cookie_Consent_Public {
 	}
 
 	/**
+	 * Remove the backslashes stored with banner texts (defaults are saved with addslashes()),
+	 * so visitors see "user's" rather than a backslash-escaped apostrophe.
+	 *
+	 * @param array $cookie_data Cookie data passed to the banner templates.
+	 * @return array
+	 */
+	private function gdpr_unslash_cookie_data_texts( $cookie_data ) {
+		foreach ( $cookie_data as $key => $value ) {
+			if ( is_string( $value ) && false !== strpos( $key, 'dash_' ) ) {
+				$cookie_data[ $key ] = stripslashes( $value );
+			}
+		}
+		return $cookie_data;
+	}
+
+	/**
 	 * Translate the fixed banner labels and default cookie categories for a WPML translated view.
 	 *
 	 * Banner texts set by the admin are already translated by WPML through the option filter,
@@ -1482,7 +1501,7 @@ class Gdpr_Cookie_Consent_Public {
 			}
 
 			
-			// On a WPML translated view (e.g. /fr/) WPML provides the banner texts, so neither the
+			// On a WPML/Polylang translated view (e.g. /fr/) it provides the banner texts, so neither the
 			// selected banner language nor the dynamic (browser) language is applied there.
 			$wpml_language      = Gdpr_Cookie_Consent::gdpr_get_wpml_translated_language();
 			$is_dynamic_lang_on = isset( $the_options['is_dynamic_lang_on'] ) && true === $this->convert_boolean( $the_options['is_dynamic_lang_on'] );
@@ -1543,6 +1562,7 @@ class Gdpr_Cookie_Consent_Public {
 				$cookie_data['type']              = __( 'Type', 'gdpr-cookie-consent' );
 				$cookie_data['cookies_not_found'] = __( 'We do not use cookies of this type.', 'gdpr-cookie-consent' );
 				$cookie_data['consent_notice']    = __( 'I consent to the use of following cookies:', 'gdpr-cookie-consent' );
+				$cookie_data                      = $this->gdpr_unslash_cookie_data_texts( $cookie_data );
 				$the_options['cookie_data']       = $cookie_data;
 
 				if ( '' !== $wpml_language ) {
@@ -1654,6 +1674,7 @@ class Gdpr_Cookie_Consent_Public {
 				$cookie_data['type']              = __( 'Type', 'gdpr-cookie-consent' );
 				$cookie_data['cookies_not_found'] = __( 'We do not use cookies of this type.', 'gdpr-cookie-consent' );
 				$cookie_data['consent_notice']    = __( 'I consent to the use of following cookies:', 'gdpr-cookie-consent' );
+				$cookie_data                      = $this->gdpr_unslash_cookie_data_texts( $cookie_data );
 				$the_options['cookie_data']       = $cookie_data;
 
 				// language translation based on one of the preferred languages for the public facing.

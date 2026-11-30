@@ -207,39 +207,18 @@ if ( ! class_exists( 'WC_AM_Client_2_7_WPGDPR' ) ) {
 			 * If set to false uninstall() method will be disabled.
 			 */
 			if ( apply_filters( 'wc_am_client_uninstall_disable', true ) ) {
-				global $blog_id;
 
-				$this->license_key_deactivation();
-				// Remove options pre API Manager 2.0
-				if ( is_multisite() ) {
-					switch_to_blog( $blog_id );
+				$settings = new GDPR_Cookie_Consent_Settings();
+				$options  = $settings->get_defaults();
+				$existing = get_option( 'wpeka_api_framework_app_settings', array() );
 
-					foreach (
-						array(
-							$this->wc_am_instance_key,
-							$this->wc_am_deactivate_checkbox_key,
-							$this->wc_am_activated_key,
-						) as $option
-					) {
-
-						delete_option( $option );
-						}
-
-					restore_current_blog();
-				} else {
-					foreach (
-						array(
-							$this->wc_am_instance_key,
-							$this->wc_am_deactivate_checkbox_key,
-							$this->wc_am_activated_key
-						) as $option
-					) {
-
-						delete_option( $option );
-						}
+				// Reset settings, but keep the connection data.
+				foreach ( array( 'api', 'account' ) as $section ) {
+					if ( isset( $existing[ $section ] ) ) {
+						$options[ $section ] = $existing[ $section ];
+					}
 				}
-				$settings   = new GDPR_Cookie_Consent_Settings();
-				$options    = $settings->get_defaults();
+
 				update_option( 'wpeka_api_framework_app_settings', $options );
 			}
 		}

@@ -3,7 +3,7 @@ Contributors: wplegalpages
 Tags: cookie consent, cookie banner, gdpr, ccpa, cookie notice
 Requires at least: 6.2
 Tested up to: 7.1.3
-Stable tag: 4.5.0
+Stable tag: 4.5.1
 Requires PHP: 7.4
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -302,6 +302,23 @@ No plugin can promise that. WPLP Cookie Consent gives you the tools to collect, 
 11. Consent Log table
 
 == Change Log ==
+
+= 4.5.1 =
+**Security**
+    * Fixed an unauthenticated stored XSS in the Data Subject Access Request form (CVE-2026-129331).
+
+**Fixes**
+    * PHP warnings for undefined $auto_generated_banner and "gdpr_cookie_category_name_necessary".
+    * Whitelisted scripts being blocked.
+    * Script dependencies firing only body scripts.
+    * GDPR message heading not applied from plugin/SaaS.
+    * Cookie scan data mismatch between plugin and SaaS.
+    * Wrong tab opening in Content & Design with A/B Testing on.
+    * Hidden text in "Explore all templates" section.
+    * Other minor bug fixes.
+
+ **Updates**
+    * Removed outdated usage limit text from the dashboard.
 
 = 4.5.0 =
 * **Script Blocker Improvement:** Third-party scripts, iframes and embeds, including ones added after page load, are held until their category is accepted, and blocking now works with full-page caching.
@@ -1050,6 +1067,23 @@ No plugin can promise that. WPLP Cookie Consent gives you the tools to collect, 
 * Initial version
 
 == Upgrade Notice ==
+
+= 4.5.1 =
+**Security**
+    * Fixed an unauthenticated stored XSS in the Data Subject Access Request form (CVE-2026-129331).
+
+**Fixes**
+    * PHP warnings for undefined $auto_generated_banner and "gdpr_cookie_category_name_necessary".
+    * Whitelisted scripts being blocked.
+    * Script dependencies firing only body scripts.
+    * GDPR message heading not applied from plugin/SaaS.
+    * Cookie scan data mismatch between plugin and SaaS.
+    * Wrong tab opening in Content & Design with A/B Testing on.
+    * Hidden text in "Explore all templates" section.
+    * Other minor bug fixes.
+
+ **Updates**
+    * Removed outdated usage limit text from the dashboard.
 
 = 4.5.0 =
 * Improves the script and cookie blockers, adds a security improvement for the Google Consent Mode status endpoint, adds PIPEDA, APP, UK GDPR, PDPL and US State Laws to the app, and fixes minor bugs. Updating is recommended.
