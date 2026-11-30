@@ -6,7 +6,7 @@
  * @author     wpeka <https://club.wpeka.com>
  */
 
-import { CmpApi } from "@iabtechlabtcf/cmpapi";
+import { CmpApi, CmpApiModel, CmpStatus } from "@iabtechlabtcf/cmpapi";
 import { TCModel, TCString, GVL } from "@iabtechlabtcf/core";
 import * as cmpstub from "@iabtechlabtcf/stub";
 
@@ -104,6 +104,83 @@ if (!(iabtcf.is_iabtcf_on === true || iabtcf.is_iabtcf_on === "true" || iabtcf.i
   var is_gcm_advertiser_mode = iabtcf.is_gcm_advertiser_mode == true || iabtcf.is_gcm_advertiser_mode == "true"  || iabtcf.is_gcm_advertiser_mode == "1" ? 'true' : 'false';
   //initializaation of cmp api instance that is used to read tcString by vendors and validator
   let cmpApi;
+  let reportedUiVisible = null;
+
+  const CONSENT_UI_SELECTORS = [
+    "#gdpr-cookie-consent-bar",
+    "#gdpr-popup",
+    "#gdpr-gdprmodal",
+  ];
+
+  function isConsentUiVisible() {
+    return CONSENT_UI_SELECTORS.some((selector) => {
+      const el = document.querySelector(selector);
+      return !!(el && el.getClientRects().length && getComputedStyle(el).visibility !== "hidden");
+    });
+  }
+
+  function currentTCString() {
+    return GDPR_Cookie.exists("wpl_tc_string") ? GDPR_Cookie.read("wpl_tc_string") : "";
+  }
+
+  function reportToCmpApi(tcString, uiVisible) {
+    if (!cmpApi) {
+      return;
+    }
+    cmpApi.update(tcString, uiVisible);
+    reportedUiVisible = uiVisible;
+    if (CmpApiModel.tcModel && !CmpApiModel.tcModel.vendorListVersion && gvl.vendorListVersion) {
+      CmpApiModel.tcModel.vendorListVersion = gvl.vendorListVersion;
+    }
+  }
+
+  function syncUiVisibility() {
+    if (!cmpApi) {
+      return;
+    }
+    const visible = isConsentUiVisible();
+    if (visible === reportedUiVisible) {
+      return;
+    }
+    if (!visible && reportedUiVisible === null) {
+      CmpApiModel.cmpStatus = CmpStatus.LOADED;
+      return;
+    }
+    reportToCmpApi(currentTCString(), visible);
+  }
+
+  function watchConsentUi() {
+    let pending = false;
+    const schedule = () => {
+      if (pending) {
+        return;
+      }
+      pending = true;
+
+      setTimeout(() => {
+        pending = false;
+        syncUiVisibility();
+      }, 50);
+    };
+    const observer = new MutationObserver(schedule);
+    const observed = new Set();
+    const observeUi = () => {
+      CONSENT_UI_SELECTORS.forEach((selector) => {
+        const el = document.querySelector(selector);
+        if (el && !observed.has(el)) {
+          observed.add(el);
+          observer.observe(el, { attributes: true, attributeFilter: ["style", "class"] });
+        }
+      });
+    };
+    observeUi();
+
+    new MutationObserver(() => {
+      observeUi();
+      schedule();
+    }).observe(document.body, { childList: true });
+    syncUiVisibility();
+  }
 
   // Load the consent held in a TC string into user_iab_consent, the state the
   // toggles are synced from (including vendors rendered later on scroll).
@@ -342,6 +419,8 @@ if (!(iabtcf.is_iabtcf_on === true || iabtcf.is_iabtcf_on === "true" || iabtcf.i
           rejectTCModel();
         }
       }
+      
+      watchConsentUi();
     } catch (error) {
       console.error("Error during CMP initialization:", error);
     }
@@ -413,7 +492,7 @@ if (!(iabtcf.is_iabtcf_on === true || iabtcf.is_iabtcf_on === "true" || iabtcf.i
       tcModel.addtlConsent = acString;
 
       // Update the CMP state with the new TC string so that validator, vendors know about update and can read it
-      cmpApi.update(encodedString, true);
+      reportToCmpApi(encodedString, false);
     } catch (error) {
       console.error("Error updating TCModel:", error);
     }
@@ -467,7 +546,7 @@ if (!(iabtcf.is_iabtcf_on === true || iabtcf.is_iabtcf_on === "true" || iabtcf.i
       GDPR_Cookie.set("IABTCF_AddtlConsent", acString, 365);
 
       // Update the CMP state with the new TC string so that validator, vendors know about update and can read it
-      cmpApi.update(encodedString, true);
+      reportToCmpApi(encodedString, false);
       jQuery(".vendor-switch-handler").prop("checked", false);
       jQuery(".gacm-vendor-switch-handler").prop("checked", false);
       jQuery(".gacm-vendor-all-switch-handler").prop("checked", false);
@@ -531,7 +610,7 @@ if (!(iabtcf.is_iabtcf_on === true || iabtcf.is_iabtcf_on === "true" || iabtcf.i
       GDPR_Cookie.set("IABTCF_AddtlConsent", acString, 365);
 
       // Update the CMP state with the new TC string so that validator, vendors know about update and can read it
-      cmpApi.update(encodedString, true);
+      reportToCmpApi(encodedString, false);
       jQuery(".vendor-switch-handler").prop("checked", true);
       jQuery(".gacm-vendor-switch-handler").prop("checked", true);
       jQuery(".gacm-vendor-all-switch-handler").prop("checked", true);

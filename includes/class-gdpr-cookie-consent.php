@@ -85,7 +85,7 @@ class Gdpr_Cookie_Consent {
 		if ( defined( 'GDPR_COOKIE_CONSENT_VERSION' ) ) {
 			$this->version = GDPR_COOKIE_CONSENT_VERSION;
 		} else {
-			$this->version = '4.5.0';
+			$this->version = '4.5.1';
 		}
 		add_action(
 			'current_screen',
@@ -1206,7 +1206,7 @@ class Gdpr_Cookie_Consent {
 			'ccpa_show_again'                      => false,
 			'ccpa_show_again1'                     => false,
 			'ccpa_show_again2'                     => false,
-			'is_script_blocker_on'                 => false,
+			'is_script_blocker_on'                 => true,
 			'auto_hide'                            => false,
 			'auto_banner_initialize'               => false,
 			'auto_generated_banner'                => false,
