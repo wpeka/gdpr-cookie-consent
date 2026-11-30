@@ -10,10 +10,6 @@
   font-size: 13px;
 }
 
-.table th,
-.table td {
-  border: 1px solid #dee2e6;
-}
 .gdpr_messagebar_detail #cookie_credit_link {
   color: var(--popup_accent_color);
 }

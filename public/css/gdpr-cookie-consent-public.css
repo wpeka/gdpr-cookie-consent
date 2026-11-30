@@ -678,53 +678,11 @@ Bootstrap CSS for frontend UI
   opacity: 0;
 }
 
-.table {
-  width: 100%;
-  margin-bottom: 1rem;
-  border-collapse: collapse;
-}
 
-.table th,
-.table td {
-  padding: 0.75rem;
-  vertical-align: top;
-  border: 1px solid #dee2e6;
-}
 
-.table thead th {
-  vertical-align: bottom;
-}
-.table-striped tbody tr:nth-of-type(odd) {
-  background-color: inherit;
-}
 
-@media (max-width: 575.98px) {
-  .table-responsive-sm {
-    display: block;
-    width: 100%;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-  }
-}
 
-@media (max-width: 767.98px) {
-  .table-responsive-md {
-    display: block;
-    width: 100%;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-  }
-}
 
-@media (max-width: 991.98px) {
-  .table-responsive-lg {
-    display: block;
-    width: 100%;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-  }
-
-}
 .gdpr-dropdown-arrow {
   position: relative;
   margin-right: 6px;
@@ -749,21 +707,7 @@ Bootstrap CSS for frontend UI
   transition: all 0.3s ease;
 }
 
-@media (max-width: 1199.98px) {
-  .table-responsive-xl {
-    display: block;
-    width: 100%;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-  }
-}
 
-.table-responsive {
-  display: block;
-  width: 100%;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-}
 
 /** Bootstrap button CSS */
 
