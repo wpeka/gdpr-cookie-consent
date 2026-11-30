@@ -16,6 +16,51 @@ if ( ! class_exists( 'WP_List_Table' ) ) {
 class WPL_Data_Req_Table extends WP_List_Table {
 
 	/**
+	 * Query arg holding this table's current page (kept separate from other tables on the same page).
+	 *
+	 * @var string
+	 */
+	const PAGED_ARG = 'wpl_dr_paged';
+
+	/**
+	 * Page number used instead of the query arg once it is known to be past the last page.
+	 *
+	 * @var int|null
+	 */
+	private $clamped_paged = null;
+
+	const LIST_ID = 'data_request';
+
+	/**
+	 * Whether the current request (search, paging, sorting, bulk action) targets this table.
+	 *
+	 * @return bool
+	 */
+	private function is_current_list() {
+		return isset( $_GET['wpl_list'] ) && self::LIST_ID === $_GET['wpl_list']; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	}
+
+	/**
+	 * Tag this table's pagination / sort links with its LIST_ID, and keep another
+	 * table's search, paging and sorting out of them.
+	 *
+	 * @return void
+	 */
+	public function display() {
+		$uri = isset( $_SERVER['REQUEST_URI'] ) ? $_SERVER['REQUEST_URI'] : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+		$get = $_GET; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$list_uri = $uri;
+		if ( ! $this->is_current_list() ) {
+			$list_uri = remove_query_arg( array( 's', 'paged', 'orderby', 'order' ), $uri );
+			unset( $_GET['orderby'], $_GET['order'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Drops another table's sort args only; $_GET is restored below.
+		}
+		$_SERVER['REQUEST_URI'] = add_query_arg( 'wpl_list', self::LIST_ID, $list_uri );
+		parent::display();
+		$_SERVER['REQUEST_URI'] = $uri;
+		$_GET                   = $get;
+	}
+
+	/**
 	 * Number of items per page
 	 *
 	 * @var int
@@ -77,14 +122,15 @@ class WPL_Data_Req_Table extends WP_List_Table {
 	 */
 	public function search_box( $text, $input_id ) {
 		$input_id = $input_id . '-search-input-data-request';
+		echo '<input type="hidden" name="wpl_list" value="' . esc_attr( self::LIST_ID ) . '" />';
 
-		$order_by = isset( $_REQUEST['orderby'] ) ? sanitize_key( wp_unslash( $_REQUEST['orderby'] ) ) : '';
+		$order_by = $this->is_current_list() && isset( $_REQUEST['orderby'] ) ? sanitize_key( wp_unslash( $_REQUEST['orderby'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only list view arg, sanitized.
 
 		if ( '' !== $order_by && array_key_exists( $order_by, $this->get_sortable_columns() ) ) {
 			echo '<input type="hidden" name="orderby" value="' . esc_attr( $order_by ) . '" />';
 		}
 		
-		$order = isset( $_REQUEST['order'] ) ? strtolower( sanitize_key( wp_unslash( $_REQUEST['order'] ) ) ) : '';
+		$order = $this->is_current_list() && isset( $_REQUEST['order'] ) ? strtolower( sanitize_key( wp_unslash( $_REQUEST['order'] ) ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only list view arg, sanitized.
 
 		if ( in_array( $order, array( 'asc', 'desc' ), true ) ) {
 			echo '<input type="hidden" name="order" value="' . esc_attr( $order ) . '" />';
@@ -96,7 +142,7 @@ class WPL_Data_Req_Table extends WP_List_Table {
 				<label class="screen-reader-text" for="<?php echo esc_attr( $input_id ); ?>">
 					<?php echo esc_html( $text ); ?>:
 				</label>
-				<input placeholder="Search Requests" type="search" id="<?php echo esc_attr( $input_id ); ?>" name="s" value="<?php echo esc_attr( $search ); ?>"/>
+				<input placeholder="Search Requests" type="search" id="<?php echo esc_attr( $input_id ); ?>" name="wpl_dr_s" value="<?php echo esc_attr( $search ); ?>"/>
 				<img id="search-logo-data-request" v-on:click="submitDataRequestSearch" src="<?php echo esc_url( GDPR_COOKIE_CONSENT_PLUGIN_URL ) . 'admin/images/vector.png'; ?>" alt="Search Logo">
 			</div>
 			<?php
@@ -147,7 +193,7 @@ class WPL_Data_Req_Table extends WP_List_Table {
 				$value = isset( $item[ $column_name ] ) ? $item[ $column_name ] : null;
 				break;
 			default:
-				$value = isset( $item[ $column_name ] ) ? esc_html( $item[ $column_name ] ) : null;
+				$value = isset( $item[ $column_name ] ) ? gdpr_cookie_consent_esc_vue( $item[ $column_name ] ) : null;
 				break;
 		}
 		return apply_filters( 'wpl_dnsmpd_column_' . $column_name, $value, $item['ID'] );
@@ -162,7 +208,7 @@ class WPL_Data_Req_Table extends WP_List_Table {
 	 */
 	public function column_name( $item ) {
 		$name  = '#' . esc_html( $item['ID'] ) . ' ';
-		$name .= ! empty( $item['name'] ) ? esc_html( $item['name'] ) : '<em>' . esc_html__( 'Unnamed user', 'gdpr-cookie-consent' ) . '</em>';
+		$name .= ! empty( $item['name'] ) ? gdpr_cookie_consent_esc_vue( $item['name'] ) : '<em>' . esc_html__( 'Unnamed user', 'gdpr-cookie-consent' ) . '</em>';
 		return $name;
 	}
 
@@ -265,6 +311,10 @@ class WPL_Data_Req_Table extends WP_List_Table {
 	 */
 	public function process_bulk_action() {
 
+		if ( ! $this->is_current_list() ) {
+			return;
+		}
+
 		if ( ! current_user_can( 'manage_options' ) ) {
 		    wp_die( 'Unauthorized request.' );
 		}
@@ -285,14 +335,12 @@ class WPL_Data_Req_Table extends WP_List_Table {
 			$ids = array( $ids );
 		}
 
+		global $wpdb;
 		foreach ( $ids as $id ) {
 			if ( 'delete' === $action ) {
-				global $wpdb;
-				$wpdb->delete( $wpdb->prefix . 'wpl_data_req', array( 'ID' => intval( $id ) ) );
-				$paged = isset( $_GET['paged'] ) ? 'paged=' . intval( $_GET['paged'] ) : '';
+				$wpdb->delete( $wpdb->prefix . 'wpl_data_req', array( 'ID' => intval( $id ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Plugin's own table; admin action, nothing to cache.
 			} elseif ( 'reslove' === $action ) {
-				global $wpdb;
-				$wpdb->update(
+				$wpdb->update( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Plugin's own table; admin action, nothing to cache.
 					$wpdb->prefix . 'wpl_data_req',
 					array(
 						'resolved' => 1,
@@ -301,13 +349,13 @@ class WPL_Data_Req_Table extends WP_List_Table {
 				);
 			}
 		}
-		$paged = isset( $_GET['paged'] ) ? 'paged=' . absint( $_GET['paged'] ) : '';
-		$redirect_url = admin_url( 'admin.php?page=gdpr-cookie-consent' . ( $paged ? '&' . $paged : '' ) . '#compliance_records#data_request' );
-		if ( headers_sent() ) {
-			echo '<script>window.location.replace(' . wp_json_encode( esc_url_raw( $redirect_url ) ) . ');</script>';
-		} else {
+		$paged = isset( $_GET[ self::PAGED_ARG ] ) ? self::PAGED_ARG . '=' . absint( $_GET[ self::PAGED_ARG ] ) : '';
+		$redirect_url = admin_url( 'admin.php?page=gdpr-cookie-consent&wpl_list=' . self::LIST_ID . ( $paged ? '&' . $paged : '' ) . '#compliance_records#data_request' );
+		if ( ! headers_sent() ) {
 			wp_safe_redirect( $redirect_url );
+			exit;
 		}
+		echo '<script>window.location.replace(' . wp_json_encode( esc_url_raw( $redirect_url ) ) . ');</script>';
 		exit;
 	}
 
@@ -318,7 +366,56 @@ class WPL_Data_Req_Table extends WP_List_Table {
 	 * @since  3.0.0
 	 */
 	public function get_paged() {
-		return isset( $_GET['paged'] ) ? absint( $_GET['paged'] ) : 1;
+		if ( null !== $this->clamped_paged ) {
+			return $this->clamped_paged;
+		}
+		return isset( $_GET[ self::PAGED_ARG ] ) ? max( 1, absint( $_GET[ self::PAGED_ARG ] ) ) : 1; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only pagination arg, cast with absint().
+	}
+
+	/**
+	 * Current page number for WP_List_Table, read from this table's own query arg.
+	 *
+	 * The Data Requests table shares an admin page with other list tables, so it
+	 * cannot use the core 'paged' arg without changing their page too.
+	 *
+	 * @return int
+	 */
+	public function get_pagenum() {
+		$pagenum = $this->get_paged();
+		if ( isset( $this->_pagination_args['total_pages'] ) && $pagenum > $this->_pagination_args['total_pages'] ) {
+			$pagenum = $this->_pagination_args['total_pages'];
+		}
+		return max( 1, (int) $pagenum );
+	}
+
+	/**
+	 * Store the pagination args before core validates them, so get_pagenum() can clamp an
+	 * out-of-range page itself. Core would otherwise redirect using the 'paged' arg,
+	 * which this table ignores, and loop.
+	 *
+	 * @param array $args Pagination args.
+	 */
+	protected function set_pagination_args( $args ) {
+		$this->_pagination_args = $args;
+		parent::set_pagination_args( $args );
+	}
+
+	/**
+	 * Render core pagination, rewritten to use this table's own page query arg.
+	 *
+	 * @param string $which 'top' or 'bottom'.
+	 */
+	protected function pagination( $which ) {
+		// Core builds the links from REQUEST_URI; drop our arg so the first-page link really goes to page 1.
+		$request_uri = isset( $_SERVER['REQUEST_URI'] ) ? $_SERVER['REQUEST_URI'] : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+		$_SERVER['REQUEST_URI'] = remove_query_arg( self::PAGED_ARG, $request_uri );
+		ob_start();
+		parent::pagination( $which );
+		$html                   = ob_get_clean();
+		$_SERVER['REQUEST_URI'] = $request_uri;
+
+		$html = preg_replace( '/([?&;])paged=/', '$1' . self::PAGED_ARG . '=', $html );
+		echo preg_replace( '/name=([\'"])paged\\1/', 'name="' . self::PAGED_ARG . '"', $html ); // phpcs:ignore WordPress.Security.EscapeOutput -- markup escaped by core.
 	}
 
 	/**
@@ -328,7 +425,7 @@ class WPL_Data_Req_Table extends WP_List_Table {
 	 * @since  3.0.0
 	 */
 	public function get_search() {
-		return ! empty( $_GET['s'] ) ? sanitize_text_field( wp_unslash( $_GET['s'] ) ) : false;
+		return $this->is_current_list() && ! empty( $_GET['wpl_dr_s'] ) ? sanitize_text_field( wp_unslash( $_GET['wpl_dr_s'] ) ) : false; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only search filter, sanitized; output escaped and queries prepared.
 	}
 
 
@@ -341,8 +438,8 @@ class WPL_Data_Req_Table extends WP_List_Table {
 		);
 		$selected = 0;
 
-		if ( isset( $_GET['wpl_resolved_select2'] ) ) {
-			$selected = intval( $_GET['wpl_resolved_select2'] );
+		if ( isset( $_GET['wpl_resolved_select2'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only list view arg, sanitized.
+			$selected = intval( $_GET['wpl_resolved_select2'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only list view arg, sanitized.
 		}
 		// Generate a unique identifier for the select element
 		$unique_id = uniqid( 'wpl_resolved_select_' );
@@ -384,10 +481,8 @@ class WPL_Data_Req_Table extends WP_List_Table {
 		$paged   = $this->get_paged();
 		$offset  = $this->per_page * ( $paged - 1 );
 		$search  = $this->get_search();
-		$order   = isset( $_GET['order'] )
-			? sanitize_text_field( wp_unslash( $_GET['order'] ) ) : 'DESC';
-		$orderby = isset( $_GET['orderby'] )
-			? sanitize_text_field( wp_unslash( $_GET['orderby'] ) ) : 'id';
+		$order   = $this->is_current_list() && isset( $_GET['order'] ) ? sanitize_key( wp_unslash( $_GET['order'] ) ) : 'desc'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only list view arg, sanitized.
+		$orderby = $this->is_current_list() && isset( $_GET['orderby'] ) ? sanitize_key( wp_unslash( $_GET['orderby'] ) ) : 'id'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only list view arg, sanitized.
 
 		$args = array(
 			'number'  => $this->per_page,
@@ -403,8 +498,8 @@ class WPL_Data_Req_Table extends WP_List_Table {
 			$args['name'] = $search;
 		}
 
-		if ( isset( $_GET['wpl_resolved_select2'] ) ) {
-			$args['resolved'] = intval( $_GET['wpl_resolved_select2'] );
+		if ( isset( $_GET['wpl_resolved_select2'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only list view arg, sanitized.
+			$args['resolved'] = intval( $_GET['wpl_resolved_select2'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only list view arg, sanitized.
 		}
 
 		$this->args = $args;
@@ -455,6 +550,11 @@ class WPL_Data_Req_Table extends WP_List_Table {
 		$this->items           = $this->reports_data();
 		$this->total           = $this->count_requests( $this->args );
 		$total_pages           = $this->per_page ? ceil( (int) $this->total / (int) $this->per_page ) : 1;
+		// An out-of-range page (e.g. a stale link after deletions) shows the last page, not an empty one.
+		if ( $total_pages > 0 && $this->get_paged() > $total_pages ) {
+			$this->clamped_paged = (int) $total_pages;
+			$this->items         = $this->reports_data();
+		}
 		$this->set_pagination_args(
 			array(
 				'total_items' => $this->total,
@@ -489,7 +589,7 @@ class WPL_Data_Req_Table extends WP_List_Table {
 		global $wpdb;
 		$table_name = $wpdb->prefix . 'wpl_data_req';
 		
-		if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table_name ) ) ) !== $table_name ) {
+		if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table_name ) ) ) !== $table_name ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Plugin's own table; schema check.
 			// Table doesn't exist yet, return empty result set or handle as needed
 			return array();
 		}
@@ -515,7 +615,20 @@ class WPL_Data_Req_Table extends WP_List_Table {
 			}
 		}
 
-		$sql .= ' ORDER BY ' . sanitize_title( $args['orderby'] ) . ' ' . sanitize_title( $args['order'] );
+		// ORDER BY cannot be a placeholder, so only known columns and directions get in.
+		// Sortable columns without a database column of their own sort by date or ID.
+		$columns = array(
+			'id'           => 'ID',
+			'name'         => 'name',
+			'email'        => 'email',
+			'resolved'     => 'resolved',
+			'request_date' => 'request_date',
+			'date'         => 'request_date',
+		);
+		$orderby = isset( $args['orderby'] ) ? strtolower( (string) $args['orderby'] ) : 'id';
+		$orderby = isset( $columns[ $orderby ] ) ? $columns[ $orderby ] : 'ID';
+		$order   = ( isset( $args['order'] ) && 'asc' === strtolower( (string) $args['order'] ) ) ? 'ASC' : 'DESC';
+		$sql    .= ' ORDER BY ' . $orderby . ' ' . $order;
 		if ( isset( $args['number'] ) ) {
 			$sql .= ' LIMIT ' . intval( $args['number'] ) . ' OFFSET ' . intval( $args['offset'] );
 		}

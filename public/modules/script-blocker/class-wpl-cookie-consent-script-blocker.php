@@ -878,16 +878,16 @@ class Gdpr_Cookie_Consent_Script_Blocker {
 								<input type="hidden"
 									   value="0"
 										name="wpl_whitelist_script[' . $i . '][enable]">
-								<label for="wpl-checkbox-enable" class="screen-reader-text">'.__('Whitelist', 'gdpr-cookie-consent').'</label>
+								<label for="wpl-checkbox-enable-' . $i . '" class="screen-reader-text">' . esc_html( sprintf( /* translators: %s: whitelist entry name. */ __( 'Enable whitelist entry %s', 'gdpr-cookie-consent' ), $value['name'] ) ) . '</label>
 								<input type="checkbox"
-									   id="wpl-checkbox-enable"
+									   id="wpl-checkbox-enable-' . $i . '"
 									   name="wpl_whitelist_script[' . $i . '][enable]"
 									   class="wpl-checkbox wpl-enable"
 									   size="40"
 									   value="1"
 									   data-name="enable"
 									   ' . $enabled . '/>
-								<label class="wpl-label" for="wpl-enable" tabindex="0"></label>
+								<label class="wpl-label" aria-hidden="true"></label>
 							</div>';
 
 			return $this->wpl_panel( $title, $html, $custom_button, '', false, $open );

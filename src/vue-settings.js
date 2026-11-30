@@ -5081,7 +5081,7 @@ var gen = new Vue({
       this.is_ccpa_revoke_consent_on = false;
       this.is_ccpa_revoke_consent_on1 = false;
       this.is_ccpa_revoke_consent_on2 = false;
-      this.is_script_blocker_on = false;
+      this.is_script_blocker_on = true;
       this.auto_hide = false;
       this.auto_banner_initialize = false;
       this.auto_scroll = false;
@@ -5394,11 +5394,36 @@ var gen = new Vue({
         },
       });
     },
+    syncOpenPanelToTestBanner(from, to) {
+      [
+        'button_readmore_popup',
+        'revoke_consent_popup',
+        'accept_button_popup',
+        'accept_all_button_popup',
+        'decline_button_popup',
+        'settings_button_popup',
+        'confirm_button_popup',
+        'cancel_button_popup',
+        'opt_out_link_popup',
+        'ccpa_revoke_consent_popup',
+      ].forEach((panel) => {
+        if (this[panel + from]) {
+          this[panel + from] = false;
+          this[panel + to] = true;
+        }
+      });
+    },
     changeActiveTestBannerTabTo1() {
-      if (this.active_test_banner_tab === 2) this.active_test_banner_tab = 1;
+      if (this.active_test_banner_tab === 2) {
+        this.active_test_banner_tab = 1;
+        this.syncOpenPanelToTestBanner(2, 1);
+      }
     },
     changeActiveTestBannerTabTo2() {
-      if (this.active_test_banner_tab === 1) this.active_test_banner_tab = 2;
+      if (this.active_test_banner_tab === 1) {
+        this.active_test_banner_tab = 2;
+        this.syncOpenPanelToTestBanner(1, 2);
+      }
     },
     // Multiple Legislation Default Settings
     changeActiveMultipleLegislationToGDPR() {

@@ -10,7 +10,7 @@
  * Plugin Name:       Cookie Banner for GDPR / CCPA - WPLP Cookie Consent
  * Plugin URI:        https://wplegalpages.com/
  * Description:       Cookie Consent will help you put up a subtle banner in the footer of your website to showcase compliance status regarding the EU Cookie law.
- * Version:           4.5.0
+ * Version:           4.5.1
  * Author:            WPLP Compliance Platform
  * Author URI:        https://wplegalpages.com
  * License:           GPLv3
@@ -31,7 +31,7 @@ define( 'GDPR_COOKIE_CONSENT_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 /**
  * Currently plugin version.
  */
-define( 'GDPR_COOKIE_CONSENT_VERSION', '4.5.0' );
+define( 'GDPR_COOKIE_CONSENT_VERSION', '4.5.1' );
 define( 'GDPR_COOKIE_CONSENT_PLUGIN_DEVELOPMENT_MODE', false );
 define( 'GDPR_COOKIE_CONSENT_PLUGIN_BASENAME', plugin_basename( __FILE__ ) );
 define( 'GDPR_COOKIE_CONSENT_PLUGIN_PATH', plugin_dir_path( __FILE__ ) );
@@ -61,6 +61,23 @@ if ( ! defined( 'GDPR_CC_SUFFIX' ) ) {
 }
 if ( ! defined( 'FS_CHMOD_FILE' ) ) {
 	define( 'FS_CHMOD_FILE', ( fileperms( ABSPATH . 'index.php' ) & 0777 | 0644 ) );
+}
+
+if ( ! function_exists( 'gdpr_cookie_consent_esc_vue' ) ) {
+	/**
+	 * Escape a value for HTML output and additionally entity-encode curly braces.
+	 *
+	 * Defence-in-depth for user-supplied values printed inside a Vue in-DOM template
+	 * root: esc_html() does not touch '{' or '}', so "{{ expr }}" would survive.
+	 * Note: the browser decodes these entities before Vue compiles the DOM, so this
+	 * is NOT sufficient on its own — such output must also sit inside a v-pre element.
+	 *
+	 * @param mixed $value Value to escape.
+	 * @return string
+	 */
+	function gdpr_cookie_consent_esc_vue( $value ) {
+		return str_replace( array( '{', '}' ), array( '&#123;', '&#125;' ), esc_html( (string) $value ) );
+	}
 }
 /**
  * Check if the constant GDPR_APP_URL is not already defined.

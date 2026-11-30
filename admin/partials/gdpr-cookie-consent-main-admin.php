@@ -61,10 +61,6 @@ if ( 'free' === $api_user_plan ) {
 	$scan_limit     = get_transient( 'gdpr_monthly_scan_limit_exhausted' );
 	$scan_limit_int = (int) $scan_limit; 
 	$gdpr_monthly_scan_percent = ( ( $scan_limit_int ) / 5 ) * 100;
-} else if ( '3sites' === strtolower( $api_user_plan ) ) {
-	$scan_limit     = get_transient( 'gdpr_monthly_scan_limit_exhausted' );
-	$scan_limit_int = (int) $scan_limit; 
-	$gdpr_monthly_scan_percent = ( ( $scan_limit_int ) / 50 ) * 100;
 }
 
 $gdpr_monthly_page_views         = Gdpr_Cookie_Consent_Page_Views::get_monthly_views();
