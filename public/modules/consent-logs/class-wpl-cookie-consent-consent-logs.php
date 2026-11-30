@@ -44,7 +44,6 @@ class Gdpr_Cookie_Consent_Consent_Logs {
 		add_action( 'gdpr_refresh_consent_log_stats', array( $this, 'wpl_cl_maybe_refresh_stats' ) );
 
 		if ( Gdpr_Cookie_Consent::is_request( 'admin' ) ) {
-			add_action( 'admin_menu', array( $this, 'wplcl_admin_menu' ), 12 );
 			add_action( 'manage_edit-wplconsentlogs_columns', array( $this, 'wplcl_manage_edit_columns' ) );
 			add_action( 'manage_posts_custom_column', array( $this, 'wplcl_manage_custom_columns' ) );
 			add_filter( 'bulk_actions-edit-wplconsentlogs', array( $this, 'wplcl_remove_bulkactions' ) );
@@ -208,16 +207,6 @@ class Gdpr_Cookie_Consent_Consent_Logs {
 		} else {
 			update_option('wpl_logs_admin', get_current_user_id());
 		}
-	}
-
-	/**
-	 * Add submenu.
-	 *
-	 * @since 3.0.0
-	 * @phpcs:enable
-	 */
-	public function wplcl_admin_menu() {
-		// add submenus here.
 	}
 
 	/**
@@ -1911,16 +1900,6 @@ class Gdpr_Cookie_Consent_Consent_Logs {
 					}
 					break;
 
-					$custom = get_post_custom();
-					if (isset($custom['_wplconsentlogs_userid'][0])) {
-					if ('0' === $custom['_wplconsentlogs_userid'][0]) {
-						echo '---';
-						} else {
-						echo '<a target="blank" href="' . get_edit_user_link($custom['_wplconsentlogs_userid'][0]) . '">' . get_the_author_meta('display_name', $custom['_wplconsentlogs_userid'][0]) . '</a>';
-						}
-					}
-					break;
-
 				case 'wplconsentlogscountry':
 					$custom = get_post_custom();
 					if (isset($custom['_wplconsentlogs_ip'][0])) {
@@ -2094,16 +2073,6 @@ class Gdpr_Cookie_Consent_Consent_Logs {
 
 						if ($content_post) {
 							echo '<div style="text-align: center;">' . esc_html($local_time, 'gdpr-cookie-consent') . '</div>';
-						}
-						break;
-
-						$custom = get_post_custom();
-						if (isset($custom['_wplconsentlogs_userid'][0])) {
-						if ('0' === $custom['_wplconsentlogs_userid'][0]) {
-							echo '---';
-							} else {
-							echo '<a target="blank" href="' . get_edit_user_link($custom['_wplconsentlogs_userid'][0]) . '">' . get_the_author_meta('display_name', $custom['_wplconsentlogs_userid'][0]) . '</a>';
-							}
 						}
 						break;
 
@@ -2288,16 +2257,6 @@ class Gdpr_Cookie_Consent_Consent_Logs {
 
 						if ($content_post) {
 							echo '<div style="text-align: center;">' . esc_html($local_time, 'gdpr-cookie-consent') . '</div>';
-						}
-						break;
-
-						$custom = get_post_custom();
-						if (isset($custom['_wplconsentlogs_userid_cf'][0])) {
-						if ('0' === $custom['_wplconsentlogs_userid_cf'][0]) {
-							echo '---';
-							} else {
-							echo '<a target="blank" href="' . get_edit_user_link($custom['_wplconsentlogs_userid_cf'][0]) . '">' . get_the_author_meta('display_name', $custom['_wplconsentlogs_userid_cf'][0]) . '</a>';
-							}
 						}
 						break;
 
@@ -2486,16 +2445,6 @@ class Gdpr_Cookie_Consent_Consent_Logs {
 						}
 						break;
 
-						$custom = get_post_custom();
-						if (isset($custom['_wplconsentlogs_userid_cf'][0])) {
-						if ('0' === $custom['_wplconsentlogs_userid_cf'][0]) {
-							echo '---';
-							} else {
-							echo '<a target="blank" href="' . get_edit_user_link($custom['_wplconsentlogs_userid_cf'][0]) . '">' . get_the_author_meta('display_name', $custom['_wplconsentlogs_userid_cf'][0]) . '</a>';
-							}
-						}
-						break;
-
 					case 'wplconsentlogscountry':
 						$custom = get_post_custom();
 						if (isset($custom['_wplconsentlogs_ip_cf'][0])) {
@@ -2678,16 +2627,6 @@ class Gdpr_Cookie_Consent_Consent_Logs {
 
 						if ($content_post) {
 							echo '<div style="text-align: center;">' . esc_html($local_time, 'gdpr-cookie-consent') . '</div>';
-						}
-						break;
-
-						$custom = get_post_custom();
-						if (isset($custom['_wplconsentlogs_userid_cf'][0])) {
-						if ('0' === $custom['_wplconsentlogs_userid_cf'][0]) {
-							echo '---';
-							} else {
-							echo '<a target="blank" href="' . get_edit_user_link($custom['_wplconsentlogs_userid_cf'][0]) . '">' . get_the_author_meta('display_name', $custom['_wplconsentlogs_userid_cf'][0]) . '</a>';
-							}
 						}
 						break;
 
