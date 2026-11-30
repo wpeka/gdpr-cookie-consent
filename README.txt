@@ -1,4 +1,4 @@
-=== WPLP Cookie Consent – Cookie Banner & Consent Management for GDPR, CCPA & Google Consent Mode ===
+=== WPLP Cookie Consent – Cookie Banner, Cookie Notice, Cookie Scanner & Script Blocker for GDPR, CCPA & Google Consent Mode v2 ===
 Contributors: wplegalpages
 Tags: cookie consent, cookie banner, gdpr, ccpa, cookie notice
 Requires at least: 6.2
