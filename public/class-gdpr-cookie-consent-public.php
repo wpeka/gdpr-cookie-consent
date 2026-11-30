@@ -1076,23 +1076,16 @@ class Gdpr_Cookie_Consent_Public {
 		if ( true === $the_options['is_on'] ) {
 			// IAB TCF: only load the CMP bundle and vendor data when IAB is enabled.
 			$is_iabtcf_on = in_array( $the_options['is_iabtcf_on'], array( true, 'true', 1, '1' ), true );
-			// Also passed to gdpr_cookies_obj below, so it must exist when IAB is off.
-			$iabtcf_consent_data = array();
 			if ( $is_iabtcf_on ) {
 				wp_enqueue_script( $this->plugin_name. '-tcf' );
-				$iabtcf_consent_data = Gdpr_Cookie_Consent::gdpr_get_iabtcf_vendor_consent_data();
 				$iabtcf_data = Gdpr_Cookie_Consent::gdpr_get_all_vendors();
 				$gacm_data = Gdpr_Cookie_Consent::gdpr_get_gacm_vendors();
 				wp_localize_script(
 					$this->plugin_name.'-tcf',
 					'iabtcf',
 					array(
-						'consentdata'              => $iabtcf_consent_data,
-						'data'					=> $iabtcf_data,		
+						'data'					=> $iabtcf_data,
 						'gacm_data'				=> $gacm_data,
-						'ajax_url'				=> WP_PLUGIN_URL.'/gdpr-cookie-consent/admin',
-						'consent_logging_nonce' => wp_create_nonce( 'wpl_consent_logging_nonce' ),
-						'consent_renew_nonce'   => wp_create_nonce( 'wpl_consent_renew_nonce' ),
 						'is_gacm_on'			=> $the_options['is_gacm_on'],
 						'is_gcm_advertiser_mode'=> $the_options['is_gcm_advertiser_mode'],
 						'is_iabtcf_on'			=> $the_options['is_iabtcf_on'],
@@ -1113,20 +1106,8 @@ class Gdpr_Cookie_Consent_Public {
 				array(
 					'ajax_url'              => admin_url( 'admin-ajax.php' ),
 					'consent_logging_nonce' => wp_create_nonce( 'wpl_consent_logging_nonce' ),
-					'consent_renew_nonce'   => wp_create_nonce( 'wpl_consent_renew_nonce' ),
 				)
 			);
-			if ( $is_iabtcf_on ) {
-				wp_localize_script(
-					$this->plugin_name.'-tcf',
-					'log_obj',
-					array(
-						'ajax_url'              => admin_url( 'admin-ajax.php' ),
-						'consent_logging_nonce' => wp_create_nonce( 'wpl_consent_logging_nonce' ),
-						'consent_renew_nonce'   => wp_create_nonce( 'wpl_consent_renew_nonce' ),
-					)
-				);
-			}
 			add_filter( 'clean_url', array( $this, 'gdprcookieconsent_clean_async_url' ) );
 			$gdpr_message     = '';
 			$ccpa_message     = '';
@@ -1214,43 +1195,6 @@ class Gdpr_Cookie_Consent_Public {
 				$template       = array_pop( $template_parts );
 			}
 			$the_options['template_parts'] = $template;
-			if ( in_array( $template, array( 'navy_blue_center', 'navy_blue_box', 'navy_blue_square' ), true ) ) {
-				$template_parts_background = '#1c2e5a';
-			} elseif ( in_array( $template, array( 'almond_column' ), true ) ) {
-				$template_parts_background = '#FCF5DF';
-			} elseif ( in_array( $template, array( 'grey_column', 'grey_center' ), true ) ) {
-				$template_parts_background = '#F4F4F4';
-			} elseif ( in_array( $template, array( 'dark' ), true ) ) {
-				$template_parts_background = '#000000';
-			} elseif ( in_array( $template, array( 'dark_row' ), true ) ) {
-				$template_parts_background = '#36423f';
-			} else {
-				$template_parts_background = '#ffffff';
-			}
-			wp_localize_script( $this->plugin_name, 'background_obj', array( 'background' => $template_parts_background ) );
-
-
-			// Localizing the values of the bar color, opacity and text color to the public javascript file for adding dynamic css for the cookie setting section.
-			wp_localize_script($this->plugin_name, 'cookie_options', [
-				'active_law' => $the_options['cookie_usage_for'],
-				// for banner where ab testing is disabled.
-				'background' => $the_options['background'] ?? '#FFFFFF', // Default background color
-				'background1' => $the_options['cookie_bar_color1'] ?? '#FFFFFF',
-				'background2' => $the_options['cookie_bar_color2'] ?? '#FFFFFF',
-				'background_legislation' => $the_options['multiple_legislation_cookie_bar_color1'] ?? '#FFFFFF', // Default for legislation
-
-				// Opacity values
-				'opacity' => $the_options['opacity'] ?? '1.0', // Default full opacity
-				'opacity1' => $the_options['cookie_bar_opacity1'] ?? '1.0',
-				'opacity2' => $the_options['cookie_bar_opacity2'] ?? '1.0',
-				'opacity_legislation' => $the_options['multiple_legislation_cookie_bar_opacity1'] ?? '1.0',
-
-				// Text color values
-				'text' => $the_options['text'] ?? '#000000', // Default black text
-				'text1' => $the_options['cookie_text_color1'] ?? '#000000',
-				'text2' => $the_options['cookie_text_color2'] ?? '#000000',
-				'text_legislation' => $the_options['multiple_legislation_cookie_text_color1'] ?? '#000000', // Default for legislation
-			]);
 
 			if ( false !== strpos( $template, 'center' ) ) {
 				$template = 'center';
@@ -1797,26 +1741,11 @@ class Gdpr_Cookie_Consent_Public {
 			$cookies_list_data = array(
 				'gdpr_cookies_list'                 		=> wp_json_encode( $categories_json_data),
 				'gdpr_cookiebar_settings'          		 	=> wp_json_encode( Gdpr_Cookie_Consent::gdpr_get_json_settings() ),
-				'iabtcf_consent_data'						=> $iabtcf_consent_data,
 				'gdpr_ab_options'							=> get_option('wpl_ab_options'),
 				'gdpr_do_not_track'      		    		=> $the_options['do_not_track_on'],
-				'ip_anonymization_on'                 		=> $the_options['ip_anonymization_on'],
-				'ip_masking_level'                          => $the_options['ip_masking_level'],
 				'gdpr_select_pages'       					=> $the_options['select_pages'],
 				'gdpr_select_sites'      					=> $the_options['select_sites'],
 				'consent_forwarding'      					=> $the_options['consent_forward'],
-				'button_revoke_consent_text_color' 			=> $the_options['button_revoke_consent_text_color'],
-				'button_revoke_consent_background_color'	=> $the_options['button_revoke_consent_background_color'],
-				'button_revoke_consent_text_color1' 		=> $the_options['button_revoke_consent_text_color1'],
-				'button_revoke_consent_background_color1'	=> $the_options['button_revoke_consent_background_color1'],
-				'button_revoke_consent_text_color2' 		=> $the_options['button_revoke_consent_text_color2'],
-				'button_revoke_consent_background_color2'	=> $the_options['button_revoke_consent_background_color2'],
-				'ccpa_button_revoke_consent_text_color' 			=> $the_options['ccpa_button_revoke_consent_text_color'],
-				'ccpa_button_revoke_consent_background_color'	=> $the_options['ccpa_button_revoke_consent_background_color'],
-				'ccpa_button_revoke_consent_text_color1' 		=> $the_options['ccpa_button_revoke_consent_text_color1'],
-				'ccpa_button_revoke_consent_background_color1'	=> $the_options['ccpa_button_revoke_consent_background_color1'],
-				'ccpa_button_revoke_consent_text_color2' 		=> $the_options['ccpa_button_revoke_consent_text_color2'],
-				'ccpa_button_revoke_consent_background_color2'	=> $the_options['ccpa_button_revoke_consent_background_color2'],
 				'chosenBanner'								=> $chosenBanner,
 				'is_iabtcf_on'                              => $the_options['is_iabtcf_on'],
 				'is_gcm_on'									=> $this->convert_boolean($the_options['is_gcm_on']),

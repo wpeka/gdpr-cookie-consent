@@ -300,10 +300,6 @@ GDPR_CCPA_COOKIE_EXPIRE =
   var gdpr_select_pages = gdpr_cookies_obj.gdpr_select_pages;
   var gdpr_select_sites = gdpr_cookies_obj.gdpr_select_sites;
   var consent_forwarding = gdpr_cookies_obj.consent_forwarding;
-  var button_revoke_consent_text_color =
-    gdpr_cookies_obj.button_revoke_consent_text_color;
-  var button_revoke_consent_background_color =
-    gdpr_cookies_obj.button_revoke_consent_background_color;
   var chosenBanner = gdpr_cookies_obj.chosenBanner;
   var is_iab_on = gdpr_cookies_obj.is_iabtcf_on;
   var is_gcm_on = gdpr_cookies_obj.is_gcm_on;
