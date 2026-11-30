@@ -235,7 +235,9 @@ GDPR_CCPA_COOKIE_EXPIRE =
   var chosenBanner = gdpr_cookies_obj.chosenBanner;
   var is_iab_on = gdpr_cookies_obj.is_iabtcf_on;
   var is_gcm_debug_on = gdpr_cookies_obj.is_gcm_debug_on;  
-  var vendor_data = gdpr_cookies_obj.vendor_data;
+  // IAB vendor list, taken from the TCF bundle (window.wplIabVendorList) once it has loaded.
+  var vendor_data = null;
+  var vendor_data_requested = false;
   var template_parts = gdpr_cookies_obj.template_parts;
   var gdpr_monthly_page_views_percent = Number( gdpr_cookies_obj.gdpr_monthly_page_views_percent );
   var current_vendor_index = 0;
@@ -275,9 +277,10 @@ GDPR_CCPA_COOKIE_EXPIRE =
         }
       }, true);
       if (is_iab_on) {
-        window.addEventListener("load", function () {
-          GDPR.render_vendor_list();
-        });
+        // Renders the first batch as soon as the vendor list is available.
+        // (Waiting for window "load" here missed it: this script is async and
+        // set() runs on DOM ready, usually after load has already fired.)
+        GDPR.render_vendor_list();
 
         document.querySelector('.gdprmodal-body').addEventListener('scroll', function () {
 
@@ -382,7 +385,11 @@ GDPR_CCPA_COOKIE_EXPIRE =
       }
     },
     render_vendor_list: function () {
-      if (!vendor_data || !vendor_data.vendors || current_vendor_index >= vendor_data.vendors.length) return;
+      if (!vendor_data) {
+        GDPR.load_vendor_list();
+        return;
+      }
+      if (!vendor_data.vendors || current_vendor_index >= vendor_data.vendors.length) return;
 
           var vendors = vendor_data.vendors;
           var purposes = vendor_data.purposes;
@@ -890,6 +897,25 @@ GDPR_CCPA_COOKIE_EXPIRE =
           }
           current_vendor_index += 10;
           $(document).trigger("wplp_vendors_rendered");
+    },
+    // Wait for the TCF bundle's vendor list, then render the first batch.
+    // The bundle is a separate deferred script and may run after this one.
+    load_vendor_list: function () {
+      if (vendor_data_requested) return;
+      if (!window.wplIabVendorList) {
+        window.addEventListener("wplIabVendorListReady", GDPR.load_vendor_list, { once: true });
+        return;
+      }
+      vendor_data_requested = true;
+      window.wplIabVendorList.then(
+        function (list) {
+          vendor_data = list;
+          GDPR.render_vendor_list();
+        },
+        function () {
+          // Download failed; the TCF bundle already logs it. Leave the list empty.
+        }
+      );
     },
     check_ccpa_eu: function (force_display_bar, force_display_show_again) {
       var data = {
