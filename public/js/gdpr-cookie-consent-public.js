@@ -30,49 +30,11 @@ GDPR_CCPA_COOKIE_EXPIRE =
 (function ($) {
   "use strict";
 
-  /**
-   * All of the code for your public-facing JavaScript source
-   * should reside in this file.
-   *
-   * Note: It has been assumed you will write jQuery code here, so the
-   * $ function reference has been prepared for usage within the scope
-   * of this function.
-   *
-   * This enables you to define handlers, for when the DOM is ready:
-   *
-   * $(function() {
-   *
-   * });
-   *
-   * When the window is loaded:
-   *
-   * $( window ).load(function() {
-   *
-   * });
-   *
-   * ...and/or other possibilities.
-   *
-   * Ideally, it is not considered best practise to attach more than a
-   * single DOM-ready or window-load handler for a particular page.
-   * Although scripts in the WordPress core, Plugins and Themes may be
-   * practising this, we should strive to set a better example in our own work.
-   */
-
   // Check if the current window is not the top-level window  -- if the banner is loaded in iframe then don't show the banner - for editing page
     if ( window.self !== window.top ) {
           return;
     }
   var GDPR_Cookie = {
-    set: function (name, value, days) {
-      var expires = "";
-      if (days) {
-        var date = new Date();
-        date.setTime(date.getTime() + days * 24 * 60 * 60 * 1000);
-        var expires = "; expires=" + date.toUTCString();
-      }
-      document.cookie =
-        name + "=" + encodeURIComponent(value) + expires + "; path=/";
-    },
     read: function (name) {
       var nameEQ = name + "=";
       var ca = document.cookie.split(";");
@@ -90,32 +52,6 @@ GDPR_CCPA_COOKIE_EXPIRE =
     },
     exists: function (name) {
       return this.read(name) !== null;
-    },
-    getallcookies: function () {
-      var pairs = document.cookie.split(";");
-      var cookieslist = {};
-      var pairs_length = pairs.length;
-      for (var i = 0; i < pairs_length; i++) {
-        var pair = pairs[i].split("=");
-        cookieslist[(pair[0] + "").trim()] = decodeURIComponent(pair[1]);
-      }
-      return cookieslist;
-    },
-    erase: function (name) {
-      var domain = window.location.hostname;
-      var topDomain = domain.split(".").slice(-2).join(".");
-      document.cookie =
-        name + "=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
-      document.cookie =
-        name +
-        "=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=" +
-        domain +
-        ";";
-      document.cookie =
-        name +
-        "=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=." +
-        topDomain +
-        ";";
     },
   };
   // The consent core (printed at the top of <head>) owns the consent record.
@@ -295,17 +231,11 @@ GDPR_CCPA_COOKIE_EXPIRE =
 
   var gdpr_cookiebar_settings = gdpr_cookies_obj.gdpr_cookiebar_settings;
   var gdpr_ab_options = gdpr_cookies_obj.gdpr_ab_options;
-  var gdpr_cookies_list = gdpr_cookies_obj.gdpr_cookies_list;
-  var gdpr_do_not_track = gdpr_cookies_obj.gdpr_do_not_track;
   var gdpr_select_pages = gdpr_cookies_obj.gdpr_select_pages;
-  var gdpr_select_sites = gdpr_cookies_obj.gdpr_select_sites;
-  var consent_forwarding = gdpr_cookies_obj.consent_forwarding;
   var chosenBanner = gdpr_cookies_obj.chosenBanner;
   var is_iab_on = gdpr_cookies_obj.is_iabtcf_on;
-  var is_gcm_on = gdpr_cookies_obj.is_gcm_on;
   var is_gcm_debug_on = gdpr_cookies_obj.is_gcm_debug_on;  
   var vendor_data = gdpr_cookies_obj.vendor_data;
-  var cookieSettingsPopupAccentColor  = gdpr_cookies_obj.cookieSettingsPopupAccentColor;
   var template_parts = gdpr_cookies_obj.template_parts;
   var gdpr_monthly_page_views_percent = Number( gdpr_cookies_obj.gdpr_monthly_page_views_percent );
   var current_vendor_index = 0;
@@ -324,34 +254,10 @@ GDPR_CCPA_COOKIE_EXPIRE =
    }
   var GDPR = {
     set: function (args) {
-      if (typeof JSON.parse !== "function") {
-        console.log(
-          "GDPRCookieConsent requires JSON.parse but your browser doesn't support it"
-        );
-        return;
-      }
-
       this.settings = JSON.parse(args.settings);
       GDPR_ACCEPT_COOKIE_EXPIRE = this.settings.cookie_expiry;
       this.bar_elm = jQuery(this.settings.notify_div_id);
       this.show_again_elm = jQuery(this.settings.show_again_div_id);
-
-      this.details_elm = this.bar_elm.find(".gdpr_messagebar_detail");
-
-      /* buttons */
-      this.main_button = jQuery("#cookie_action_accept");
-      this.accept_all_button = jQuery("#cookie_action_accept_all");
-      this.main_link = jQuery("#cookie_action_link");
-      this.vendor_link = jQuery("#vendor-link");
-      this.donotsell_link = jQuery("#cookie_donotsell_link");
-      this.reject_button = jQuery("#cookie_action_reject");
-      this.settings_button = jQuery("#cookie_action_settings");
-      this.save_button = jQuery("#cookie_action_save");
-      this.credit_link = jQuery("#cookie_credit_link");
-      this.confirm_button = jQuery("#cookie_action_confirm");
-      this.cancel_button = jQuery("#cookie_action_cancel");
-
-      
 
       this.check_ccpa_eu();
 
@@ -475,54 +381,6 @@ GDPR_CCPA_COOKIE_EXPIRE =
         }
       }
     },
-    getSubtleColors: function (finalColor, buttonColor) {
-        // Use button color for the overlay.
-        var color = buttonColor || finalColor;
-        var hex = color.replace(/^#/, '');
-
-        // Ignore alpha from #RRGGBBAA.
-        if (hex.length === 8) {
-            hex = hex.substring(0, 6);
-        }
-
-        // Expand #RGB into #RRGGBB.
-        if (hex.length === 3) {
-            hex = hex
-                .split('')
-                .map(function (character) {
-                    return character + character;
-                })
-                .join('');
-        }
-
-        var r = parseInt(hex.substring(0, 2), 16);
-        var g = parseInt(hex.substring(2, 4), 16);
-        var b = parseInt(hex.substring(4, 6), 16);
-
-        // Keep 6% of the button color and mix in 94% white.
-        var tintStrength = 0.06;
-
-        var overlayR = Math.round(
-            255 - (255 - r) * tintStrength
-        );
-
-        var overlayG = Math.round(
-            255 - (255 - g) * tintStrength
-        );
-
-        var overlayB = Math.round(
-            255 - (255 - b) * tintStrength
-        );
-
-        return (
-            '#' +
-            [overlayR, overlayG, overlayB]
-                .map(function (value) {
-                    return value.toString(16).padStart(2, '0');
-                })
-                .join('')
-        );
-    },
     render_vendor_list: function () {
       if (!vendor_data || !vendor_data.vendors || current_vendor_index >= vendor_data.vendors.length) return;
 
@@ -533,32 +391,6 @@ GDPR_CCPA_COOKIE_EXPIRE =
           var dataCategories = vendor_data.dataCategories;
 
           var ul = document.querySelector(".vendors-list");
-          const color = GDPR.settings['background_active_color' + chosenBanner];
-          const opacity = parseFloat(GDPR.settings['opacity' + chosenBanner]);
-
-          const opacityHex = Math.floor(opacity * 255)
-              .toString(16)
-              .padStart(2, '0')
-              .toUpperCase();
-
-          const finalColor = color + opacityHex;
-
-          const abTestingEnabled =
-              gdpr_ab_options.ab_testing_enabled === true ||
-              gdpr_ab_options.ab_testing_enabled === 'true';
-
-          const acceptAllBGColor = abTestingEnabled
-              ? GDPR.settings['button_accept_all_button_color' + chosenBanner]
-              : GDPR.settings.button_accept_all_button_color;
-
-          // Remove the final two alpha characters from #RRGGBBAA.
-          const finalColorWithoutAlpha = finalColor.slice(0, -2);
-
-          const cookieSettingsPopupAccentColor =
-              finalColorWithoutAlpha.toUpperCase() === acceptAllBGColor.toUpperCase()
-                  ? GDPR.settings.button_accept_all_link_color
-                  : acceptAllBGColor;
-
           const overlay = GDPR.settings.cookie_settings_overlay_color;
 
           var limit = Math.min(10, vendors.length);
@@ -1086,7 +918,6 @@ GDPR_CCPA_COOKIE_EXPIRE =
             ) {
               cookie_for = response.render_law;
               GDPR.settings.cookie_usage_for = response.render_law;
-              GDPR.resolved_law = response.law;
               if (Core) {
                 Core.setLaw(response.render_law);
               }
@@ -1410,10 +1241,6 @@ GDPR_CCPA_COOKIE_EXPIRE =
             $("#gdpr-cookie-consent-bar").slideDown(500);
           }
           }
-        } else if (button_action == "show_settings") {
-          GDPR.show_details();
-        } else if (button_action == "hide_settings") {
-          GDPR.hide_details();
         } else if (button_action == "donotsell") {
           if (
             GDPR.settings.cookie_usage_for == "ccpa" || GDPR.settings.cookie_usage_for == "us_state_laws" || 
@@ -1433,8 +1260,6 @@ GDPR_CCPA_COOKIE_EXPIRE =
                 modal.parentElement.insertBefore(backdrop, modal);
             }
         }, 0);
-        } else if (button_action == "ccpa_close") {
-          GDPR.displayHeader();
         } else if (button_action == "cancel") {
           // "Cancel" in the Do Not Sell dialog: the visitor does not opt out.
           if (!hasCcpaDecision()) {
@@ -1526,17 +1351,6 @@ GDPR_CCPA_COOKIE_EXPIRE =
           "border-color",
           "transparent transparent " + GDPR.settings.button_accept_button_color + " transparent"
         );
-        // // switch (this.id) {
-        //   case "gdprIABTabCategory":
-        //     $(".cat").css("display", "block");
-        //     break;
-        //   case "gdprIABTabFeatures":
-        //     $(".feature-group").css("display", "block");
-        //     break;
-        //   case "gdprIABTabVendors":
-        //     $(".vendor-group").css("display", "block");
-        //     break;
-        // }
       });
       // Nothing is written before the visitor decides; the toggles only show
       // the recorded choice.
@@ -1567,17 +1381,7 @@ GDPR_CCPA_COOKIE_EXPIRE =
               // GDPR & CCPA
               if (GDPR.settings.cookie_usage_for === "both") {
                   jQuery(GDPR.settings.notify_div_id).find("p.gdpr").show();
-                  jQuery(GDPR.settings.notify_div_id).find("h3.gdpr_heading").show();
                   jQuery(GDPR.settings.notify_div_id).find(".gdpr.group-description-buttons").show();
-                  
-                  
-                  // jQuery(GDPR.settings.notify_div_id).css("background", GDPR.convertToHex(GDPR.settings.multiple_legislation_cookie_bar_color1, GDPR.settings.multiple_legislation_cookie_bar_opacity1));
-                  // jQuery(GDPR.settings.notify_div_id).css("color", GDPR.settings.multiple_legislation_cookie_text_color1);
-                  // jQuery(GDPR.settings.notify_div_id).css("border-style", GDPR.settings.multiple_legislation_border_style1);
-                  // jQuery(GDPR.settings.notify_div_id).css("border-color", GDPR.settings.multiple_legislation_cookie_border_color1);
-                  // jQuery(GDPR.settings.notify_div_id).css("border-width", GDPR.settings.multiple_legislation_cookie_bar_border_width1);
-                  // jQuery(GDPR.settings.notify_div_id).css("border-radius", GDPR.settings.multiple_legislation_cookie_bar_border_radius1);
-                  // jQuery(GDPR.settings.notify_div_id).css("font-family", GDPR.settings.multiple_legislation_cookie_font1);
               }
             
               $("#gdpr-gdprmodal").gdprmodal("show");
@@ -1603,18 +1407,8 @@ GDPR_CCPA_COOKIE_EXPIRE =
             GDPR.bar_elm.hide();
             GDPR.show_again_elm.hide();
           }
-          if (GDPR.settings.cookie_usage_for == "both"){
-              // jQuery(GDPR.settings.notify_div_id).css("background", GDPR.convertToHex(GDPR.settings.multiple_legislation_cookie_bar_color1, GDPR.settings.multiple_legislation_cookie_bar_opacity1));
-              // jQuery(GDPR.settings.notify_div_id).css("color", GDPR.settings.multiple_legislation_cookie_text_color1);
-              // jQuery(GDPR.settings.notify_div_id).css("border-style", GDPR.settings.multiple_legislation_border_style1);
-              // jQuery(GDPR.settings.notify_div_id).css("border-color", GDPR.settings.multiple_legislation_cookie_border_color1);
-              // jQuery(GDPR.settings.notify_div_id).css("border-width", GDPR.settings.multiple_legislation_cookie_bar_border_width1);
-              // jQuery(GDPR.settings.notify_div_id).css("border-radius", GDPR.settings.multiple_legislation_cookie_bar_border_radius1);
-              // jQuery(GDPR.settings.notify_div_id).css("font-family", GDPR.settings.multiple_legislation_cookie_font1);
-            }
-          
+
           jQuery(GDPR.settings.notify_div_id).find("p.gdpr").show();
-          jQuery(GDPR.settings.notify_div_id).find("h3.gdpr_heading").show();
           jQuery(GDPR.settings.notify_div_id)
             .find(".gdpr.group-description-buttons")
             .show();
@@ -1650,162 +1444,6 @@ GDPR_CCPA_COOKIE_EXPIRE =
           }
       }, 0);
     });
-
-      jQuery(document).on(
-        "click",
-        "#gdpr_messagebar_detail_body_content_tabs_overview",
-        function (e) {
-          e.preventDefault();
-          var elm = jQuery(this);
-          jQuery("#gdpr_messagebar_detail_body_content_tabs")
-            .find("a")
-            .removeClass(
-              "gdpr_messagebar_detail_body_content_tab_item_selected"
-            );
-          if (
-            gdpr_ab_options.ab_testing_enabled === "false" ||
-            gdpr_ab_options.ab_testing_enabled === false
-          ) {
-            elm.addClass(
-              "gdpr_messagebar_detail_body_content_tab_item_selected"
-            );
-          } else {
-            if (Number(chosenBanner) === 1) {
-              elm.addClass(
-                "gdpr_messagebar_detail_body_content_tab_item_selected"
-              );
-            } else {
-              elm.addClass(
-                "gdpr_messagebar_detail_body_content_tab_item_selected"
-              );
-            }
-          }
-
-          jQuery("#gdpr_messagebar_detail_body_content_about").hide();
-          jQuery("#gdpr_messagebar_detail_body_content_overview").show();
-        }
-      );
-      jQuery(document).on(
-        "click",
-        "#gdpr_messagebar_detail_body_content_tabs_about",
-        function (e) {
-          e.preventDefault();
-          var elm = jQuery(this);
-          jQuery("#gdpr_messagebar_detail_body_content_tabs")
-            .find("a")
-            .removeClass(
-              "gdpr_messagebar_detail_body_content_tab_item_selected"
-            );
-          if (
-            gdpr_ab_options.ab_testing_enabled === "false" ||
-            gdpr_ab_options.ab_testing_enabled === false
-          ) {
-            elm.addClass(
-              "gdpr_messagebar_detail_body_content_tab_item_selected"
-            );
-          } else {
-            if (Number(chosenBanner) === 1) {
-              elm.addClass(
-                "gdpr_messagebar_detail_body_content_tab_item_selected"
-              );
-            } else {
-              elm.addClass(
-                "gdpr_messagebar_detail_body_content_tab_item_selected"
-              );
-            }
-          }
-
-          jQuery("#gdpr_messagebar_detail_body_content_overview").hide();
-          jQuery("#gdpr_messagebar_detail_body_content_about").show();
-        }
-      );
-      jQuery(document).on(
-        "click",
-        "#gdpr_messagebar_detail_body_content_overview_cookie_container_types a",
-        function (e) {
-          e.preventDefault();
-          var elm = jQuery(this);
-          var prnt = elm.parent();
-          if (
-            gdpr_ab_options.ab_testing_enabled === "false" ||
-            gdpr_ab_options.ab_testing_enabled === false
-          ) {
-            prnt
-              .find("a")
-              .removeClass(
-                "gdpr_messagebar_detail_body_content_overview_cookie_container_type_selected"
-              );
-            elm.addClass(
-              "gdpr_messagebar_detail_body_content_overview_cookie_container_type_selected"
-            );
-          } else {
-            if (Number(chosenBanner) === 1) {
-              prnt
-                .find("a")
-                .removeClass(
-                  "gdpr_messagebar_detail_body_content_overview_cookie_container_type_selected"
-                );
-              elm.addClass(
-                "gdpr_messagebar_detail_body_content_overview_cookie_container_type_selected"
-              );
-            } else {
-              prnt
-                .find("a")
-                .removeClass(
-                  "gdpr_messagebar_detail_body_content_overview_cookie_container_type_selected"
-                );
-            }
-          }
-
-          var trgt = jQuery(this).attr("data-target");
-          var cntr = prnt.siblings(
-            "#gdpr_messagebar_detail_body_content_overview_cookie_container_type_details"
-          );
-          cntr
-            .find(".gdpr_messagebar_detail_body_content_cookie_type_details")
-            .hide();
-          cntr.find("#" + trgt + "").show();
-        }
-      );
-    },
-
-    convertToHex: function (hex, opacity) {
-      hex = hex.replace("#", "");
-      var r = parseInt(hex.substring(0, 2), 16);
-      var g = parseInt(hex.substring(2, 4), 16);
-      var b = parseInt(hex.substring(4, 6), 16);
-      var result = "rgba(" + r + "," + g + "," + b + "," + opacity + ")";
-      return result;
-    },
-
-    /**
-     * Turn a placeholder string into safe nodes. The string can come from page
-     * content (data-wpl-placeholder), so it is parsed in an inert document and
-     * only text plus the "manage consent" link are kept.
-     */
-    buildPlaceholderContent: function (html) {
-      var nodes = [];
-      if (html === null || html === undefined || html === "") {
-        return nodes;
-      }
-      var parsed = new DOMParser().parseFromString(String(html), "text/html");
-      jQuery.each(parsed.body.childNodes, function (i, child) {
-        if (
-          child.nodeType === 1 &&
-          child.tagName === "A" &&
-          jQuery(child).hasClass("wpl_manage_current_consent")
-        ) {
-          nodes.push(
-            jQuery("<a>", {
-              "class": "wpl_manage_current_consent",
-              text: child.textContent,
-            })[0]
-          );
-        } else {
-          nodes.push(document.createTextNode(child.textContent));
-        }
-      });
-      return nodes;
     },
 
     // The *_close helpers only update the banner. The decision has already
@@ -1910,16 +1548,6 @@ GDPR_CCPA_COOKIE_EXPIRE =
           jQuery(this).prop("checked", true);
         }
       });
-    },
-    show_details: function () {
-      this.details_elm.show();
-      this.details_elm.css("border-top-color", GDPR.settings.border_color);
-      this.settings_button.attr("data-gdpr_action", "hide_settings");
-      jQuery("#gdpr_messagebar_detail_body_content_about").hide();
-    },
-    hide_details: function () {
-      this.details_elm.hide();
-      this.settings_button.attr("data-gdpr_action", "show_settings");
     },
     displayHeader: function (
       gdpr_flag,
@@ -2083,7 +1711,6 @@ GDPR_CCPA_COOKIE_EXPIRE =
 
       if (gdpr_flag) {
         jQuery(GDPR.settings.notify_div_id).find("p.gdpr").hide();
-        jQuery(GDPR.settings.notify_div_id).find("h3.gdpr_heading").hide();
         jQuery(GDPR.settings.notify_div_id)
           .find(".gdpr.group-description-buttons")
           .hide();
@@ -2091,34 +1718,15 @@ GDPR_CCPA_COOKIE_EXPIRE =
         if (this.settings.auto_banner_initialize) {
           var banner_delay = this.settings.auto_banner_initialize_delay;
           setTimeout(function () {
-            if (GDPR.settings.cookie_usage_for == "both"){
-              // jQuery(GDPR.settings.notify_div_id).css("background", GDPR.convertToHex(GDPR.settings.multiple_legislation_cookie_bar_color2, GDPR.settings.multiple_legislation_cookie_bar_opacity2));
-              // jQuery(GDPR.settings.notify_div_id).css("color", GDPR.settings.multiple_legislation_cookie_text_color2);
-              // jQuery(GDPR.settings.notify_div_id).css("border-style", GDPR.settings.multiple_legislation_border_style2);
-              // jQuery(GDPR.settings.notify_div_id).css("border-color", GDPR.settings.multiple_legislation_cookie_border_color2);
-              // jQuery(GDPR.settings.notify_div_id).css("border-width", GDPR.settings.multiple_legislation_cookie_bar_border_width2);
-              // jQuery(GDPR.settings.notify_div_id).css("border-radius", GDPR.settings.multiple_legislation_cookie_bar_border_radius2);
-              // jQuery(GDPR.settings.notify_div_id).css("font-family", GDPR.settings.multiple_legislation_cookie_font2);
-            }
             jQuery(GDPR.settings.notify_div_id).find("p.ccpa").show();
           }, banner_delay);
         } else {
           multiple_legislation_current_banner = "ccpa";
-          if (GDPR.settings.cookie_usage_for == "both"){
-            // jQuery(GDPR.settings.notify_div_id).css("background", GDPR.convertToHex(GDPR.settings.multiple_legislation_cookie_bar_color2, GDPR.settings.multiple_legislation_cookie_bar_opacity2));
-            // jQuery(GDPR.settings.notify_div_id).css("color", GDPR.settings.multiple_legislation_cookie_text_color2);
-            // jQuery(GDPR.settings.notify_div_id).css("border-style", GDPR.settings.multiple_legislation_border_style2);
-            // jQuery(GDPR.settings.notify_div_id).css("border-color", GDPR.settings.multiple_legislation_cookie_border_color2);
-            // jQuery(GDPR.settings.notify_div_id).css("border-width", GDPR.settings.multiple_legislation_cookie_bar_border_width2);
-            // jQuery(GDPR.settings.notify_div_id).css("border-radius", GDPR.settings.multiple_legislation_cookie_bar_border_radius2);
-            // jQuery(GDPR.settings.notify_div_id).css("font-family", GDPR.settings.multiple_legislation_cookie_font2);
-          }
           jQuery(GDPR.settings.notify_div_id).find("p.ccpa").show();
         }
       }
       if (lgpd_flag) {
         jQuery(GDPR.settings.notify_div_id).find("p.gdpr").hide();
-        jQuery(GDPR.settings.notify_div_id).find("h3.gdpr_heading").hide();
         jQuery(GDPR.settings.notify_div_id)
           .find(".gdpr.group-description-buttons")
           .hide();
@@ -2258,7 +1866,6 @@ GDPR_CCPA_COOKIE_EXPIRE =
       $(
         ".gdpr_messagebar_detail .gdpr-iab-navbar .gdpr-iab-navbar-button.active"
       ).css("color", GDPR.settings.button_accept_all_button_color);
-      $(".gdpr-iab-navbar-item", this);
       $(".tabContainer").css("display", "none");
 
       switch (this.id) {
@@ -2277,7 +1884,6 @@ GDPR_CCPA_COOKIE_EXPIRE =
       }
       if (!$(this).children(".gdpr-iab-navbar-button").hasClass("active")) {
         $(".gdpr-iab-navbar-button").removeClass("active");
-        // $( ".gdpr-iab-navbar-button" ).css( 'color', '#000' );
         $(".gdpr-iab-navbar-button").css("border-bottom", "none");
         $(this).children(".gdpr-iab-navbar-button").addClass("active");
         $(".gdpr-iab-navbar-button").css("color", "inherit");
@@ -2316,24 +1922,9 @@ GDPR_CCPA_COOKIE_EXPIRE =
         ".gdpr_messagebar_detail.layout-default .gdpr-iab-navbar .gdpr-iab-navbar-button.active"
       ).css("border", "none");
     });
-    $(".gdpr-default-category-toggle.gdpr-column").click(function () {
-      $(".gdpr-default-category-toggle.gdpr-column", this);
-      if (!$(this).children(".gdpr-columns").hasClass("active-group")) {
-        $(".gdpr-columns").removeClass("active-group");
-        // $(".gdpr-columns").css("background-color", background_obj.background);
-        $(this).children(".gdpr-columns").addClass("active-group");
-        
-      }
-      if ($(this).siblings(".description-container").hasClass("hide")) {
-        $(".description-container").addClass("hide");
-        $(this).siblings(".description-container").removeClass("hide");
-      }
-    });
     $(".gdpr-category-toggle.gdpr-column").click(function () {
-      $(".gdpr-category-toggle.gdpr-column", this);
       if (!$(this).children(".gdpr-columns").hasClass("active-group")) {
         $(".gdpr-columns").removeClass("active-group");
-        // $(".gdpr-columns").css("background-color", background_obj.background);
         $(".gdpr-columns .gdpr-dropdown-arrow").removeClass("rotated");
         
         $(this).children(".gdpr-columns").addClass("active-group");
@@ -2341,7 +1932,6 @@ GDPR_CCPA_COOKIE_EXPIRE =
           .children(".gdpr-columns")
           .find(".gdpr-dropdown-arrow")
           .addClass("rotated");
-        // $( this ).children( ".gdpr-columns" ).find( ".btn.category-header" ).css( "color", button_revoke_consent_text_color );
       } else {
         $(".gdpr-columns").removeClass("active-group");
         $(this)
@@ -2396,49 +1986,6 @@ GDPR_CCPA_COOKIE_EXPIRE =
       }
 
     });
-
-
-    $(document).on("click", ".gdpr-default-category-toggle.inner-gdpr-column", function () {
-
-      if (!$(this).children(".inner-gdpr-columns").hasClass("active-group")) {
-
-        $(".inner-gdpr-columns").removeClass("active-group");
-        $(this).children(".inner-gdpr-columns").addClass("active-group");
-
-      }
-
-      if ($(this).siblings(".inner-description-container").hasClass("hide")) {
-
-        $(".inner-description-container").addClass("hide");
-        $(this).siblings(".inner-description-container").removeClass("hide");
-
-      }
-
-    });
   });
 
-  // Background color and text color settings for the cookie settings section.
-  if (
-    gdpr_ab_options.ab_testing_enabled === "false" ||
-    gdpr_ab_options.ab_testing_enabled === false
-  ) {
-    // CSS for the banner when ab testing is disabled.
-    
-  }
-  document.addEventListener("DOMContentLoaded", function () {
-    const parent = document.querySelector(
-      ".widget-navy_blue_box .gdpr_messagebar_content .gdpr.group-description-buttons"
-    );
-    if (parent) { 
-      const children = parent.children;
-
-      if (
-        children.length === 2 &&
-        children[0].id === "cookie_action_accept" &&
-        children[1].id === "cookie_action_settings"
-      ) {
-          parent.classList.add("exact-two-anchors");
-      }
-  }
-  });
 })(jQuery);
