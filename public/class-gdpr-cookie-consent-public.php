@@ -988,6 +988,43 @@ class Gdpr_Cookie_Consent_Public {
 
 
 	/**
+	 * Reduce the stored vendor list to the fields the TCF bundle reads.
+	 *
+	 * The TCF bundle (public/js/tcf/src/gdpr-cookie-consent-public-tcf.js) only
+	 * uses the ID lists below plus vendors[i].id and vendors[i].purposes; the
+	 * full vendor details (urls, retention, declarations, ...) are only needed
+	 * by the settings modal, which gets them via gdpr_cookies_obj.vendor_data.
+	 * Vendor order is kept so vendors[i] still lines up with allvendors[i].
+	 *
+	 * @param object|array $vendor_data Value of Gdpr_Cookie_Consent::gdpr_get_all_vendors().
+	 * @return array
+	 */
+	private function gdpr_get_tcf_vendor_payload( $vendor_data ) {
+		$vendor_data = (array) $vendor_data;
+		$payload     = array();
+
+		// Pass through only keys that exist, so an unconfigured list behaves as before.
+		foreach ( array( 'allvendors', 'allLegintVendors', 'allPurposes', 'allLegintPurposes', 'allSpecialFeatures' ) as $key ) {
+			if ( array_key_exists( $key, $vendor_data ) ) {
+				$payload[ $key ] = $vendor_data[ $key ];
+			}
+		}
+
+		$payload['vendors'] = array();
+		if ( isset( $vendor_data['vendors'] ) && is_array( $vendor_data['vendors'] ) ) {
+			foreach ( $vendor_data['vendors'] as $vendor ) {
+				$vendor               = (array) $vendor;
+				$payload['vendors'][] = array(
+					'id'       => isset( $vendor['id'] ) ? $vendor['id'] : null,
+					'purposes' => isset( $vendor['purposes'] ) ? $vendor['purposes'] : array(),
+				);
+			}
+		}
+
+		return $payload;
+	}
+
+	/**
 	 * Outputs the cookie control script in the footer.
 	 * This function should be attached to the wp_footer action hook.
 	 *
@@ -1033,7 +1070,9 @@ class Gdpr_Cookie_Consent_Public {
 					$this->plugin_name.'-tcf',
 					'iabtcf',
 					array(
-						'data'					=> $iabtcf_data,
+						// The full vendor list goes to public.js as gdpr_cookies_obj.vendor_data;
+						// the TCF bundle only needs the ID lists, so don't send it twice.
+						'data'					=> $this->gdpr_get_tcf_vendor_payload( $iabtcf_data ),
 						'gacm_data'				=> $gacm_data,
 						'is_gacm_on'			=> $the_options['is_gacm_on'],
 						'is_gcm_advertiser_mode'=> $the_options['is_gcm_advertiser_mode'],
