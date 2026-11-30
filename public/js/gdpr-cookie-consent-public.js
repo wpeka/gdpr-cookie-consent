@@ -1918,9 +1918,6 @@ GDPR_CCPA_COOKIE_EXPIRE =
         
         $(this).siblings(".gdpr-iab-navbar-button").css("display", "none");
       }
-      $(
-        ".gdpr_messagebar_detail.layout-default .gdpr-iab-navbar .gdpr-iab-navbar-button.active"
-      ).css("border", "none");
     });
     $(".gdpr-category-toggle.gdpr-column").click(function () {
       if (!$(this).children(".gdpr-columns").hasClass("active-group")) {

@@ -91,9 +91,6 @@
  font-size: 10px;
 }
 
-#gdpr-cookie-consent-bar.blue_split .gdpr_banner_decoration{
-  width: 25%;
-} 
 #gdpr-cookie-consent-bar.blue_split.gdpr-widget .gdpr-notice-content-body h3, #gdpr-cookie-consent-bar.blue_split.gdpr-popup .gdpr-notice-content-body h3{
     left: 40px;
     top: 100px;
@@ -563,10 +560,6 @@ Bootstrap CSS for frontend UI
   margin: 0;
 }
 
-.gdprmodal-title {
-  margin-bottom: 0;
-  line-height: var(--text-lg-line-height);
-}
 
 .gdprmodal-body {
   position: relative;
@@ -646,23 +639,9 @@ Bootstrap CSS for frontend UI
   .gdprmodal-dialog-centered::before {
     height: calc(100vh - 3.5rem);
   }
-  .gdprmodal-sm {
-    max-width: 300px;
-  }
 }
 
-@media (min-width: 992px) {
-  .gdprmodal-lg,
-  .gdprmodal-xl {
-    max-width: 800px;
-  }
-}
 
-@media (min-width: 1200px) {
-  .gdprmodal-xl {
-    max-width: 1140px;
-  }
-}
 
 .gdprfade {
   transition: opacity 0.15s linear;
@@ -733,16 +712,6 @@ Bootstrap CSS for frontend UI
   border: none;
   border-radius: 50%;
 }
-.gdpr_messagebar_detail
-  .gdprmodal-dialog
-  .gdprmodal-header
-  .close
-  .dashicons.dashicons-no {
-  overflow: hidden;
-  width: 20px;
-  height: 20px;
-  display: block;
-}
 .gdpr_messagebar_detail .gdprmodal-dialog .gdprmodal-header .close:hover,
 #gdpr-ccpa-gdprmodal .gdprmodal-dialog .gdprmodal-body .close:hover,
 .gdpr_messagebar_detail .gdprmodal-dialog .gdprmodal-header .close:focus,
@@ -809,20 +778,6 @@ Bootstrap CSS for frontend UI
   margin: 0;
   padding-inline-start: 0px;
 }
-.gdpr_messagebar_detail.layout-default .gdpr-iab-navbar {
-  flex-direction: column;
-  width: 25%;
-  float: left;
-}
-.gdpr_messagebar_detail.layout-default .outer-container {
-  width: 73%;
-  float: right;
-}
-.gdpr_messagebar_detail.layout-default
-  .gdpr-iab-navbar
-  .gdpr-iab-navbar-button {
-  text-align: left;
-}
 
 .gdpr_messagebar_detail .gdpr-iab-navbar .gdpr-iab-navbar-button {
   color: inherit;
@@ -837,11 +792,6 @@ Bootstrap CSS for frontend UI
   min-height: 0;
   text-shadow: none;
   box-shadow: none;
-}
-.gdpr_messagebar_detail.layout-default
-  .gdpr-iab-navbar
-  .gdpr-iab-navbar-button {
-  padding: 10px;
 }
 .gdpr_messagebar_detail.layout-classic
   .gdpr-iab-navbar
@@ -866,11 +816,6 @@ Bootstrap CSS for frontend UI
   align-items: center;
   flex-wrap: wrap;
 }
-.gdpr_messagebar_detail.layout-default .vendor-switch-wrapper,
-.gdpr_messagebar_detail.layout-default .purposes-switch-wrapper,
-.gdpr_messagebar_detail.layout-default .special-features-switch-wrapper {
-  align-items: end;
-}
 .vendor-legitimate-switch-wrapper,
 .vendor-consent-switch-wrapper,
 .purposes-legitimate-switch-wrapper,
@@ -884,11 +829,6 @@ Bootstrap CSS for frontend UI
 .purposes-legitimate-switch-wrapper {
   border-right: 1px solid #d0d5d2;
   padding: 0 17px 0 0;
-}
-.gdpr_messagebar_detail.layout-default .vendor-legitimate-switch-wrapper,
-.gdpr_messagebar_detail.layout-default .purposes-legitimate-switch-wrapper {
-  padding: 0;
-  border: none;
 }
 .vendor-consent-switch-wrapper,
 .purposes-consent-switch-wrapper,
@@ -937,9 +877,6 @@ Bootstrap CSS for frontend UI
   color: #4570dc;
 }
 
-.gdpr_messagebar_detail.layout-default .gdpr-ad-purpose-details {
-  margin: 0;
-}
 .gdpr-ad-purpose-details * {
   font-size: 12px;
   line-height: 20px;
@@ -962,7 +899,6 @@ Bootstrap CSS for frontend UI
 }
 
 .gdpr-vendor-privacy-link-title,
-.gdpr-vendor-legitimate-link-title,
 .gdpr-vendor-data-retention-value,
 .gdpr-vendor-purposes-title,
 .gdpr-vendor-purposes-legint-title,
@@ -974,7 +910,6 @@ Bootstrap CSS for frontend UI
 }
 
 .gdpr-vendor-privacy-link,
-.gdpr-vendor-legitimate-link,
 .gdpr-vendor-data-retention-section,
 .gdpr-vendor-purposes-section,
 .gdpr-vendor-purposes-legint-section,
@@ -1075,8 +1010,7 @@ Bootstrap CSS for frontend UI
   margin: 0 20px;
   padding: 0;
 }
-.gdpr_messagebar_detail.layout-classic .category-group .category-item,
-.gdpr_messagebar_detail.layout-default .category-group .category-item {
+.gdpr_messagebar_detail.layout-classic .category-group .category-item {
   position: relative;
 }
 .gdpr_messagebar_detail .category-group .category-item h3 {
@@ -1127,22 +1061,8 @@ Bootstrap CSS for frontend UI
   .inner-gdpr-columns {
   margin: 0;
 }
-.gdpr_messagebar_detail.layout-default
-  .category-group
-  .category-item
-  .inner-gdpr-column
-  .inner-gdpr-columns {
-  width: 100%;
-  float: none;
-  padding-left: 25px;
-}
 
 .gdpr_messagebar_detail.layout-classic
-  .category-group
-  .category-item
-  .gdpr-column
-  .gdpr-columns,
-.gdpr_messagebar_detail.layout-default
   .category-group
   .category-item
   .gdpr-column
@@ -1226,10 +1146,6 @@ Bootstrap CSS for frontend UI
 .gdpr_messagebar_detail.layout-classic
   .category-group
   .category-item
-  .description-container,
-.gdpr_messagebar_detail.layout-default
-  .category-group
-  .category-item
   .description-container {
   width: 100%;
   left: unset;
@@ -1255,10 +1171,6 @@ Bootstrap CSS for frontend UI
 .gdpr_messagebar_detail.layout-classic
   .category-group
   .category-item
-  .description-container:not(.hide),
-.gdpr_messagebar_detail.layout-default
-  .category-group
-  .category-item
   .description-container:not(.hide) {
     padding: 14px;
     margin-bottom: 10px;
@@ -1270,11 +1182,7 @@ Bootstrap CSS for frontend UI
 .gdpr_messagebar_detail.layout-classic
   .category-group
   .category-item
-  .inner-description-container.iab-description:not(.hide),
-.gdpr_messagebar_detail.layout-default
-  .category-group
-  .category-item
-  .description-container.iab-description:not(.hide) {
+  .inner-description-container.iab-description:not(.hide) {
     padding: 0  ;
 }
 .gdpr_messagebar_detail.layout-classic .category-group .category-item .description-container.iab-description .category-item{
@@ -1539,18 +1447,13 @@ Bootstrap CSS for frontend UI
   label {
   background-color: #73dbc0;
 }
-.gdpr_messagebar_detail.layout-classic .category-group .toggle-group,
-.gdpr_messagebar_detail.layout-default .category-group .toggle-group {
+.gdpr_messagebar_detail.layout-classic .category-group .toggle-group {
   top: 0;
   right: 0;
   display: inline;
   border: unset;
 }
 
-.bottom-toggle {
-  top: auto !important;
-  bottom: 0;
-}
 .gdpr_messagebar_detail
   .category-group
   .category-item
@@ -1567,8 +1470,7 @@ Bootstrap CSS for frontend UI
   display: inline-block;
   vertical-align: middle;
 }
-.gdpr_messagebar_detail.layout-classic .category-group .toggle-group,
-.gdpr_messagebar_detail.layout-default .category-group .toggle-group {
+.gdpr_messagebar_detail.layout-classic .category-group .toggle-group {
   float: right;
   display: inline-block;
   vertical-align: middle;
@@ -1590,8 +1492,7 @@ Bootstrap CSS for frontend UI
   display: inline-block;
   z-index: 1;
 }
-.gdpr_messagebar_detail.layout-classic .category-group .toggle-group .checkbox,
-.gdpr_messagebar_detail.layout-default .category-group .toggle-group .checkbox {
+.gdpr_messagebar_detail.layout-classic .category-group .toggle-group .checkbox {
   background-color: transparent;
   position: relative;
   display: inline-block;
@@ -1614,11 +1515,6 @@ Bootstrap CSS for frontend UI
   .checkbox
   label,
 .gdpr_messagebar_detail.layout-classic
-  .category-group
-  .toggle-group
-  .checkbox
-  label,
-.gdpr_messagebar_detail.layout-default
   .category-group
   .toggle-group
   .checkbox
@@ -1648,11 +1544,6 @@ Bootstrap CSS for frontend UI
   .checkbox
   label:after,
 .gdpr_messagebar_detail.layout-classic
-  .category-group
-  .toggle-group
-  .checkbox
-  label:after,
-.gdpr_messagebar_detail.layout-default
   .category-group
   .toggle-group
   .checkbox
@@ -1687,11 +1578,6 @@ Bootstrap CSS for frontend UI
   .category-group
   .toggle-group
   .checkbox
-  .label-text,
-.gdpr_messagebar_detail.layout-default
-  .category-group
-  .toggle-group
-  .checkbox
   .label-text {
   display: none;
 }
@@ -1710,11 +1596,6 @@ Bootstrap CSS for frontend UI
   .checkbox
   input,
 .gdpr_messagebar_detail.layout-classic
-  .category-group
-  .toggle-group
-  .checkbox
-  input,
-.gdpr_messagebar_detail.layout-default
   .category-group
   .toggle-group
   .checkbox
@@ -1749,12 +1630,6 @@ Bootstrap CSS for frontend UI
   .toggle-group
   .checkbox
   input:checked
-  + label:after,
-.gdpr_messagebar_detail.layout-default
-  .category-group
-  .toggle-group
-  .checkbox
-  input:checked
   + label:after {
   background: #fff;
   left: 16px;
@@ -1774,10 +1649,6 @@ Bootstrap CSS for frontend UI
 .gdpr_messagebar_detail.layout-classic
   .category-group
   .toggle-group
-  .checkbox:not(:checked),
-.gdpr_messagebar_detail.layout-default
-  .category-group
-  .toggle-group
   .checkbox:not(:checked) {
   pointer-events: initial;
 }
@@ -1794,10 +1665,6 @@ Bootstrap CSS for frontend UI
   .toggle-group
   .always-active,
 .gdpr_messagebar_detail.layout-classic
-  .category-group
-  .toggle-group
-  .always-active,
-.gdpr_messagebar_detail.layout-default
   .category-group
   .toggle-group
   .always-active {
@@ -1889,8 +1756,7 @@ Bootstrap CSS for frontend UI
   .gdpr_messagebar_detail .gdprmodal-content .gdprmodal-body .special-features-switch-label {
     display: none;
   }
-  .gdpr_messagebar_detail.layout-classic .category-group .toggle-group, 
-  .gdpr_messagebar_detail.layout-default .category-group .toggle-group {
+  .gdpr_messagebar_detail.layout-classic .category-group .toggle-group {
     top: 20px;
   }
 }
