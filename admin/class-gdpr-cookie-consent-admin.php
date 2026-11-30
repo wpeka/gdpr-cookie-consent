@@ -1139,9 +1139,12 @@ class Gdpr_Cookie_Consent_Admin {
 						<?php $consent_logs->search_box( __( 'Search Logs', 'gdpr-cookie-consent' ), 'gdpr-cookie-consent' ); ?> 
 					</div>
 				</div>
+			<?php // v-pre: this table renders visitor-supplied data inside the Vue root; stop Vue compiling it as a template. ?>
+			<div v-pre>
 			<?php
 				$consent_logs->display();
 			?>
+			</div>
 			<input type="hidden" name="page" value="gdpr-cookie-consent"/>
 			</form>
 		</div>
@@ -1156,6 +1159,7 @@ class Gdpr_Cookie_Consent_Admin {
 					'class' => array(),
 					'id'    => array(),
 					'style' => array(),
+					'v-pre' => true, // Keeps Vue from compiling the visitor-data table (template injection).
 				),
 				'h1'     => array(
 					'class' => array(),
@@ -1582,6 +1586,12 @@ class Gdpr_Cookie_Consent_Admin {
 			$error   = true;
 			$message = __( "That's a long name you got there. Please try to shorten the name.", 'gdpr-cookie-consent' );
 		}
+		// Curly braces are never part of a real name/email and enable template injection in the admin UI.
+		if ( ( isset( $params['wpl_datarequest_name'] ) && preg_match( '/[{}]/', $params['wpl_datarequest_name'] ) )
+			|| ( isset( $params['wpl_datarequest_email'] ) && preg_match( '/[{}]/', $params['wpl_datarequest_email'] ) ) ) {
+			$error   = true;
+			$message = __( 'Your name or email contains invalid characters.', 'gdpr-cookie-consent' );
+		}
 		if ( ! $error ) {
 			$email = sanitize_email( $params['wpl_datarequest_email'] );
 			$name  = sanitize_text_field( $params['wpl_datarequest_name'] );
@@ -1840,9 +1850,12 @@ class Gdpr_Cookie_Consent_Admin {
 						<?php $datarequests->search_box( __( 'Search Logs', 'gdpr-cookie-consent' ), 'gdpr-cookie-consent' ); ?> 
 					</div>
 				</div>
+				<?php // v-pre: this table renders visitor-supplied data inside the Vue root; stop Vue compiling it as a template. ?>
+				<div v-pre>
 				<?php
 					$datarequests->display();
 				?>
+				</div>
 				<input type="hidden" name="page" value="gdpr-cookie-consent"/>
 			</form>
 		</div>
@@ -1858,6 +1871,7 @@ class Gdpr_Cookie_Consent_Admin {
 					'class' => array(),
 					'id'    => array(),
 					'style' => array(),
+					'v-pre' => true, // Keeps Vue from compiling the visitor-data table (template injection).
 				),
 				'h1'     => array(
 					'class' => array(),
