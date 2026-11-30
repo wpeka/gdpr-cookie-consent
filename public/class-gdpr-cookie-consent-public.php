@@ -51,18 +51,11 @@ class Gdpr_Cookie_Consent_Public {
 	private $supported_languages = array( 'fr', 'en', 'nl', 'bg', 'cs', 'da', 'de', 'es', 'hr', 'is', 'sl', 'gr', 'hu', 'po', 'pt', 'ab', 'aa', 'af', 'sq', 'am', 'ar', 'hy', 'az', 'eu', 'be', 'bn', 'bs', 'ca', 'co', 'eo', 'fi', 'fy', 'gl', 'ka', 'gu', 'ha', 'he', 'hi', 'ig', 'id', 'ga', 'it', 'ja', 'kn', 'kk', 'ky', 'ko', 'ku', 'lo', 'lv', 'lb', 'mk', 'mg', 'ms', 'ml', 'mt', 'mi', 'mr', 'mn', 'ne', 'no', 'or', 'ps', 'fa', 'pa', 'ro', 'ru', 'sm', 'gd', 'st', 'sn', 'sd', 'si', 'sk', 'so', 'su', 'sw', 'sv', 'tl', 'tg', 'ta', 'te', 'th', 'tr', 'ug', 'uk', 'ur', 'uz', 'vi', 'cy', 'xh', 'yi', 'yo', 'zu','ceb', 'zh-cn', 'zh-tw', 'et', 'el', 'ht', 'haw', 'iw', 'hmn', 'jw', 'km', 'la', 'lt', 'my', 'pl', 'sr', 'ug' );
 
 	/**
-	 * Public module list, Module folder and main file must be same as that of module name.
-	 * Please check the `public_modules` method for more details.
-	 *
-	 * @since 1.0
-	 * @access private
-	 * @var array $modules Admin module list.
-	 */
-	private $modules = array();
-	/**
 	 * Existing modules array.
 	 *
 	 * @since 1.0
+	 * @deprecated 4.5.0 The public module loader was removed; this is always empty.
+	 *             Kept so external code reading it does not hit an undeclared static property.
 	 * @access public
 	 * @var array $existing_modules Existing modules array.
 	 */
@@ -857,50 +850,6 @@ class Gdpr_Cookie_Consent_Public {
 		}
 
 		return $law;
-	}
-	/**
-	 * Register public modules
-	 *
-	 * @since 1.0
-	 */
-	public function public_modules() {
-		$initialize_flag     = false;
-		$active_flag         = false;
-		$non_active_flag     = false;
-		$gdpr_public_modules = get_option( 'gdpr_public_modules' );
-		if ( false === $gdpr_public_modules ) {
-			$gdpr_public_modules = array();
-			$initialize_flag     = true;
-		}
-		foreach ( $this->modules as $module ) {
-			$is_active = 1;
-			if ( isset( $gdpr_public_modules[ $module ] ) ) {
-				$is_active = $gdpr_public_modules[ $module ]; // checking module status.
-				if ( 1 === $is_active ) {
-					$active_flag = true;
-				}
-			} else {
-				$active_flag                    = true;
-				$gdpr_public_modules[ $module ] = 1; // default status is active.
-			}
-			$module_file = plugin_dir_path( __FILE__ ) . "modules/$module/class-gdpr-cookie-consent-$module.php";
-			if ( file_exists( $module_file ) && 1 === $is_active ) {
-				self::$existing_modules[] = $module; // this is for module_exits checking.
-				require_once $module_file;
-			} else {
-				$non_active_flag                = true;
-				$gdpr_public_modules[ $module ] = 0;
-			}
-		}
-		if ( $initialize_flag || ( $active_flag && $non_active_flag ) ) {
-			$out = array();
-			foreach ( $gdpr_public_modules as $k => $m ) {
-				if ( in_array( $k, $this->modules, true ) ) {
-					$out[ $k ] = $m;
-				}
-			}
-			update_option( 'gdpr_public_modules', $out );
-		}
 	}
 
 	/**
