@@ -1046,7 +1046,6 @@ class Gdpr_Cookie_Consent_Public {
 	 */
 	public function gdprcookieconsent_inject_gdpr_script() {
 
-		global $wpdb;
 		$chosenBanner = $this->chosenBanner;
 		$ab_options = get_option( 'wpl_ab_options' );
 		$the_options = Gdpr_Cookie_Consent::gdpr_get_settings();
@@ -1108,19 +1107,6 @@ class Gdpr_Cookie_Consent_Public {
 			wp_enqueue_script( $this->plugin_name . '-bootstrap-js' );
 			wp_enqueue_script( $this->plugin_name );
 
-			// Fetch Youtube category
-			//$total_results = $wpdb->get_row( $wpdb->prepare( 'SELECT id FROM ' . $wpdb->prefix . 'wpl_cookie_scripts WHERE `script_key`=%s', array( $value['script_key'] ) ), ARRAY_A ); // db call ok; no-cache ok.
-			$selected_script_category = $wpdb->get_var(
-			    $wpdb->prepare(
-			        "SELECT cat.gdpr_cookie_category_name
-			         FROM `{$wpdb->prefix}wpl_cookie_scripts` AS script
-			         JOIN `{$wpdb->prefix}gdpr_cookie_scan_categories` AS cat
-			           ON script.script_category = cat.id_gdpr_cookie_category
-			         WHERE script.script_title = %s",
-			        'Youtube Embed'
-			    )
-			);
-
 			wp_localize_script(
 				$this->plugin_name,
 				'log_obj',
@@ -1128,7 +1114,6 @@ class Gdpr_Cookie_Consent_Public {
 					'ajax_url'              => admin_url( 'admin-ajax.php' ),
 					'consent_logging_nonce' => wp_create_nonce( 'wpl_consent_logging_nonce' ),
 					'consent_renew_nonce'   => wp_create_nonce( 'wpl_consent_renew_nonce' ),
-					'selected_script_category' => $selected_script_category,
 				)
 			);
 			if ( $is_iabtcf_on ) {
@@ -1809,30 +1794,6 @@ class Gdpr_Cookie_Consent_Public {
 			$gdpr_monthly_page_views_percent = Gdpr_Cookie_Consent_Page_Views::get_monthly_percent( $settings->get_plan() );
 
 
-			global $wpdb;
-			$youtube_category = array( 'slug' => 'preferences', 'name' => 'Preferences' );
-					
-			$youtube_script = $wpdb->get_row(
-	    		"SELECT script_category FROM `{$wpdb->prefix}wpl_cookie_scripts`
-	    		 WHERE script_key = 'youtube_embed' AND script_status = 1 
-	    		 LIMIT 1"
-			);
-			
-			if ( $youtube_script ) {
-			    $category = $wpdb->get_row( $wpdb->prepare(
-			        "SELECT gdpr_cookie_category_slug, gdpr_cookie_category_name 
-			         FROM `{$wpdb->prefix}gdpr_cookie_scan_categories` 
-			         WHERE id_gdpr_cookie_category = %d",
-			        $youtube_script->script_category
-			    ));
-			    if ( $category ) {
-			        $youtube_category = array(
-			            'slug' => $category->gdpr_cookie_category_slug,
-			            'name' => $category->gdpr_cookie_category_name,
-			        );
-			    }
-			}
-
 			$cookies_list_data = array(
 				'gdpr_cookies_list'                 		=> wp_json_encode( $categories_json_data),
 				'gdpr_cookiebar_settings'          		 	=> wp_json_encode( Gdpr_Cookie_Consent::gdpr_get_json_settings() ),
@@ -1864,7 +1825,6 @@ class Gdpr_Cookie_Consent_Public {
 				'cookieSettingsPopupAccentColor'	        => strtoupper(substr($finalColor, 0, -2)) === strtoupper($acceptAllBGColor) ? $the_options['button_accept_all_link_color'] : $acceptAllBGColor,
 				'template_parts' 	                        => $the_options['template_parts'],
 				'gdpr_monthly_page_views_percent'			=> $gdpr_monthly_page_views_percent,
-				'youtube_embed_category'					=> $youtube_category,
 				'gdpr_law_debug'							=> $this->gdpr_get_law_debug_data( $the_options ),
 			);
 
