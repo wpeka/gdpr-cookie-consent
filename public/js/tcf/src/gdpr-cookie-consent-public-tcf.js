@@ -84,6 +84,22 @@ if (!(iabtcf.is_iabtcf_on === true || iabtcf.is_iabtcf_on === "true" || iabtcf.i
   GVL.baseUrl = "https://appwplegalpages.b-cdn.net/";
 
   const gvl = new GVL();
+
+  // Share the vendor list this bundle already downloads, so public.js can
+  // render the vendor rows from it instead of the page inlining a copy.
+  // Same shape the settings modal used before: arrays ordered by ID.
+  const vendorListPromise = gvl.readyPromise.then(() => ({
+    vendors: Object.values(gvl.vendors),
+    purposes: Object.values(gvl.purposes),
+    specialPurposes: Object.values(gvl.specialPurposes),
+    features: Object.values(gvl.features),
+    dataCategories: Object.values(gvl.dataCategories || {}),
+  }));
+  vendorListPromise.catch(() => {}); // failure is logged below; don't add an unhandled rejection
+  window.wplIabVendorList = vendorListPromise;
+  // public.js (async) may run before this bundle; tell it the list exists.
+  window.dispatchEvent(new CustomEvent("wplIabVendorListReady"));
+
   //tcf api definition provided by iab to handle and read the tcstring by vendors and validator
 
   //object to store consent provided by user
