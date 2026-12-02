@@ -179,6 +179,8 @@ var gen = new Vue({
       schedule_scan_show: false,
       show_custom_cookie_popup: false,
       scan_in_progress: settings_obj.the_options["scan_in_progress"],
+      scanStatusPollTimer: null,
+      scanPollFormTouched: false,
 
       gcm_scan_result: settings_obj.ab_options.hasOwnProperty("wpl_gcm_latest_scan_result")
         ? settings_obj.ab_options["wpl_gcm_latest_scan_result"]
@@ -6520,6 +6522,61 @@ var gen = new Vue({
 
       return nextScanDate;
     },
+    // Ask the server to check the running scan for results. WP-Cron does this
+    // too, but some hosts run it far less often than the 15s it is scheduled for.
+    startScanStatusPolling() {
+      var that = this;
+      if (
+        that.scanStatusPollTimer ||
+        !settings_obj.cookie_scan_settings ||
+        !settings_obj.cookie_scan_settings.nonces
+      ) {
+        return;
+      }
+      // Remember if the admin edits anything while the scan runs.
+      j(document).one("input change", "input, select, textarea, [contenteditable]", function () {
+        that.scanPollFormTouched = true;
+      });
+      var poll = function () {
+        j.ajax({
+          url: settings_obj.cookie_scan_settings.ajax_url,
+          data: {
+            action: "wpl_cookie_check_scan_status",
+            security: settings_obj.cookie_scan_settings.nonces.wpl_cookie_scanner,
+          },
+          dataType: "json",
+          type: "POST",
+        })
+          .done(function (res) {
+            if (res && res.success && res.data && !res.data.in_progress) {
+              that.stopScanStatusPolling();
+              that.scan_in_progress = false;
+              // Reload so the scanner card and cookie list show the new scan,
+              // unless the admin has edited a field, so nothing unsaved is lost.
+              if (!that.scanPollFormTouched) {
+                window.location.reload();
+                return;
+              }
+              that.success_error_message =
+                "Cookie scan completed. Save your changes and reload the page to see the results.";
+              j("#gdpr-cookie-consent-save-settings-alert-ckm").css("background-color", "#72b85c");
+              j("#gdpr-cookie-consent-save-settings-alert-ckm").fadeIn(400);
+              j("#gdpr-cookie-consent-save-settings-alert-ckm").fadeOut(8000);
+            }
+          })
+          .always(function () {
+            // Chain timeouts so a slow check never overlaps the next one.
+            if (that.scanStatusPollTimer) {
+              that.scanStatusPollTimer = setTimeout(poll, 75000);
+            }
+          });
+      };
+      that.scanStatusPollTimer = setTimeout(poll, 75000);
+    },
+    stopScanStatusPolling() {
+      clearTimeout(this.scanStatusPollTimer);
+      this.scanStatusPollTimer = null;
+    },
     onClickStartScan(singlePageScan = false) {
       var that = this;
       var hash = Math.random().toString( 36 ).replace( '0.', '' );
@@ -6557,6 +6614,7 @@ var gen = new Vue({
             
             that.success_error_message = "Scanning has started. You will be notified via mail once scan is completed.";
             that.scan_in_progress = true;
+            that.startScanStatusPolling();
             j("#gdpr-cookie-consent-save-settings-alert-ckm").css("background-color", "#72b85c");
             j("#gdpr-cookie-consent-save-settings-alert-ckm").fadeIn(400);
             j("#gdpr-cookie-consent-save-settings-alert-ckm").fadeOut(4500);
@@ -7572,6 +7630,9 @@ var gen = new Vue({
     }
     this.setValues();
     this.setPostListValues();
+    if (this.scan_in_progress) {
+      this.startScanStatusPolling();
+    }
     if (this.scan_cookie_list_length > 0) {
       this.setScanListValues();
     }

@@ -45,6 +45,8 @@ class Gdpr_Cookie_Consent_Cookie_Scanner_Ajax extends Gdpr_Cookie_Consent_Cookie
 		add_action( 'wp_ajax_wpl_cookie_scanner', array( $this, 'ajax_cookie_scanner' ) );
 		add_action( 'wp_ajax_wpl_cookie_start_scanning', array( $this, 'start_cookie_scanning' ) );
 		add_action( 'gdpr_check_scan_results_event', array($this, 'gdpr_check_scan_results' ) );
+		add_action( 'wp_ajax_wpl_cookie_check_scan_status', array( $this, 'ajax_check_scan_status' ) );
+		add_action( 'admin_init', array( __CLASS__, 'maybe_run_overdue_scan_check' ) );
 		add_action('wp_ajax_wpl_check_gcm_status', array($this, 'ajax_check_gcm_status'));
 		add_action('wp_ajax_wpl_get_gcm_status', array($this, 'ajax_get_gcm_status'));
 		add_action( 'wp_ajax_wpl_cookies_deletion', array( $this, 'ajax_cookies_deletion' ) );
@@ -175,6 +177,12 @@ class Gdpr_Cookie_Consent_Cookie_Scanner_Ajax extends Gdpr_Cookie_Consent_Cookie
 	 * @return array
 	 */
 	public function gdpr_start_cookie_scanning( $maxLen, $is_scheduled = false ) {
+		// A scan past its 60 minute window that no check has closed yet (WP-Cron
+		// late or not running): save its results or mark it failed, so it does
+		// not block new scans.
+		if ( get_option( 'gdpr_scanning_action_hash' ) && false === get_transient( 'gdpr_scan_in_progress_ttl' ) ) {
+			$this->gdpr_check_scan_results();
+		}
 		if(get_option('gdpr_scanning_action_hash')){
 			return array(
 				'status'  => 'error',
@@ -272,7 +280,6 @@ class Gdpr_Cookie_Consent_Cookie_Scanner_Ajax extends Gdpr_Cookie_Consent_Cookie
 
 		$data = json_decode( wp_remote_retrieve_body( $response ), true );
 
-		
 		if(isset($data['account_details'])){
 			update_option( 'wpeka_api_framework_app_settings', $data['account_details'] );
 		}
@@ -280,6 +287,8 @@ class Gdpr_Cookie_Consent_Cookie_Scanner_Ajax extends Gdpr_Cookie_Consent_Cookie
 			update_option( 'gdpr_scanning_action_hash', $hash );
 			// Read back by gdpr_check_scan_results() to pick the completion mail.
 			update_option( 'gdpr_scanning_is_scheduled', $is_scheduled ? 1 : 0 );
+			// Read back when the results are checked over AJAX, where there are no cron args.
+			update_option( 'gdpr_scanning_total_pages', count( $pages_array ) );
 			set_transient( 'gdpr_scan_in_progress_ttl', 1, 60 * 60 ); //set transient expiry for 60 minutes
 			if ( ! wp_next_scheduled( 'gdpr_check_scan_results_event' ) ) {
 				add_filter( 'cron_schedules', function( $schedules ) {
@@ -317,64 +326,113 @@ class Gdpr_Cookie_Consent_Cookie_Scanner_Ajax extends Gdpr_Cookie_Consent_Cookie
 
 	}
 
-	function gdpr_check_scan_results($total_pages) {
-		// Scan timed out - force stop
-		if ( false === get_transient( 'gdpr_scan_in_progress_ttl' ) ) {
-
-			// not completed status in the table --> status => 1
-			global $wpdb;
-			$scan_table = $wpdb->prefix . 'wpl_cookie_scan';
-			$data_arr   = array(
-				'created_at'    => time(),
-				'total_url'     => $total_pages,
-				'total_cookies' => 0,
-				'total_category'=> 0,
-				'status'        => 1,
-			);
-			$wpdb->insert( $scan_table, $data_arr );
-			
-			delete_option( 'gdpr_scanning_action_hash' );
-			delete_option( 'gdpr_scanning_is_scheduled' );
-			wp_clear_scheduled_hook( 'gdpr_check_scan_results_event', [ $total_pages ]);
-
+	public static function maybe_run_overdue_scan_check() {
+		if ( wp_doing_ajax() || wp_doing_cron() || ! get_option( 'gdpr_scanning_action_hash' ) ) {
 			return;
+		}
+		$next = wp_next_scheduled( 'gdpr_check_scan_results_event', array( (int) get_option( 'gdpr_scanning_total_pages', 0 ) ) );
+		if ( false !== $next && $next < time() - MINUTE_IN_SECONDS ) {
+			spawn_cron();
+		}
+	}
+
+	public function ajax_check_scan_status() {
+		check_ajax_referer( 'wpl_cookie_scanner', 'security' );
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array( 'message' => __( 'You do not have sufficient permission to perform this operation', 'gdpr-cookie-consent' ) ), 403 );
+		}
+
+		if ( get_option( 'gdpr_scanning_action_hash' ) ) {
+			$this->gdpr_check_scan_results();
+		}
+
+		wp_send_json_success(
+			array(
+				'in_progress' => (bool) get_option( 'gdpr_scanning_action_hash' ),
+			)
+		);
+	}
+
+	/**
+	 * Record the running scan as not completed and stop polling for it.
+	 *
+	 * @param int $total_pages Pages sent to the scanner.
+	 */
+	private function mark_scan_timed_out( $total_pages ) {
+		// Claim the scan: only the request that deletes the hash records it.
+		if ( ! delete_option( 'gdpr_scanning_action_hash' ) ) {
+			return;
+		}
+		// not completed status in the table --> status => 1
+		global $wpdb;
+		$scan_table = $wpdb->prefix . 'wpl_cookie_scan';
+		$data_arr   = array(
+			'created_at'    => time(),
+			'total_url'     => $total_pages,
+			'total_cookies' => 0,
+			'total_category'=> 0,
+			'status'        => 1,
+		);
+		$wpdb->insert( $scan_table, $data_arr );
+
+		delete_option( 'gdpr_scanning_is_scheduled' );
+		delete_option( 'gdpr_scanning_total_pages' );
+		wp_unschedule_hook( 'gdpr_check_scan_results_event' );
+	}
+
+	/**
+	 * Check the scanner server for results and save them. Runs from WP-Cron,
+	 * the scanner page's polling and the app's results endpoint, so it can run
+	 * twice at once: only the request that deletes the hash option saves.
+	 *
+	 * @param int|null $total_pages Pages sent to the scanner; read from the
+	 *                              stored option when not given (no cron args).
+	 */
+	public function gdpr_check_scan_results( $total_pages = null ) {
+		if ( null === $total_pages ) {
+			$total_pages = (int) get_option( 'gdpr_scanning_total_pages', 0 );
+		}
+		$hash = get_option( 'gdpr_scanning_action_hash' );
+
+		if ( empty( $hash ) ) {
+			wp_unschedule_hook( 'gdpr_check_scan_results_event' );
+			return; // Nothing to do
 		}
 
 		if ( ! function_exists( 'post_exists' ) ) {
 			require_once( ABSPATH . 'wp-admin/includes/post.php' );
 		}
 
-		$hash = get_option( 'gdpr_scanning_action_hash' );
-
-		if ( empty( $hash ) ) {
-			return; // Nothing to do
-		}
+		// Past the 60 minute window: still ask the scanner once, so results that
+		// are ready are saved even when this check ran late (slow WP-Cron).
+		$timed_out = false === get_transient( 'gdpr_scan_in_progress_ttl' );
 
 		$response = wp_remote_get( GDPR_APP_URL . '/wp-json/wplcookies/v2/get_post_cookie_details' . '?hash=' . $hash,
 				array(
 					'timeout' => 30, // timeout in seconds
 				) );
 
-		if ( is_wp_error( $response ) ) {
-			return;
-		}
+		$data = is_wp_error( $response ) ? null : json_decode( wp_remote_retrieve_body( $response ), true );
 
-		$data = json_decode( wp_remote_retrieve_body( $response ), true );
-
-		if ( empty( $data ) ) {
-			return;
-		}
-
-		// If scanner is still running, just exit
-		if ( isset( $data['status'] ) && $data['status'] === 'scanning' ) {
+		// No results yet: scanner unreachable, empty reply, or still running.
+		if ( empty( $data ) || ( isset( $data['status'] ) && $data['status'] === 'scanning' ) ) {
+			if ( $timed_out ) {
+				$this->mark_scan_timed_out( $total_pages );
+			}
 			return;
 		}
 
 		// If results are available, clean up and save
 		else {
-			Gdpr_Cookie_Consent_Cookie_Inventory::maybe_migrate();
-			delete_option( 'gdpr_scanning_action_hash' );
-			$data = json_decode($data, true);
+			// Claim the results: delete_option() is true only for the request
+			// whose DELETE removed the row, so a concurrent check stops here.
+			if ( ! delete_option( 'gdpr_scanning_action_hash' ) ) {
+				return;
+			}
+			Gdpr_Cookie_Consent_Cookie_Inventory::maybe_migrate( true );
+			if ( is_string( $data ) ) {
+				$data = json_decode( $data, true );
+			}
 			$policies_arr = isset( $data['policies'] ) ? $data['policies'] : '';
 			$cookies_arr = isset($data['cookies']) ? $data['cookies'] : '';
 			// add new policy data.
@@ -445,6 +503,7 @@ class Gdpr_Cookie_Consent_Cookie_Scanner_Ajax extends Gdpr_Cookie_Consent_Cookie
 			$scan_date = $data_arr['created_at'];
 			// Cookies not stored by any earlier scan.
 			$new_cookies_count = 0;
+			$save_errors       = array();
 
 			if ( isset( $cookies_arr ) && is_array( $cookies_arr ) ) {
 
@@ -503,7 +562,7 @@ class Gdpr_Cookie_Consent_Cookie_Scanner_Ajax extends Gdpr_Cookie_Consent_Cookie
 						);
 					}
 					// Use REPLACE to avoid duplicate (based on UNIQUE constraint)
-					$wpdb->replace(
+					$saved = $wpdb->replace(
 						$cookie_table_name,
 						[
 							'id_wpl_cookie_scan'     => $scan_id,
@@ -520,14 +579,25 @@ class Gdpr_Cookie_Consent_Cookie_Scanner_Ajax extends Gdpr_Cookie_Consent_Cookie
 							'%d', '%d', '%s', '%s', '%s', '%s', '%s', '%d', '%s'
 						]
 					);
+					if ( false === $saved ) {
+						$save_errors[] = $name . ': ' . $wpdb->last_error;
+						continue;
+					}
 					$new_cookies_count++;
 				}
 			}
 			
+			if ( $save_errors ) {
+				// Never fail silently: the scan found cookies the database refused.
+				update_option( 'gdpr_scan_last_save_error', array( 'time' => time(), 'scan_id' => $scan_id, 'failed' => count( $save_errors ), 'error' => $save_errors[0] ), false );
+			} else {
+				delete_option( 'gdpr_scan_last_save_error' );
+			}
 			$total_cookies = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE id_wpl_cookie_scan = %d', $cookie_table_name, $scan_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- fresh count right after the writes above.
 			$wpdb->update( $scan_table, array( 'total_cookies' => $total_cookies ), array( 'id_wpl_cookie_scan' => $scan_id ), array( '%d' ), array( '%d' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- plugin table, no cache to clear.
-			wp_clear_scheduled_hook( 'gdpr_check_scan_results_event', [ $total_pages ]  );
+			wp_unschedule_hook( 'gdpr_check_scan_results_event' );
 			delete_option( 'gdpr_scanning_action_hash' );
+			delete_option( 'gdpr_scanning_total_pages' );
 			delete_transient( 'gdpr_scan_in_progress_ttl' );
 
 			$scan_limit     = get_transient( 'gdpr_monthly_scan_limit_exhausted' );

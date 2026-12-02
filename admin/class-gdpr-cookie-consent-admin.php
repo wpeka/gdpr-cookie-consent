@@ -776,6 +776,10 @@ class Gdpr_Cookie_Consent_Admin {
 					$wpdb->query( $wpdb->prepare( "DROP TABLE IF EXISTS %i", $tablename ) );  // SQL query included to drop tables
 				}
 
+				// The tables are gone, so their recorded schema version is too.
+				delete_option( 'wpl_cookie_inventory_db_version' );
+				delete_option( 'gdpr_scan_last_save_error' );
+
 				$option_name = 'GDPRCookieConsent-9.0';
 				$wpdb->query( $wpdb->prepare( "DELETE FROM $wpdb->options WHERE option_name = %s", $option_name ) ); // SQL query included to delete option
 
@@ -14776,6 +14780,13 @@ public function gdpr_support_request_handler() {
 	}
 
 	public function gdpr_fetch_mini_cookie_scan_results ( WP_REST_Request $request ){
+		// Check for results on each poll instead of waiting on WP-Cron, which
+		// some hosts run far less often than the 15s the check is scheduled for.
+		if ( get_option( 'gdpr_scanning_action_hash' ) ) {
+			require_once plugin_dir_path( __DIR__ ) . 'admin/modules/cookie-scanner/classes/class-wpl-cookie-consent-cookie-scanner-ajax.php';
+			$cookies_scan = new Gdpr_Cookie_Consent_Cookie_Scanner_Ajax();
+			$cookies_scan->gdpr_check_scan_results();
+		}
 		$scan_in_progress = get_option( 'gdpr_scanning_action_hash' ) ? true : false;
 
 		if($scan_in_progress){
