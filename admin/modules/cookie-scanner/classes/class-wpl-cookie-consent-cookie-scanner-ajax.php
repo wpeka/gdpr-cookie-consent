@@ -251,7 +251,8 @@ class Gdpr_Cookie_Consent_Cookie_Scanner_Ajax extends Gdpr_Cookie_Consent_Cookie
 			'gdpr_pages_scanned'  => $gdpr_pages_scanned,
 			'instance_id'         => $instance_id,
 			'account_details'     => $account_details,
-			'hash'				  => $hash
+			'hash'				  => $hash,
+			'callback_url'        => get_rest_url( null, 'gdpr/v2/scan_complete' ),
 		);
 
 		$response = wp_remote_post(
