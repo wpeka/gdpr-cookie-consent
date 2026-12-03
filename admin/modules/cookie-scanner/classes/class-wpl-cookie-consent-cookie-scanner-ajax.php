@@ -500,7 +500,6 @@ class Gdpr_Cookie_Consent_Cookie_Scanner_Ajax extends Gdpr_Cookie_Consent_Cookie
 				$scan_id = $wpdb->insert_id;
 			}
 			$cookie_table_name = $wpdb->prefix . 'wpl_cookie_scan_cookies';
-			$category_table     =  esc_sql( $wpdb->prefix . 'gdpr_cookie_scan_categories' );
 			$scan_date = $data_arr['created_at'];
 			// Cookies not stored by any earlier scan.
 			$new_cookies_count = 0;
@@ -546,21 +545,11 @@ class Gdpr_Cookie_Consent_Cookie_Scanner_Ajax extends Gdpr_Cookie_Consent_Cookie
 						continue;
 					}
 
-					$category_id = $wpdb->get_var(
-						$wpdb->prepare(
-							'SELECT id_gdpr_cookie_category FROM %i WHERE gdpr_cookie_category_slug = %s LIMIT 1',
-							$category_table,
-							$category
-						)
-					);
-					if ( empty( $category_id ) ) {
-						$category_id = $wpdb->get_var(
-							$wpdb->prepare(
-								'SELECT id_gdpr_cookie_category FROM %i WHERE gdpr_cookie_category_slug = %s LIMIT 1',
-								$category_table,
-								'unclassified'
-							)
-						);
+					// Falls back to Unclassified, adding it if this site's table lacks it.
+					$category_id = Gdpr_Cookie_Consent_Cookie_Inventory::category_id_for( $category );
+					if ( ! $category_id ) {
+						$save_errors[] = $name . ': no category "' . $category . '" or "unclassified" in the categories table';
+						continue;
 					}
 					// Use REPLACE to avoid duplicate (based on UNIQUE constraint)
 					$saved = $wpdb->replace(

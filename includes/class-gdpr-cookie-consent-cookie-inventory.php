@@ -273,6 +273,83 @@ class Gdpr_Cookie_Consent_Cookie_Inventory {
 	}
 
 	/**
+	 * ID of a scan category on this site, by slug, falling back to Unclassified.
+	 *
+	 * @param string $slug Category slug reported by the scanner.
+	 * @return int Category ID, 0 only if not even Unclassified could be stored.
+	 */
+	public static function category_id_for( $slug ) {
+		static $ids    = array();
+		static $seeded = false;
+
+		$slug = strtolower( trim( (string) $slug ) );
+		if ( '' === $slug ) {
+			$slug = 'unclassified';
+		}
+		if ( isset( $ids[ $slug ] ) ) {
+			return $ids[ $slug ];
+		}
+
+		$id = self::find_category_id( $slug );
+		// Fill in missing categories before falling back, so a category the
+		// table only lacked is found rather than saved as Unclassified.
+		if ( ! $id && ! $seeded ) {
+			$seeded = true;
+			self::seed_categories();
+			$id = self::find_category_id( $slug );
+		}
+		if ( ! $id && 'unclassified' !== $slug ) {
+			$id = self::category_id_for( 'unclassified' );
+		}
+		if ( $id ) {
+			$ids[ $slug ] = $id;
+		}
+		return $id;
+	}
+
+	/**
+	 * Look up a category ID by slug.
+	 *
+	 * @param string $slug Category slug.
+	 * @return int Category ID, 0 when not found.
+	 */
+	private static function find_category_id( $slug ) {
+		global $wpdb;
+		return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT id_gdpr_cookie_category FROM %i WHERE gdpr_cookie_category_slug = %s LIMIT 1', $wpdb->prefix . 'gdpr_cookie_scan_categories', $slug ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- plugin table, read right after possible inserts.
+	}
+
+	/**
+	 * Add the app's categories missing from this site, then Unclassified if the
+	 * app could not be reached.
+	 */
+	private static function seed_categories() {
+		global $wpdb;
+		$table = $wpdb->prefix . 'gdpr_cookie_scan_categories';
+		if ( ! self::table_exists( $table ) ) {
+			return;
+		}
+
+		if ( ! class_exists( 'Gdpr_Cookie_Consent_Cookie_Serve_Api' ) ) {
+			require_once plugin_dir_path( __DIR__ ) . 'admin/modules/cookie-custom/classes/class-gdpr-cookie-consent-cookie-serve-api.php';
+		}
+		$api        = new Gdpr_Cookie_Consent_Cookie_Serve_Api();
+		$categories = $api->get_categories();
+		if ( is_array( $categories ) ) {
+			foreach ( $categories as $category ) {
+				$slug = isset( $category['slug'] ) ? (string) $category['slug'] : '';
+				if ( '' === $slug || self::find_category_id( $slug ) ) {
+					continue;
+				}
+				$wpdb->query( $wpdb->prepare( 'INSERT IGNORE INTO %i (`gdpr_cookie_category_name`,`gdpr_cookie_category_slug`,`gdpr_cookie_category_description`) VALUES (%s,%s,%s)', $table, isset( $category['name'] ) ? $category['name'] : ucfirst( $slug ), $slug, isset( $category['description'] ) ? $category['description'] : '' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- plugin table.
+			}
+		}
+
+		if ( ! self::find_category_id( 'unclassified' ) ) {
+			$wpdb->query( $wpdb->prepare( 'INSERT IGNORE INTO %i (`gdpr_cookie_category_name`,`gdpr_cookie_category_slug`,`gdpr_cookie_category_description`) VALUES (%s,%s,%s)', $table, 'Unclassified', 'unclassified', 'Unclassified cookies are cookies that we are in the process of classifying, together with the providers of individual cookies.' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- plugin table.
+		}
+	}
+
+	/**
 	 * The inventory the cleaner works from: every scanned or manually added
 	 * cookie that is not necessary, with its pattern, category, domain, path
 	 * and storage. No row limit.

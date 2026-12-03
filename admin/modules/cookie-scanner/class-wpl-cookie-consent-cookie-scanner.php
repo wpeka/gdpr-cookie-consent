@@ -945,7 +945,6 @@ class Gdpr_Cookie_Consent_Cookie_Scanner {
 		Gdpr_Cookie_Consent_Cookie_Inventory::maybe_migrate( true );
 		$out       = array();
 		$url_table = $wpdb->prefix . $this->cookies_table;
-		$cat_table = $wpdb->prefix . $this->category_table;
 		if ( ! empty( $cookie_data ) ) {
 			$out[]       = $url;
 			$name        = trim( $cookie_data->name );
@@ -964,10 +963,7 @@ class Gdpr_Cookie_Consent_Cookie_Scanner {
 				'unclassified' => 'unclassified',
 			);
 			$category_slug  = isset( $category_slugs[ strtolower( trim( $category ) ) ] ) ? $category_slugs[ strtolower( trim( $category ) ) ] : 'unclassified';
-			$category_id    = (int) $wpdb->get_var( $wpdb->prepare( "SELECT id_gdpr_cookie_category FROM `$cat_table` WHERE gdpr_cookie_category_slug = %s", $category_slug ) );
-			if ( ! $category_id ) {
-				$category_id = (int) $wpdb->get_var( $wpdb->prepare( "SELECT id_gdpr_cookie_category FROM `$cat_table` WHERE gdpr_cookie_category_slug = %s", 'unclassified' ) );
-			}
+			$category_id    = Gdpr_Cookie_Consent_Cookie_Inventory::category_id_for( $category_slug );
 			$out[]       = '&nbsp;&nbsp;&nbsp;' . $name;
 			$sql = $wpdb->prepare(
 				"INSERT IGNORE INTO `$url_table`
