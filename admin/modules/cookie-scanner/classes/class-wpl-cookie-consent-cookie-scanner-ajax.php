@@ -374,7 +374,7 @@ class Gdpr_Cookie_Consent_Cookie_Scanner_Ajax extends Gdpr_Cookie_Consent_Cookie
 			'total_category'=> 0,
 			'status'        => 1,
 		);
-		$wpdb->insert( $scan_table, $data_arr );
+		$wpdb->insert( $scan_table, $data_arr ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- plugin table.
 
 		delete_option( 'gdpr_scanning_is_scheduled' );
 		delete_option( 'gdpr_scanning_total_pages' );
@@ -408,15 +408,18 @@ class Gdpr_Cookie_Consent_Cookie_Scanner_Ajax extends Gdpr_Cookie_Consent_Cookie
 		// are ready are saved even when this check ran late (slow WP-Cron).
 		$timed_out = false === get_transient( 'gdpr_scan_in_progress_ttl' );
 
-		$response = wp_remote_get( GDPR_APP_URL . '/wp-json/wplcookies/v2/get_post_cookie_details' . '?hash=' . $hash,
+		$response = wp_remote_get( GDPR_APP_URL . '/wp-json/wplcookies/v2/get_post_cookie_details?hash=' . rawurlencode( $hash ),
 				array(
 					'timeout' => 30, // timeout in seconds
 				) );
 
 		$data = is_wp_error( $response ) ? null : json_decode( wp_remote_retrieve_body( $response ), true );
 
-		// No results yet: scanner unreachable, empty reply, or still running.
-		if ( empty( $data ) || ( isset( $data['status'] ) && $data['status'] === 'scanning' ) ) {
+		if ( is_string( $data ) ) {
+			$data = json_decode( $data, true );
+		}
+
+		if ( ! is_array( $data ) || ! ( array_key_exists( 'cookies', $data ) || array_key_exists( 'policies', $data ) ) ) {
 			if ( $timed_out ) {
 				$this->mark_scan_timed_out( $total_pages );
 			}
@@ -431,9 +434,6 @@ class Gdpr_Cookie_Consent_Cookie_Scanner_Ajax extends Gdpr_Cookie_Consent_Cookie
 				return;
 			}
 			Gdpr_Cookie_Consent_Cookie_Inventory::maybe_migrate( true );
-			if ( is_string( $data ) ) {
-				$data = json_decode( $data, true );
-			}
 			$policies_arr = isset( $data['policies'] ) ? $data['policies'] : '';
 			$cookies_arr = isset($data['cookies']) ? $data['cookies'] : '';
 			// add new policy data.
@@ -552,7 +552,7 @@ class Gdpr_Cookie_Consent_Cookie_Scanner_Ajax extends Gdpr_Cookie_Consent_Cookie
 						continue;
 					}
 					// Use REPLACE to avoid duplicate (based on UNIQUE constraint)
-					$saved = $wpdb->replace(
+					$saved = $wpdb->replace( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- plugin table, write.
 						$cookie_table_name,
 						[
 							'id_wpl_cookie_scan'     => $scan_id,

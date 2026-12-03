@@ -6563,14 +6563,22 @@ var gen = new Vue({
               j("#gdpr-cookie-consent-save-settings-alert-ckm").fadeIn(400);
               j("#gdpr-cookie-consent-save-settings-alert-ckm").fadeOut(8000);
             }
+            failures = 0;
+          })
+          .fail(function (xhr) {
+            failures++;
+            if ((xhr && xhr.status === 403) || failures >= 5) {
+              that.stopScanStatusPolling();
+            }
           })
           .always(function () {
             // Chain timeouts so a slow check never overlaps the next one.
             if (that.scanStatusPollTimer) {
-              that.scanStatusPollTimer = setTimeout(poll, 75000);
+              that.scanStatusPollTimer = setTimeout(poll, 75000 * Math.pow(2, failures));
             }
           });
       };
+      var failures = 0;
       that.scanStatusPollTimer = setTimeout(poll, 75000);
     },
     stopScanStatusPolling() {

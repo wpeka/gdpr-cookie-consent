@@ -172,7 +172,7 @@ class Gdpr_Cookie_Consent_Cookie_Inventory {
 	 */
 	private static function table_exists( $table ) {
 		global $wpdb;
-		return $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) ) === $table; // db call ok; no-cache ok.
+		return $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) ) === $table; // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- schema check, must see the live table list.
 	}
 
 	/**
@@ -209,20 +209,19 @@ class Gdpr_Cookie_Consent_Cookie_Inventory {
 	 * @return bool Whether the schema is complete afterwards.
 	 */
 	public static function maybe_migrate( $force = false ) {
-		if ( ! $force && get_option( 'wpl_cookie_inventory_db_version' ) === self::DB_VERSION ) {
+		$upgrading = get_option( 'wpl_cookie_inventory_db_version' ) !== self::DB_VERSION;
+		if ( ! $force && ! $upgrading ) {
 			return true;
 		}
-		// The old scanner calls this once per cookie: check the columns once per request.
-		static $verified = false;
-		if ( $verified ) {
-			return true;
+		// The old scanner calls this once per cookie: run at most once per request.
+		static $result = null;
+		if ( null !== $result ) {
+			return $result;
 		}
-		if ( $force && self::schema_ok() ) {
-			$verified = true;
-			if ( get_option( 'wpl_cookie_inventory_db_version' ) !== self::DB_VERSION ) {
-				update_option( 'wpl_cookie_inventory_db_version', self::DB_VERSION );
-			}
-			return true;
+		
+		if ( ! $upgrading && self::schema_ok() ) {
+			$result = true;
+			return $result;
 		}
 		global $wpdb;
 		$scan_cookies = $wpdb->prefix . 'wpl_cookie_scan_cookies';
@@ -254,22 +253,26 @@ class Gdpr_Cookie_Consent_Cookie_Inventory {
 			}
 		}
 
+		if ( ! self::schema_ok() ) {
+			// Leave the version unset so the next admin load tries again.
+			delete_option( 'wpl_cookie_inventory_db_version' );
+			$result = false;
+			return $result;
+		}
+
+		// One-time upgrade step, run once the schema is complete and never on a
+		// plain column check, as it moves every row, a running scan's included.
 		$scan_table = $wpdb->prefix . 'wpl_cookie_scan';
-		if ( self::table_exists( $scan_table ) && self::table_exists( $scan_cookies ) ) {
+		if ( $upgrading && self::table_exists( $scan_table ) && self::table_exists( $scan_cookies ) ) {
 			$latest = (int) $wpdb->get_var( "SELECT id_wpl_cookie_scan FROM `$scan_table` WHERE status = '2' ORDER BY created_at DESC, id_wpl_cookie_scan DESC LIMIT 1" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery
 			if ( $latest ) {
 				$wpdb->query( $wpdb->prepare( "UPDATE IGNORE `$scan_cookies` SET id_wpl_cookie_scan = %d", $latest ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery
 			}
 		}
 
-		if ( ! self::schema_ok() ) {
-			// Leave the version unset so the next admin load tries again.
-			delete_option( 'wpl_cookie_inventory_db_version' );
-			return false;
-		}
-		$verified = true;
 		update_option( 'wpl_cookie_inventory_db_version', self::DB_VERSION );
-		return true;
+		$result = true;
+		return $result;
 	}
 
 	/**
