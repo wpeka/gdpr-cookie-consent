@@ -336,6 +336,7 @@ class Gdpr_Cookie_Consent_Cookie_Scanner_Ajax extends Gdpr_Cookie_Consent_Cookie
 			delete_option( 'gdpr_scanning_action_hash' );
 			delete_option( 'gdpr_scanning_is_scheduled' );
 			wp_clear_scheduled_hook( 'gdpr_check_scan_results_event', [ $total_pages ]);
+			do_action( 'gdpr_cookie_consent_scan_data_changed' );
 
 			return;
 		}
@@ -547,6 +548,7 @@ class Gdpr_Cookie_Consent_Cookie_Scanner_Ajax extends Gdpr_Cookie_Consent_Cookie
 			}
 			$gdpr_pages_scanned 			 = get_option('gdpr_no_of_page_scan', 0);
 			update_option('gdpr_no_of_page_scan', $gdpr_pages_scanned + $total_pages);
+			do_action( 'gdpr_cookie_consent_scan_data_changed' );
 			$api_user_email         = $this->settings->get_email();
 			$is_scheduled_scan      = (int) get_option( 'gdpr_scanning_is_scheduled', 0 );
 			delete_option( 'gdpr_scanning_is_scheduled' );
@@ -586,6 +588,7 @@ class Gdpr_Cookie_Consent_Cookie_Scanner_Ajax extends Gdpr_Cookie_Consent_Cookie
 
 		$scan_table    = $wpdb->prefix . 'wpl_cookie_scan_cookies';
 		$result     = $wpdb->query( $wpdb->prepare( 'TRUNCATE TABLE %i', $scan_table ) );
+		do_action( 'gdpr_cookie_consent_scan_data_changed' );
 		if ( 'free' === $this->plan ) {
 			set_transient( 'gdpr_clear_cookies_action', 1 );
 		}
