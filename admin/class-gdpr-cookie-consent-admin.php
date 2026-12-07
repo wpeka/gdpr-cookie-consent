@@ -5144,47 +5144,42 @@ class Gdpr_Cookie_Consent_Admin {
 								
 								<div class="<?php echo esc_attr($template['static-settings']['layout']);?>">
 									<div style="display: flex; flex-direction: column; gap: 5px; <?php if($template['name'] === 'bold') echo "height: 100%;"; ?>">
-										<?php
-											if ( $the_options['cookie_usage_for'] === 'gdpr' || $the_options['cookie_usage_for'] === 'both' ) : ?>
-												<h3 style = "<?php echo esc_attr($heading_style_attr); ?>" v-if="gdpr_message_heading.length>0">{{gdpr_message_heading}}</h3>
-												<?php if( $template['name'] === 'blue_split' ){ ?><h3 style = "<?php echo esc_attr($heading_style_attr); ?>" v-if="gdpr_message_heading.length===0"><?php echo esc_html("We value your privacy"); ?></h3> <?php } ?>
-											<?php elseif ( $the_options['cookie_usage_for'] === 'lgpd' ) : ?>
-												<h3 style = "<?php echo esc_attr($heading_style_attr); ?>"  v-if="lgpd_message_heading.length>0">{{lgpd_message_heading}}</h3>
-												<?php if( $template['name'] === 'blue_split' ){ ?><h3 style = "<?php echo esc_attr($heading_style_attr); ?>" v-if="lgpd_message_heading.length===0"><?php echo esc_html("We value your privacy"); ?></h3> <?php } ?>
-											<?php elseif( $template['name'] === 'blue_split' ) : ?> <h3 style = "<?php echo esc_attr($heading_style_attr); ?>" ><?php echo esc_html("We value your privacy"); ?></h3>
-											<?php endif; ?>
+										<?php $is_blue_split = ( 'blue_split' === $template['name'] ); ?>
+										<template v-if="is_gdpr || is_uk_gdpr || is_pipeda || is_au_app || is_sa_pdpl">
+											<h3 style = "<?php echo esc_attr($heading_style_attr); ?>" v-if="gdpr_message_heading.length>0">{{gdpr_message_heading}}</h3>
+											<?php if ( $is_blue_split ) { ?><h3 style = "<?php echo esc_attr($heading_style_attr); ?>" v-if="gdpr_message_heading.length===0"><?php echo esc_html("We value your privacy"); ?></h3><?php } ?>
+										</template>
+										<template v-else-if="is_lgpd">
+											<h3 style = "<?php echo esc_attr($heading_style_attr); ?>" v-if="lgpd_message_heading.length>0">{{lgpd_message_heading}}</h3>
+											<?php if ( $is_blue_split ) { ?><h3 style = "<?php echo esc_attr($heading_style_attr); ?>" v-if="lgpd_message_heading.length===0"><?php echo esc_html("We value your privacy"); ?></h3><?php } ?>
+										</template>
+										<?php if ( $is_blue_split ) { ?><h3 v-else style = "<?php echo esc_attr($heading_style_attr); ?>" ><?php echo esc_html("We value your privacy"); ?></h3><?php } ?>
 										<p>
-											<?php if ( $the_options['cookie_usage_for'] === 'gdpr' || $the_options['cookie_usage_for'] === 'both' ) : ?>
-												<span v-html ="gdpr_message"></span>
-												<?php elseif ( $the_options['cookie_usage_for'] === 'lgpd' ) : ?>
-												<span v-html ="lgpd_message"></span>
-												<?php elseif ( $the_options['cookie_usage_for'] === 'us_state_laws' ) : ?>
-												<span v-html ="ccpa_message"></span>
-												<?php elseif ( $the_options['cookie_usage_for'] === 'eprivacy' ) : ?>
-												<span v-html ="eprivacy_message"></span>
-											<?php endif; ?>
+											<span v-if="is_gdpr" v-html ="gdpr_message"></span>
+											<span v-else-if="is_uk_gdpr" v-html ="uk_gdpr_message"></span>
+											<span v-else-if="is_pipeda" v-html ="pipeda_message"></span>
+											<span v-else-if="is_au_app" v-html ="app_message"></span>
+											<span v-else-if="is_sa_pdpl" v-html ="pdpl_message"></span>
+											<span v-else-if="is_lgpd" v-html ="lgpd_message"></span>
+											<span v-else-if="is_us_state_laws" v-html ="ccpa_message"></span>
+											<span v-else-if="is_eprivacy" v-html ="eprivacy_message"></span>
 											<a style = "<?php echo esc_attr($readmore_style_attr); ?>" >
-												<?php if ( $the_options['cookie_usage_for'] === 'us_state_laws' ) : ?>
-													{{ opt_out_text }}
-												<?php else : ?>
-													{{ button_readmore_text }}
-												<?php endif; ?>
+												<template v-if="is_us_state_laws && !is_gdpr">{{ opt_out_text }}</template>
+												<template v-else>{{ button_readmore_text }}</template>
 											</a>
 										</p>
 									</div>
-									
-									<?php if ( $the_options['cookie_usage_for'] !== 'us_state_laws' ) : ?>
-										<div class="cookie_notice_buttons <?php echo esc_attr($template['static-settings']['layout']) . '-buttons';?>">
-											<div class="left_buttons">
-												<?php if($template["decline_button"]["is_on"]) : ?><a style="<?php echo esc_attr( $decline_style_attr ); ?>">{{ decline_text }}</a><?php endif;?>
-												<?php if($template["settings_button"]["is_on"] && $the_options['cookie_usage_for'] !== 'eprivacy') : ?><a style="<?php echo esc_attr( $settings_style_attr ); ?>">{{ settings_text }}</a><?php endif;?>
-											</div>
-											<div class="right_buttons">
-												<?php if($template["accept_button"]["is_on"]) : ?><a style="<?php echo esc_attr( $accept_style_attr ); ?>">{{ accept_text }}</a><?php endif;?>
-												<?php if($template["accept_all_button"]["is_on"]) : ?><a style="<?php echo esc_attr( $accept_all_style_attr); ?>">{{ accept_all_text }}</a><?php endif;?>
-											</div>
+
+									<div v-if="!is_us_state_laws || is_gdpr" class="cookie_notice_buttons <?php echo esc_attr($template['static-settings']['layout']) . '-buttons';?>">
+										<div class="left_buttons">
+											<?php if($template["decline_button"]["is_on"]) : ?><a v-if="!is_pipeda && !is_au_app" style="<?php echo esc_attr( $decline_style_attr ); ?>">{{ decline_text }}</a><?php endif;?>
+											<?php if($template["settings_button"]["is_on"]) : ?><a v-if="!is_eprivacy" style="<?php echo esc_attr( $settings_style_attr ); ?>">{{ settings_text }}</a><?php endif;?>
 										</div>
-									<?php endif; ?>
+										<div class="right_buttons">
+											<?php if($template["accept_button"]["is_on"]) : ?><a style="<?php echo esc_attr( $accept_style_attr ); ?>">{{ accept_text }}</a><?php endif;?>
+											<?php if($template["accept_all_button"]["is_on"]) : ?><a style="<?php echo esc_attr( $accept_all_style_attr); ?>">{{ accept_all_text }}</a><?php endif;?>
+										</div>
+									</div>
 								</div>
 						</div>
 					</div>
@@ -5292,7 +5287,7 @@ class Gdpr_Cookie_Consent_Admin {
 	public function wpl_cookie_template() {
 		$the_options = Gdpr_Cookie_Consent::gdpr_get_settings();
 		?>
-			<c-card v-show="is_gdpr || is_lgpd || is_us_state_laws || is_eprivacy">
+			<c-card v-show="is_gdpr || is_lgpd || is_us_state_laws || is_eprivacy || is_uk_gdpr || is_pipeda || is_au_app || is_sa_pdpl">
 					<c-row>
 						<c-col class="col-sm-32"><div id="gdpr-cookie-consent-settings-cookie-notice"><?php esc_html_e( 'Cookie Bar Template', 'gdpr-cookie-consent' ); ?></div></c-col>
 					</c-row>
