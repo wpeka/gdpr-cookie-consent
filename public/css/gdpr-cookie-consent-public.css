@@ -1453,7 +1453,9 @@ Bootstrap CSS for frontend UI
   display: inline;
   border: unset;
 }
-
+#gdpr-gdprmodal .gdpr_action_button.close{
+    position: static !important;
+}
 .gdpr_messagebar_detail
   .category-group
   .category-item
