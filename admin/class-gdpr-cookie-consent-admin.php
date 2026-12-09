@@ -5159,6 +5159,7 @@ class Gdpr_Cookie_Consent_Admin {
 										</template>
 										<?php if ( $is_blue_split ) { ?><h3 v-else style = "<?php echo esc_attr($heading_style_attr); ?>" ><?php echo esc_html("We value your privacy"); ?></h3><?php } ?>
 										<p>
+											<?php // phpcs:disable WordPressVIPMinimum.Security.Vuejs.RawHTMLDirectiveFound -- Banner messages intentionally contain HTML (links, line breaks) and are sanitized with wp_kses() on save. ?>
 											<span v-if="is_gdpr" v-html ="gdpr_message"></span>
 											<span v-else-if="is_uk_gdpr" v-html ="uk_gdpr_message"></span>
 											<span v-else-if="is_pipeda" v-html ="pipeda_message"></span>
@@ -5167,6 +5168,7 @@ class Gdpr_Cookie_Consent_Admin {
 											<span v-else-if="is_lgpd" v-html ="lgpd_message"></span>
 											<span v-else-if="is_us_state_laws" v-html ="ccpa_message"></span>
 											<span v-else-if="is_eprivacy" v-html ="eprivacy_message"></span>
+											<?php // phpcs:enable WordPressVIPMinimum.Security.Vuejs.RawHTMLDirectiveFound ?>
 											<a style = "<?php echo esc_attr($readmore_style_attr); ?>" >
 												<template v-if="is_us_state_laws && !is_gdpr">{{ opt_out_text }}</template>
 												<template v-else>{{ button_readmore_text }}</template>
