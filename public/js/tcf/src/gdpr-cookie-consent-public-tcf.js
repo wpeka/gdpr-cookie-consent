@@ -261,6 +261,14 @@ if (!(iabtcf.is_iabtcf_on === true || iabtcf.is_iabtcf_on === "true" || iabtcf.i
     });
   })(jQuery);
 
+  // The "all" switches act on the ID lists from buildIabIds(), which are empty
+  // until the vendor list has loaded: switching one on before then would
+  // consent to nothing. Keep them disabled until the lists are built. If the
+  // list never loads they stay disabled; no TC string can be built then anyway.
+  const ID_LIST_ALL_SWITCHES =
+    ".vendor-all-switch-handler, .purposes-all-switch-handler, .special-features-all-switch-handler";
+  jQuery(ID_LIST_ALL_SWITCHES).prop("disabled", true);
+
   // Set the "all" switches from the saved consent. Needs the ID lists, so it
   // runs once the vendor list has loaded.
   function syncAllSwitches() {
@@ -288,6 +296,7 @@ if (!(iabtcf.is_iabtcf_on === true || iabtcf.is_iabtcf_on === "true" || iabtcf.i
   gvl.readyPromise.then(() => {
     buildIabIds();
     syncAllSwitches();
+    jQuery(ID_LIST_ALL_SWITCHES).prop("disabled", false);
     try {
       tcModel.gvl = gvl;
       tcModel.tcfPolicyVersion = gvl.tcfPolicyVersion;
