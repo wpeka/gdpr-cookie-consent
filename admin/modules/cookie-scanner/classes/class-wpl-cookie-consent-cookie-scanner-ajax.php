@@ -275,7 +275,7 @@ class Gdpr_Cookie_Consent_Cookie_Scanner_Ajax extends Gdpr_Cookie_Consent_Cookie
 			'instance_id'         => $instance_id,
 			'account_details'     => $account_details,
 			'hash'				  => $hash,
-			'callback_url'        => get_rest_url( null, 'gdpr/v2/scan_complete' ),,
+			'callback_url'        => get_rest_url( null, 'gdpr/v2/scan_complete' ),
 			// Lets the server add cookies of installed plugins/themes that the page scan cannot trigger (e.g. Wordfence login cookies).
 			'active_plugins'      => $this->gdpr_get_active_plugin_slugs(),
 		);
@@ -433,9 +433,9 @@ class Gdpr_Cookie_Consent_Cookie_Scanner_Ajax extends Gdpr_Cookie_Consent_Cookie
 		// are ready are saved even when this check ran late (slow WP-Cron).
 		$timed_out = false === get_transient( 'gdpr_scan_in_progress_ttl' );
 
-		$response = wp_remote_get( GDPR_APP_URL . '/wp-json/wplcookies/v2/get_post_cookie_details?hash=' . rawurlencode( $hash ),
+		$response = wp_safe_remote_get( GDPR_APP_URL . '/wp-json/wplcookies/v2/get_post_cookie_details?hash=' . rawurlencode( $hash ),
 				array(
-					'timeout' => 30, // timeout in seconds
+					'timeout' => 30, // phpcs:ignore WordPressVIPMinimum.Performance.RemoteRequestTimeout.timeout_timeout -- Scanner server can take longer than 3s to return results.
 				) );
 
 		$data = is_wp_error( $response ) ? null : json_decode( wp_remote_retrieve_body( $response ), true );
