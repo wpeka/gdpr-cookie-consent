@@ -322,10 +322,6 @@ class Gdpr_Cookie_Consent {
 	 */
 	private function define_public_hooks() {
 		$plugin_public = new Gdpr_Cookie_Consent_Public( $this->get_plugin_name(), $this->get_version() );
-		/**
-		 * Load public modules.
-		 */
-		$plugin_public->public_modules();
 		if ( self::is_request( 'frontend' ) ) {
 			$this->loader->add_action( 'wp_enqueue_scripts', $plugin_public, 'enqueue_styles' );
 			$this->loader->add_action( 'wp_enqueue_scripts', $plugin_public, 'enqueue_scripts' );

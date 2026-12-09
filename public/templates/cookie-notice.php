@@ -24,13 +24,6 @@ if ( 'popup' === $the_options['cookie_bar_as'] ) {
 <?php } 
 ?>
 
-
-
-
-
-
-
-
 <!-- cookie notice-->
 <?php 
 	if(!function_exists('hex_to_rgba')){
@@ -51,13 +44,6 @@ if ( 'popup' === $the_options['cookie_bar_as'] ) {
 			return "rgba($r, $g, $b, $opacity)";
 		}
 	}
-	//temporary
-	// $the_options = array();
-	// $chosenBanner = 1;
-	// $template_object = array();
-	// $cookie_data = array();
-	// $ab_options = array();
-	
 //styling for banner
 
 	$ab_testing_enabled = (!isset($ab_options['ab_testing_enabled']) || ($ab_options['ab_testing_enabled'] === "false" || $ab_options['ab_testing_enabled'] === false)) ? "false" : "true";

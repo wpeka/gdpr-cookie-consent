@@ -747,11 +747,14 @@ class Gdpr_Cookie_Consent_Cookie_Scanner {
 			    `id_wpl_cookie_scan_cookies` INT NOT NULL AUTO_INCREMENT,
 			    `id_wpl_cookie_scan` INT NOT NULL DEFAULT '0',
 			    `id_wpl_cookie_scan_url` INT NOT NULL DEFAULT '0',
-			    `name` VARCHAR(50) NOT NULL,
+			    `name` VARCHAR(255) NOT NULL,
 			    `domain` VARCHAR(255) NOT NULL DEFAULT '',
 			    `duration` VARCHAR(255),
 			    `type` VARCHAR(255),
 			    `category` VARCHAR(50) NOT NULL,
+			    `pattern` VARCHAR(255) NOT NULL DEFAULT '',
+			    `path` VARCHAR(255) NOT NULL DEFAULT '/',
+			    `storage` VARCHAR(20) NOT NULL DEFAULT 'cookie',
 			    PRIMARY KEY(`id_wpl_cookie_scan_cookies`),
 			    UNIQUE `cookie` (`id_wpl_cookie_scan`, `name`)
 			);";
@@ -775,6 +778,12 @@ class Gdpr_Cookie_Consent_Cookie_Scanner {
 		}
 
 		$this->wpl_update_tables();
+
+		// A table recreated here (after a reinstall, say) must still get every
+		// inventory column, whatever version an earlier migration recorded.
+		if ( class_exists( 'Gdpr_Cookie_Consent_Cookie_Inventory' ) ) {
+			Gdpr_Cookie_Consent_Cookie_Inventory::maybe_migrate( true );
+		}
 	}
 
 	/**
@@ -933,10 +942,9 @@ class Gdpr_Cookie_Consent_Cookie_Scanner {
 	 */
 	protected function insert_cookies( $scan_id, $url_id, $url, $cookie_data, $out ) {
 		global $wpdb;
-		Gdpr_Cookie_Consent_Cookie_Inventory::maybe_migrate();
+		Gdpr_Cookie_Consent_Cookie_Inventory::maybe_migrate( true );
 		$out       = array();
 		$url_table = $wpdb->prefix . $this->cookies_table;
-		$cat_table = $wpdb->prefix . $this->category_table;
 		if ( ! empty( $cookie_data ) ) {
 			$out[]       = $url;
 			$name        = trim( $cookie_data->name );
@@ -955,10 +963,7 @@ class Gdpr_Cookie_Consent_Cookie_Scanner {
 				'unclassified' => 'unclassified',
 			);
 			$category_slug  = isset( $category_slugs[ strtolower( trim( $category ) ) ] ) ? $category_slugs[ strtolower( trim( $category ) ) ] : 'unclassified';
-			$category_id    = (int) $wpdb->get_var( $wpdb->prepare( "SELECT id_gdpr_cookie_category FROM `$cat_table` WHERE gdpr_cookie_category_slug = %s", $category_slug ) );
-			if ( ! $category_id ) {
-				$category_id = (int) $wpdb->get_var( $wpdb->prepare( "SELECT id_gdpr_cookie_category FROM `$cat_table` WHERE gdpr_cookie_category_slug = %s", 'unclassified' ) );
-			}
+			$category_id    = Gdpr_Cookie_Consent_Cookie_Inventory::category_id_for( $category_slug );
 			$out[]       = '&nbsp;&nbsp;&nbsp;' . $name;
 			$sql = $wpdb->prepare(
 				"INSERT IGNORE INTO `$url_table`

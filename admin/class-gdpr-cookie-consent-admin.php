@@ -776,6 +776,10 @@ class Gdpr_Cookie_Consent_Admin {
 					$wpdb->query( $wpdb->prepare( "DROP TABLE IF EXISTS %i", $tablename ) );  // SQL query included to drop tables
 				}
 
+				// The tables are gone, so their recorded schema version is too.
+				delete_option( 'wpl_cookie_inventory_db_version' );
+				delete_option( 'gdpr_scan_last_save_error' );
+
 				$option_name = 'GDPRCookieConsent-9.0';
 				$wpdb->query( $wpdb->prepare( "DELETE FROM $wpdb->options WHERE option_name = %s", $option_name ) ); // SQL query included to delete option
 
@@ -11442,6 +11446,15 @@ class Gdpr_Cookie_Consent_Admin {
 				},
 			)
 		);
+		register_rest_route(
+			'gdpr/v2',
+			'/scan_complete',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( $this, 'gdpr_scan_complete_notification' ),
+				'permission_callback' => array( $this, 'appwplp_verify_hmac_signature' ),
+			)
+		);
 
 		$appwplp_namespace  = 'appwplp/v1';
 
@@ -14770,7 +14783,46 @@ public function gdpr_support_request_handler() {
 		);
 	}
 
+	/**
+	 * Handle the app's "scan finished" notification: fetch and save the results
+	 * now, instead of waiting on WP-Cron or an open admin page.
+	 *
+	 * The request carries only the scan hash, never results. They are always
+	 * fetched from the app, so a notification can at most trigger a check.
+	 *
+	 * @param WP_REST_Request $request Signed request from the app.
+	 * @return WP_REST_Response
+	 */
+	public function gdpr_scan_complete_notification( WP_REST_Request $request ) {
+		$params       = $request->get_json_params();
+		$hash         = isset( $params['hash'] ) && is_string( $params['hash'] ) ? $params['hash'] : '';
+		$current_hash = (string) get_option( 'gdpr_scanning_action_hash', '' );
+
+		// Already saved by another check, or a notification for an older scan.
+		if ( '' === $hash || '' === $current_hash || ! hash_equals( $current_hash, $hash ) ) {
+			return new WP_REST_Response( array( 'status' => 'ignored' ), 200 );
+		}
+
+		require_once plugin_dir_path( __DIR__ ) . 'admin/modules/cookie-scanner/classes/class-wpl-cookie-consent-cookie-scanner-ajax.php';
+		$cookies_scan = new Gdpr_Cookie_Consent_Cookie_Scanner_Ajax();
+		$cookies_scan->gdpr_check_scan_results();
+
+		return new WP_REST_Response(
+			array(
+				'status' => get_option( 'gdpr_scanning_action_hash' ) ? 'scanning' : 'saved',
+			),
+			200
+		);
+	}
+
 	public function gdpr_fetch_mini_cookie_scan_results ( WP_REST_Request $request ){
+		// Check for results on each poll instead of waiting on WP-Cron, which
+		// some hosts run far less often than the 15s the check is scheduled for.
+		if ( get_option( 'gdpr_scanning_action_hash' ) ) {
+			require_once plugin_dir_path( __DIR__ ) . 'admin/modules/cookie-scanner/classes/class-wpl-cookie-consent-cookie-scanner-ajax.php';
+			$cookies_scan = new Gdpr_Cookie_Consent_Cookie_Scanner_Ajax();
+			$cookies_scan->gdpr_check_scan_results();
+		}
 		$scan_in_progress = get_option( 'gdpr_scanning_action_hash' ) ? true : false;
 
 		if($scan_in_progress){
