@@ -411,6 +411,9 @@ function activation_redirect() {
 function deactivate_gdpr_cookie_consent() {
 	require_once GDPR_COOKIE_CONSENT_PLUGIN_PATH . 'includes/class-gdpr-cookie-consent-deactivator.php';
 	Gdpr_Cookie_Consent_Deactivator::deactivate();
+	if ( function_exists( 'appwplp_clear_dashboard_push_events' ) ) {
+		appwplp_clear_dashboard_push_events( 'gdpr' );
+	}
 }
 
 register_activation_hook( __FILE__, 'activate_gdpr_cookie_consent' );
@@ -439,6 +442,11 @@ function uninstall_gdpr_cookie_consent() {
  * admin-specific hooks, and public-facing site hooks.
  */
 require GDPR_COOKIE_CONSENT_PLUGIN_PATH . 'includes/class-gdpr-cookie-consent.php';
+
+/**
+ * Pushes this site's All Sites data to the app when it changes.
+ */
+require_once GDPR_COOKIE_CONSENT_PLUGIN_PATH . 'includes/gdpr-cookie-consent-dashboard-push.php';
 
 /**
  * Begins execution of the plugin.
