@@ -169,7 +169,12 @@ Your cookie banner should link to a cookie policy and a privacy policy. [WPLP Le
 
 Consent records and settings are stored in your WordPress database. Some features connect to services run by WPLP:
 
-* **Cookie scanning service.** When you run a cookie scan, the plugin sends the URLs of the pages to scan to WPLP's scanning service. The service finds the cookies and scripts on those pages, sorts them into categories, and sends the results back to your site.
+* **Cookie scanning service (app.wplegalpages.com).** The service finds the cookies and scripts on your pages, sorts them into categories, and sends the results back to your site. The plugin sends the service:
+    * When a scan starts, whether you start it or it runs on a schedule: your site address, the URLs of the pages to scan, and the folder names (slugs) of your active plugins and your active theme. The scan uses the slugs to add cookies that those plugins set but a page visit can't trigger, such as login cookies.
+    * With each scan: your WPLP account details (account email, plan, site key and connection token) and how many pages you have scanned, to apply your plan's scan limits.
+    * When the scan finishes: your site address, your account email, and the scan totals (cookies, pages and categories found, and the scan date), so WPLP can email you a summary.
+    * If you check Google Consent Mode status: the check's result and your account email, so WPLP can email you the result.
+    * When you open the cookie scanner screen: your plan, whether the site is connected, and your scan counts, to load the screen.
 * **WPLP web app (app.wplegalpages.com).** This connection starts only if you connect your site to the web app. Your consent records then sync to your WPLP account, so you can manage the site with your other sites.
 * **License checks.** On paid plans, the plugin checks your license key with WPLP.
 

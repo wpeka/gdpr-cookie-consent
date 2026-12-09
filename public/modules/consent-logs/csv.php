@@ -12,21 +12,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-// No need for the template engine.
-// define( 'WP_USE_THEMES', false );
-
-// find the base path.
-define( 'BASE_PATH', find_wordpress_base_path() . '/' );
-
-// Load WordPress Core.
-if ( ! file_exists( BASE_PATH . 'wp-load.php' ) ) {
-	die( 'WordPress not installed here' );
-}
-require_once BASE_PATH . 'wp-load.php';
-require_once ABSPATH . 'wp-includes/class-phpass.php';
-require_once ABSPATH . 'wp-admin/includes/image.php';
-
-
+// Loaded by Gdpr_Cookie_Consent_Policy_Data::gdpr_handle_consent_logs_csv()
+// (admin-post), so WordPress is already bootstrapped.
 
 /**
  * Convert an array to a CSV file and trigger a download.
@@ -56,7 +43,6 @@ function array_to_csv_download(
 		fputcsv( $f, $line, $delimiter );
 	}
 }
-$gmt_offset = get_option('gmt_offset');
 $date_format = 'j F Y';
 
 // Get the current time in Unix timestamp
@@ -110,19 +96,11 @@ function get_requests( $args ) {
 			// Fetch specific values from post meta using keys.
 			$wplconsentlogs_ip = get_post_meta( $post_id, '_wplconsentlogs_ip', true );
 
-			$wplconsentlogs_country = get_post_meta( $post_id, '_wplconsentlogs_country', true );
-
-			if ( empty( $wplconsentlogs_country ) ) {
-				$wplconsentlogs_country = 'Unknown';
-			}
-
 			// date.
 			$content_post = get_post( $post_id );
 
 			$time_utc      = $content_post->post_date_gmt;
 			$utc_timestamp = get_date_from_gmt( $time_utc, 'U' );
-			$tz_string     = wp_timezone_string();
-			$timezone      = new DateTimeZone( $tz_string );
 			$local_time    = gmdate( 'd', $utc_timestamp ) . '/' . gmdate( 'm', $utc_timestamp ) . '/' . gmdate( 'Y', $utc_timestamp );
 			if ( $content_post ) {
 				$wplconsentlogs_dates = $local_time;
@@ -156,19 +134,11 @@ function get_requests( $args ) {
 			// Fetch specific values from post meta using keys.
 			$wplconsentlogs_ip = get_post_meta( $post_id, '_wplconsentlogs_ip_cf', true );
 
-			$wplconsentlogs_country = get_post_meta( $post_id, '_wplconsentlogs_country_cf', true );
-
-			if ( empty( $wplconsentlogs_country ) ) {
-				$wplconsentlogs_country = 'Unknown';
-			}
-
 			// date.
 			$content_post = get_post( $post_id );
 
 			$time_utc      = $content_post->post_date_gmt;
 			$utc_timestamp = get_date_from_gmt( $time_utc, 'U' );
-			$tz_string     = wp_timezone_string();
-			$timezone      = new DateTimeZone( $tz_string );
 			$local_time    = gmdate( 'd', $utc_timestamp ) . '/' . gmdate( 'm', $utc_timestamp ) . '/' . gmdate( 'Y', $utc_timestamp );
 
 			if ( $content_post ) {
@@ -224,46 +194,4 @@ function export_array() {
 	}
 
 	return $output;
-}
-
-/**
- * Find the base path of the WordPress installation.
- *
- * This function searches for the WordPress installation path starting from the current directory
- * and traverses up the directory structure until it finds the wp-config.php file. It then checks
- * if the wp-load.php file exists in the same directory or any subdirectory, and returns the path
- * where it is found.
- *
- * @return string|false The path to the WordPress installation or false if not found.
- */
-function find_wordpress_base_path() {
-	$path = __DIR__;
-
-	do {
-		// it is possible to check for other files here.
-		if ( file_exists( $path . '/wp-config.php' ) ) {
-			// check if the wp-load.php file exists here. If not, we assume it's in a subdir.
-			if ( file_exists( $path . '/wp-load.php' ) ) {
-				return $path;
-			} else {
-				// wp not in this directory. Look in each folder to see if it's there.
-				if ( file_exists( $path ) && $handle = opendir( $path ) ) {
-					while ( false !== ( $file = readdir( $handle ) ) ) {
-						if ( $file != '.' && $file != '..' ) {
-							$file = $path . '/' . $file;
-							if ( is_dir( $file ) && file_exists( $file . '/wp-load.php' ) ) {
-								$path = $file;
-								break;
-							}
-						}
-					}
-					closedir( $handle );
-				}
-			}
-
-			return $path;
-		}
-	} while ( $path = realpath( "$path/.." ) );
-
-	return false;
 }

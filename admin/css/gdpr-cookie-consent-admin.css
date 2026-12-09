@@ -8636,7 +8636,8 @@ display: block !important;
   font-weight: 400;
 }
 .gdpr_infobox_error,
-.gdpr_infobox_scan_history {
+.gdpr_infobox_scan_history, 
+.gdpr_infobox_scan_data {
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -8647,6 +8648,9 @@ display: block !important;
 }
 .gdpr_infobox_scan_history {
   padding-top: 24px;
+}
+.gdpr_infobox_scan_data {
+  padding-top: 12px;
 }
 .gdpr-cookie-scan-tooltip-img {
   height: 13px;
