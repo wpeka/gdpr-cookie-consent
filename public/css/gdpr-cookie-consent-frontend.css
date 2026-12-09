@@ -5,60 +5,11 @@
 #gdpr-cookie-consent-bar #cookie_credit_link {
   color: var(--popup_accent_color);
 }
-.gdpr-plugin-button:hover {
-  background-color: #111;
-}
-.pink.gdpr-plugin-button,
-.magenta.gdpr-plugin-button:visited {
-  background-color: #e22092;
-}
-.pink.gdpr-plugin-button:hover {
-  background-color: #c81e82;
-}
-.green.gdpr-plugin-button,
-.green.gdpr-plugin-button:visited {
-  background-color: #91bd09;
-}
-.green.gdpr-plugin-button:hover {
-  background-color: #749a02;
-}
-.red.gdpr-plugin-button,
-.red.gdpr-plugin-button:visited {
-  background-color: #e62727;
-}
-.red.gdpr-plugin-button:hover {
-  background-color: #cf2525;
-}
-.orange.gdpr-plugin-button,
-.orange.gdpr-plugin-button:visited {
-  background-color: #ff5c00;
-}
-.orange.gdpr-plugin-button:hover {
-  background-color: #d45500;
-}
-.blue.gdpr-plugin-button,
-.blue.gdpr-plugin-button:visited {
-  background-color: #2981e4;
-}
-.blue.gdpr-plugin-button:hover {
-  background-color: #2575cf;
-}
-.yellow.gdpr-plugin-button,
-.yellow.gdpr-plugin-button:visited {
-  background-color: #ffb515;
-}
-.yellow.gdpr-plugin-button:hover {
-  background-color: #fc9200;
-}
 .gdprmodal-content {
   box-shadow: rgba(0, 0, 0, 0.25) 0px 14px 28px, rgba(0, 0, 0, 0.22) 0px 10px 10px;
   font-size: 13px;
 }
 
-.table th,
-.table td {
-  border: 1px solid #dee2e6;
-}
 .gdpr_messagebar_detail #cookie_credit_link {
   color: var(--popup_accent_color);
 }

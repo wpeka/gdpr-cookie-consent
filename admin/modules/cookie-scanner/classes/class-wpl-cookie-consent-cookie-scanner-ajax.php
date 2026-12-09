@@ -167,6 +167,29 @@ class Gdpr_Cookie_Consent_Cookie_Scanner_Ajax extends Gdpr_Cookie_Consent_Cookie
 	}
 
 	/**
+	 * Folder slugs of the active plugins (site and network-wide) and of the
+	 * active theme and its parent, e.g. "wordfence/wordfence.php" => "wordfence".
+	 *
+	 * @return array
+	 */
+	private function gdpr_get_active_plugin_slugs() {
+		$plugins = (array) get_option( 'active_plugins', array() );
+		if ( is_multisite() ) {
+			$plugins = array_merge( $plugins, array_keys( (array) get_site_option( 'active_sitewide_plugins', array() ) ) );
+		}
+
+		$slugs = array();
+		foreach ( $plugins as $plugin ) {
+			// Plugins in a folder are identified by the folder, single-file plugins by the file name.
+			$slugs[] = false !== strpos( $plugin, '/' ) ? dirname( $plugin ) : basename( $plugin, '.php' );
+		}
+		$slugs[] = get_stylesheet();
+		$slugs[] = get_template();
+
+		return array_values( array_unique( array_filter( array_map( 'sanitize_text_field', $slugs ) ) ) );
+	}
+
+	/**
 	 * Start a cookie scan on the scanner server.
 	 *
 	 * @param int  $maxLen       Maximum number of pages to scan, -1 for all.
@@ -243,7 +266,9 @@ class Gdpr_Cookie_Consent_Cookie_Scanner_Ajax extends Gdpr_Cookie_Consent_Cookie
 			'gdpr_pages_scanned'  => $gdpr_pages_scanned,
 			'instance_id'         => $instance_id,
 			'account_details'     => $account_details,
-			'hash'				  => $hash
+			'hash'				  => $hash,
+			// Lets the server add cookies of installed plugins/themes that the page scan cannot trigger (e.g. Wordfence login cookies).
+			'active_plugins'      => $this->gdpr_get_active_plugin_slugs(),
 		);
 
 		$response = wp_remote_post(
