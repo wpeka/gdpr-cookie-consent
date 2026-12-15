@@ -48,21 +48,14 @@ class Gdpr_Cookie_Consent_Public {
 	 *
 	 * @var array
 	 */
-	private $supported_languages = array( 'fr', 'en', 'nl', 'bg', 'cs', 'da', 'de', 'es', 'hr', 'is', 'sl', 'gr', 'hu', 'po', 'pt', 'ab', 'aa', 'af', 'sq', 'am', 'ar', 'hy', 'az', 'eu', 'be', 'bn', 'bs', 'ca', 'co', 'eo', 'fi', 'fy', 'gl', 'ka', 'gu', 'ha', 'he', 'hi', 'ig', 'id', 'ga', 'it', 'ja', 'kn', 'kk', 'ky', 'ko', 'ku', 'lo', 'lv', 'lb', 'mk', 'mg', 'ms', 'ml', 'mt', 'mi', 'mr', 'mn', 'ne', 'no', 'or', 'ps', 'fa', 'pa', 'ro', 'ru', 'sm', 'gd', 'st', 'sn', 'sd', 'si', 'sk', 'so', 'su', 'sw', 'sv', 'tl', 'tg', 'ta', 'te', 'th', 'tr', 'ug', 'uk', 'ur', 'uz', 'vi', 'cy', 'xh', 'yi', 'yo', 'zu','ceb', 'zh-cn', 'zh-tw', 'et', 'el', 'ht', 'haw', 'iw', 'hmn', 'jw', 'km', 'la', 'lt', 'my', 'pl', 'sr', 'ug' );
+	private $supported_languages = array( 'fr', 'en', 'nl', 'bg', 'cs', 'da', 'de', 'es', 'hr', 'is', 'sl', 'gr', 'hu', 'po', 'pt', 'ab', 'aa', 'af', 'sq', 'am', 'ar', 'hy', 'az', 'eu', 'be', 'bn', 'bs', 'ca', 'co', 'eo', 'fi', 'fy', 'gl', 'ka', 'gu', 'ha', 'he', 'hi', 'ig', 'id', 'ga', 'it', 'ja', 'kn', 'kk', 'ky', 'ko', 'ku', 'lo', 'lv', 'lb', 'mk', 'mg', 'ms', 'ml', 'mt', 'mi', 'mr', 'mn', 'ne', 'no', 'or', 'ps', 'fa', 'pa', 'ro', 'ru', 'sm', 'gd', 'st', 'sn', 'sd', 'si', 'sk', 'so', 'su', 'sw', 'sv', 'tl', 'tg', 'ta', 'te', 'th', 'tr', 'ug', 'uk', 'ur', 'uz', 'vi', 'cy', 'xh', 'yi', 'yo', 'zu','ceb', 'zh-cn', 'zh-tw', 'et', 'el', 'ht', 'haw', 'iw', 'hmn', 'jw', 'km', 'la', 'lt', 'my', 'pl', 'sr' );
 
-	/**
-	 * Public module list, Module folder and main file must be same as that of module name.
-	 * Please check the `public_modules` method for more details.
-	 *
-	 * @since 1.0
-	 * @access private
-	 * @var array $modules Admin module list.
-	 */
-	private $modules = array();
 	/**
 	 * Existing modules array.
 	 *
 	 * @since 1.0
+	 * @deprecated 4.5.0 The public module loader was removed; this is always empty.
+	 *             Kept so external code reading it does not hit an undeclared static property.
 	 * @access public
 	 * @var array $existing_modules Existing modules array.
 	 */
@@ -858,50 +851,6 @@ class Gdpr_Cookie_Consent_Public {
 
 		return $law;
 	}
-	/**
-	 * Register public modules
-	 *
-	 * @since 1.0
-	 */
-	public function public_modules() {
-		$initialize_flag     = false;
-		$active_flag         = false;
-		$non_active_flag     = false;
-		$gdpr_public_modules = get_option( 'gdpr_public_modules' );
-		if ( false === $gdpr_public_modules ) {
-			$gdpr_public_modules = array();
-			$initialize_flag     = true;
-		}
-		foreach ( $this->modules as $module ) {
-			$is_active = 1;
-			if ( isset( $gdpr_public_modules[ $module ] ) ) {
-				$is_active = $gdpr_public_modules[ $module ]; // checking module status.
-				if ( 1 === $is_active ) {
-					$active_flag = true;
-				}
-			} else {
-				$active_flag                    = true;
-				$gdpr_public_modules[ $module ] = 1; // default status is active.
-			}
-			$module_file = plugin_dir_path( __FILE__ ) . "modules/$module/class-gdpr-cookie-consent-$module.php";
-			if ( file_exists( $module_file ) && 1 === $is_active ) {
-				self::$existing_modules[] = $module; // this is for module_exits checking.
-				require_once $module_file;
-			} else {
-				$non_active_flag                = true;
-				$gdpr_public_modules[ $module ] = 0;
-			}
-		}
-		if ( $initialize_flag || ( $active_flag && $non_active_flag ) ) {
-			$out = array();
-			foreach ( $gdpr_public_modules as $k => $m ) {
-				if ( in_array( $k, $this->modules, true ) ) {
-					$out[ $k ] = $m;
-				}
-			}
-			update_option( 'gdpr_public_modules', $out );
-		}
-	}
 
 	/**
 	 * Removes leading # characters from a string.
@@ -1062,7 +1011,6 @@ class Gdpr_Cookie_Consent_Public {
 	 */
 	public function gdprcookieconsent_inject_gdpr_script() {
 
-		global $wpdb;
 		$chosenBanner = $this->chosenBanner;
 		$ab_options = get_option( 'wpl_ab_options' );
 		$the_options = Gdpr_Cookie_Consent::gdpr_get_settings();
@@ -1093,23 +1041,14 @@ class Gdpr_Cookie_Consent_Public {
 		if ( true === $the_options['is_on'] ) {
 			// IAB TCF: only load the CMP bundle and vendor data when IAB is enabled.
 			$is_iabtcf_on = in_array( $the_options['is_iabtcf_on'], array( true, 'true', 1, '1' ), true );
-			// Also passed to gdpr_cookies_obj below, so it must exist when IAB is off.
-			$iabtcf_consent_data = array();
 			if ( $is_iabtcf_on ) {
 				wp_enqueue_script( $this->plugin_name. '-tcf' );
-				$iabtcf_consent_data = Gdpr_Cookie_Consent::gdpr_get_iabtcf_vendor_consent_data();
-				$iabtcf_data = Gdpr_Cookie_Consent::gdpr_get_all_vendors();
 				$gacm_data = Gdpr_Cookie_Consent::gdpr_get_gacm_vendors();
 				wp_localize_script(
 					$this->plugin_name.'-tcf',
 					'iabtcf',
 					array(
-						'consentdata'              => $iabtcf_consent_data,
-						'data'					=> $iabtcf_data,		
 						'gacm_data'				=> $gacm_data,
-						'ajax_url'				=> WP_PLUGIN_URL.'/gdpr-cookie-consent/admin',
-						'consent_logging_nonce' => wp_create_nonce( 'wpl_consent_logging_nonce' ),
-						'consent_renew_nonce'   => wp_create_nonce( 'wpl_consent_renew_nonce' ),
 						'is_gacm_on'			=> $the_options['is_gacm_on'],
 						'is_gcm_advertiser_mode'=> $the_options['is_gcm_advertiser_mode'],
 						'is_iabtcf_on'			=> $the_options['is_iabtcf_on'],
@@ -1124,45 +1063,15 @@ class Gdpr_Cookie_Consent_Public {
 			wp_enqueue_script( $this->plugin_name . '-bootstrap-js' );
 			wp_enqueue_script( $this->plugin_name );
 
-			// Fetch Youtube category
-			//$total_results = $wpdb->get_row( $wpdb->prepare( 'SELECT id FROM ' . $wpdb->prefix . 'wpl_cookie_scripts WHERE `script_key`=%s', array( $value['script_key'] ) ), ARRAY_A ); // db call ok; no-cache ok.
-			$selected_script_category = $wpdb->get_var(
-			    $wpdb->prepare(
-			        "SELECT cat.gdpr_cookie_category_name
-			         FROM `{$wpdb->prefix}wpl_cookie_scripts` AS script
-			         JOIN `{$wpdb->prefix}gdpr_cookie_scan_categories` AS cat
-			           ON script.script_category = cat.id_gdpr_cookie_category
-			         WHERE script.script_title = %s",
-			        'Youtube Embed'
-			    )
-			);
-
 			wp_localize_script(
 				$this->plugin_name,
 				'log_obj',
 				array(
 					'ajax_url'              => admin_url( 'admin-ajax.php' ),
 					'consent_logging_nonce' => wp_create_nonce( 'wpl_consent_logging_nonce' ),
-					'consent_renew_nonce'   => wp_create_nonce( 'wpl_consent_renew_nonce' ),
-					'selected_script_category' => $selected_script_category,
 				)
 			);
-			if ( $is_iabtcf_on ) {
-				wp_localize_script(
-					$this->plugin_name.'-tcf',
-					'log_obj',
-					array(
-						'ajax_url'              => admin_url( 'admin-ajax.php' ),
-						'consent_logging_nonce' => wp_create_nonce( 'wpl_consent_logging_nonce' ),
-						'consent_renew_nonce'   => wp_create_nonce( 'wpl_consent_renew_nonce' ),
-					)
-				);
-			}
 			add_filter( 'clean_url', array( $this, 'gdprcookieconsent_clean_async_url' ) );
-			$gdpr_message     = '';
-			$ccpa_message     = '';
-			$lgpd_message     = '';
-			$eprivacy_message = '';
 			// Output the HTML in the footer.
 			//
 			// The template's message blocks use the legacy 'ccpa' vocabulary while the
@@ -1178,42 +1087,24 @@ class Gdpr_Cookie_Consent_Public {
 			$content_law = Gdpr_Cookie_Consent::get_content_law( $the_options['cookie_usage_for'] );
 
 			if ( 'eprivacy' === $content_law ) {
-				$eprivacy_message               = nl2br( $the_options['notify_message_eprivacy'] );
 				$the_options['eprivacy_notify'] = true;
 			}
 			if ( 'gdpr' === $content_law ) {
-				$gdpr_message               = nl2br( $the_options['notify_message'] );
 				$the_options['gdpr_notify'] = true;
 				$the_options['ccpa_notify']    = false;
 			}
 			if ( 'ccpa' === $content_law ) {
-				$ccpa_message                  = nl2br( $the_options['notify_message_ccpa'] );
 				$the_options['ccpa_notify']    = true;
 				$the_options['optout_text']    = nl2br( $the_options['optout_text'] );
-				$the_options['confirm_button'] = __( 'Confirm', 'gdpr-cookie-consent' );
-				$the_options['cancel_button']  = __( 'Cancel', 'gdpr-cookie-consent' );
 			}
 			if ( 'lgpd' === $content_law ) {
-				$lgpd_message               = nl2br( $the_options['notify_message_lgpd'] );
 				$the_options['lgpd_notify'] = true;
 			}
 			if ( 'both' === $content_law ) {
-				$gdpr_message                  = nl2br( $the_options['notify_message'] );
-				$ccpa_message                  = nl2br( $the_options['notify_message_ccpa'] );
 				$the_options['gdpr_notify']    = true;
 				$the_options['ccpa_notify']    = true;
 				$the_options['optout_text']    = nl2br( $the_options['optout_text'] );
-				$the_options['confirm_button'] = __( 'Confirm', 'gdpr-cookie-consent' );
-				$the_options['cancel_button']  = __( 'Cancel', 'gdpr-cookie-consent' );
 			}
-			// The four newest laws render their own banner copy rather than
-			// borrowing GDPR's — get_content_law() above still maps them to 'gdpr'
-			// for the about-message / cookie-categories / settings-modal sections,
-			// which they intentionally share with GDPR.
-			$uk_gdpr_message = stripslashes( nl2br( $the_options['notify_message_uk_gdpr'] ) );
-			$pdpl_message    = stripslashes( nl2br( $the_options['notify_message_pdpl'] ) );
-			$pipeda_message  = stripslashes( nl2br( $the_options['notify_message_pipeda'] ) );
-			$app_message     = stripslashes( nl2br( $the_options['notify_message_app'] ) );
 
 			// The three US state-law notices share one settings modal (ccpa_notify
 			// above), but the banner text differs by which of the three notice
@@ -1223,65 +1114,12 @@ class Gdpr_Cookie_Consent_Public {
 				? Gdpr_Cookie_Consent::resolve_us_state_law_variant( $this->gdpr_get_visitor_state() )
 				: 'ccpa';
 
-			$about_message      = stripslashes( nl2br( $the_options['about_message'] ) );
-			$about_message_lgpd = stripslashes( nl2br( $the_options['about_message_lgpd'] ) );
-			$gcm_about_message  = stripslashes( nl2br( $the_options['gcm_about_message'] ) );
-			$gcm_privacy_policy_text  = stripslashes( nl2br( $the_options['gcm_privacy_policy_text'] ) );
-			$eprivacy_message   = stripslashes( $eprivacy_message );
-			$gdpr_message       = stripslashes( $gdpr_message );
-			$ccpa_message       = stripslashes( $ccpa_message );
-			$lgpd_message       = stripslashes( $lgpd_message );
-			$eprivacy_str       = $eprivacy_message;
-			$gdpr_str           = $gdpr_message;
-			$ccpa_str           = $ccpa_message;
-			$lgpd_str           = $lgpd_message;
-			$head               = $the_options['bar_heading_text'];
-			$head               = trim( stripslashes( $head ) );
-			$head_lgpd          = $the_options['bar_heading_lgpd_text'];
-			$head_lgpd          = trim( stripslashes( $head_lgpd ) );
 			$template           = $the_options['template'];
 			if ( 'none' !== $template ) {
 				$template_parts = explode( '-', $template );
 				$template       = array_pop( $template_parts );
 			}
 			$the_options['template_parts'] = $template;
-			if ( in_array( $template, array( 'navy_blue_center', 'navy_blue_box', 'navy_blue_square' ), true ) ) {
-				$template_parts_background = '#1c2e5a';
-			} elseif ( in_array( $template, array( 'almond_column' ), true ) ) {
-				$template_parts_background = '#FCF5DF';
-			} elseif ( in_array( $template, array( 'grey_column', 'grey_center' ), true ) ) {
-				$template_parts_background = '#F4F4F4';
-			} elseif ( in_array( $template, array( 'dark' ), true ) ) {
-				$template_parts_background = '#000000';
-			} elseif ( in_array( $template, array( 'dark_row' ), true ) ) {
-				$template_parts_background = '#36423f';
-			} else {
-				$template_parts_background = '#ffffff';
-			}
-			wp_localize_script( $this->plugin_name, 'background_obj', array( 'background' => $template_parts_background ) );
-
-
-			// Localizing the values of the bar color, opacity and text color to the public javascript file for adding dynamic css for the cookie setting section.
-			wp_localize_script($this->plugin_name, 'cookie_options', [
-				'active_law' => $the_options['cookie_usage_for'],
-				// for banner where ab testing is disabled.
-				'background' => $the_options['background'] ?? '#FFFFFF', // Default background color
-				'background1' => $the_options['cookie_bar_color1'] ?? '#FFFFFF',
-				'background2' => $the_options['cookie_bar_color2'] ?? '#FFFFFF',
-				'background_legislation' => $the_options['multiple_legislation_cookie_bar_color1'] ?? '#FFFFFF', // Default for legislation
-
-				// Opacity values
-				'opacity' => $the_options['opacity'] ?? '1.0', // Default full opacity
-				'opacity1' => $the_options['cookie_bar_opacity1'] ?? '1.0',
-				'opacity2' => $the_options['cookie_bar_opacity2'] ?? '1.0',
-				'opacity_legislation' => $the_options['multiple_legislation_cookie_bar_opacity1'] ?? '1.0',
-
-				// Text color values
-				'text' => $the_options['text'] ?? '#000000', // Default black text
-				'text1' => $the_options['cookie_text_color1'] ?? '#000000',
-				'text2' => $the_options['cookie_text_color2'] ?? '#000000',
-				'text_legislation' => $the_options['multiple_legislation_cookie_text_color1'] ?? '#000000', // Default for legislation
-			]);
 
 			if ( false !== strpos( $template, 'center' ) ) {
 				$template = 'center';
@@ -1296,7 +1134,6 @@ class Gdpr_Cookie_Consent_Public {
 			} else {
 				$template = 'default';
 			}
-			$the_options['skin_template']        = 'skins/' . $template . '.php';
 			$the_options['container_class']      = $the_options['cookie_usage_for'] . ' gdpr-' . $the_options['cookie_bar_as'] . ' gdpr-' . $template . ' ' . $the_options['template'];
 
 			$current_theme = wp_get_theme();
@@ -1304,21 +1141,10 @@ class Gdpr_Cookie_Consent_Public {
 				$the_options['theme_class'] = 'theme-' . $current_theme->template;
 			}
 
-			$the_options['eprivacy_str']              = $eprivacy_str;
-			$the_options['gdpr_str']                  = $gdpr_str;
-			$the_options['ccpa_str']                  = $ccpa_str;
-			$the_options['lgpd_str']                  = $lgpd_str;
-			$the_options['head']                      = $head;
-			$the_options['head_lgpd']                 = $head_lgpd;
-			$the_options['version']                   = $this->version;
 			$the_options['show_again_container_id']   = $this->gdprcookieconsent_remove_hash( $the_options['show_again_div_id'] );
 			$the_options['ccpa_show_again_container_id']   = $this->gdprcookieconsent_remove_hash( $the_options['ccpa_show_again_div_id'] );
 
 			$the_options['container_id']              = $this->gdprcookieconsent_remove_hash( $the_options['notify_div_id'] );
-			$the_options['button_accept_action_id']   = $this->gdprcookieconsent_remove_hash( $the_options['button_accept_action'] );
-			$the_options['button_readmore_action_id'] = $this->gdprcookieconsent_remove_hash( $the_options['button_readmore_action'] );
-			$the_options['button_decline_action_id']  = $this->gdprcookieconsent_remove_hash( $the_options['button_decline_action'] );
-			$the_options['button_settings_action_id'] = $this->gdprcookieconsent_remove_hash( $the_options['button_settings_action'] );
 
 			$the_options['backdrop'] = $the_options['popup_overlay'] ? 'static' : 'false';
 
@@ -1398,23 +1224,6 @@ class Gdpr_Cookie_Consent_Public {
 						$the_options['button_accept_classes'] .= 'btn btn-sm';
 						break;
 				}
-			}
-			$the_options['button_readmore_classes'] = '';
-			if ( $the_options['button_readmore_as_button'] ) {
-				$the_options['button_readmore_classes'] .= 'gdpr_action_button_link ';
-				switch ( $the_options['button_readmore_button_size'] ) {
-					case 'medium':
-						$the_options['button_readmore_classes'] .= 'btn';
-						break;
-					case 'large':
-						$the_options['button_readmore_classes'] .= 'btn btn-lg';
-						break;
-					case 'small':
-						$the_options['button_readmore_classes'] .= 'btn btn-sm';
-						break;
-				}
-			} else {
-				$the_options['button_readmore_classes'] = 'gdpr_link_button';
 			}
 			$the_options['button_decline_classes'] = 'gdpr_action_button ';
 			if ( $the_options['button_decline_as_button'] ) {
@@ -1510,8 +1319,6 @@ class Gdpr_Cookie_Consent_Public {
 			if ( ( ! $is_dynamic_lang_on || '' !== $wpml_language ) && ( true === $the_options['button_settings_is_on'] || true === $the_options['button_accept_all_is_on'] || true === $the_options['button_accept_is_on'] ) ) {
 				$cookie_data                      = array();
 				$cookie_data['categories']        = $categories_data;
-				$cookie_data['dash_notify_message']               = $about_message;
-				$cookie_data['dash_notify_message_lgpd']              = $about_message_lgpd;
 				$cookie_data['show_credits']      = $the_options['show_credits'];
 				$cookie_data['credits']           = $the_options['show_credits'] ? $credit_link : '';
 				$cookie_data['backdrop']          = $the_options['backdrop'];
@@ -1632,8 +1439,6 @@ class Gdpr_Cookie_Consent_Public {
 				$languages       = parseLanguageList( $accept_language ); // User's preferred languages.
 				$cookie_data                      = array();
 				$cookie_data['categories']        = $categories_data;
-				$cookie_data['dash_notify_message']               = $about_message;
-				$cookie_data['dash_notify_message_lgpd']              = $about_message_lgpd;
 				$cookie_data['show_credits']      = $the_options['show_credits'];
 				$cookie_data['credits']           = $the_options['show_credits'] ? $credit_link : '';
 				$cookie_data['backdrop']          = $the_options['backdrop'];
@@ -1779,10 +1584,8 @@ class Gdpr_Cookie_Consent_Public {
 				}
 			}
 			$the_options['credits'] = $the_options['show_credits'] ? $credit_link : '';
-			$ab_options    = get_option( 'wpl_ab_options' );
 						
 			$template_object = json_decode($the_options['selected_template_json'], true);			
-			// include plugin_dir_path( __FILE__ ) . 'templates/default.php';
 			include_once plugin_dir_path(__FILE__) . 'templates/cookie-notice.php';
 			?>
 			<style>
@@ -1828,62 +1631,21 @@ class Gdpr_Cookie_Consent_Public {
 			$gdpr_monthly_page_views_percent = Gdpr_Cookie_Consent_Page_Views::get_monthly_percent( $settings->get_plan() );
 
 
-			global $wpdb;
-			$youtube_category = array( 'slug' => 'preferences', 'name' => 'Preferences' );
-					
-			$youtube_script = $wpdb->get_row(
-	    		"SELECT script_category FROM `{$wpdb->prefix}wpl_cookie_scripts`
-	    		 WHERE script_key = 'youtube_embed' AND script_status = 1 
-	    		 LIMIT 1"
-			);
-			
-			if ( $youtube_script ) {
-			    $category = $wpdb->get_row( $wpdb->prepare(
-			        "SELECT gdpr_cookie_category_slug, gdpr_cookie_category_name 
-			         FROM `{$wpdb->prefix}gdpr_cookie_scan_categories` 
-			         WHERE id_gdpr_cookie_category = %d",
-			        $youtube_script->script_category
-			    ));
-			    if ( $category ) {
-			        $youtube_category = array(
-			            'slug' => $category->gdpr_cookie_category_slug,
-			            'name' => $category->gdpr_cookie_category_name,
-			        );
-			    }
-			}
-
 			$cookies_list_data = array(
 				'gdpr_cookies_list'                 		=> wp_json_encode( $categories_json_data),
 				'gdpr_cookiebar_settings'          		 	=> wp_json_encode( Gdpr_Cookie_Consent::gdpr_get_json_settings() ),
-				'iabtcf_consent_data'						=> $iabtcf_consent_data,
-				'gdpr_ab_options'							=> get_option('wpl_ab_options'),
+				'gdpr_ab_options'							=> $ab_options,
 				'gdpr_do_not_track'      		    		=> $the_options['do_not_track_on'],
-				'ip_anonymization_on'                 		=> $the_options['ip_anonymization_on'],
-				'ip_masking_level'                          => $the_options['ip_masking_level'],
 				'gdpr_select_pages'       					=> $the_options['select_pages'],
 				'gdpr_select_sites'      					=> $the_options['select_sites'],
 				'consent_forwarding'      					=> $the_options['consent_forward'],
-				'button_revoke_consent_text_color' 			=> $the_options['button_revoke_consent_text_color'],
-				'button_revoke_consent_background_color'	=> $the_options['button_revoke_consent_background_color'],
-				'button_revoke_consent_text_color1' 		=> $the_options['button_revoke_consent_text_color1'],
-				'button_revoke_consent_background_color1'	=> $the_options['button_revoke_consent_background_color1'],
-				'button_revoke_consent_text_color2' 		=> $the_options['button_revoke_consent_text_color2'],
-				'button_revoke_consent_background_color2'	=> $the_options['button_revoke_consent_background_color2'],
-				'ccpa_button_revoke_consent_text_color' 			=> $the_options['ccpa_button_revoke_consent_text_color'],
-				'ccpa_button_revoke_consent_background_color'	=> $the_options['ccpa_button_revoke_consent_background_color'],
-				'ccpa_button_revoke_consent_text_color1' 		=> $the_options['ccpa_button_revoke_consent_text_color1'],
-				'ccpa_button_revoke_consent_background_color1'	=> $the_options['ccpa_button_revoke_consent_background_color1'],
-				'ccpa_button_revoke_consent_text_color2' 		=> $the_options['ccpa_button_revoke_consent_text_color2'],
-				'ccpa_button_revoke_consent_background_color2'	=> $the_options['ccpa_button_revoke_consent_background_color2'],
 				'chosenBanner'								=> $chosenBanner,
 				'is_iabtcf_on'                              => $the_options['is_iabtcf_on'],
 				'is_gcm_on'									=> $this->convert_boolean($the_options['is_gcm_on']),
 				'is_gcm_debug_on'							=> isset($the_options['is_gcm_debug_mode']) ? $this->convert_boolean($the_options['is_gcm_debug_mode']) : false,
-				'vendor_data'	                            => $is_iabtcf_on ? $iabtcf_data : array(),
 				'cookieSettingsPopupAccentColor'	        => strtoupper(substr($finalColor, 0, -2)) === strtoupper($acceptAllBGColor) ? $the_options['button_accept_all_link_color'] : $acceptAllBGColor,
 				'template_parts' 	                        => $the_options['template_parts'],
 				'gdpr_monthly_page_views_percent'			=> $gdpr_monthly_page_views_percent,
-				'youtube_embed_category'					=> $youtube_category,
 				'gdpr_law_debug'							=> $this->gdpr_get_law_debug_data( $the_options ),
 			);
 

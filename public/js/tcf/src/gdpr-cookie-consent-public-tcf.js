@@ -20,19 +20,31 @@ if (!(iabtcf.is_iabtcf_on === true || iabtcf.is_iabtcf_on === "true" || iabtcf.i
   const cmpVersion = 1;
   cmpstub();
 
-  function initDisclosedVendors() {
-    const vendors = iabtcf?.data?.vendors || [];
-    const vendorIds = Array.isArray(vendors) ? vendors.map(v => Number(v.id)).filter(Boolean) : [];
-    var ids = vendorIds;
+  // ID lists used by the "all" toggles, built from the downloaded vendor list
+  // once it is ready (same rules the admin used when saving its copy).
+  const iabIds = {
+    allvendors: [],
+    allVendorsWithPurposes: [],
+    allLegintVendors: [],
+    allPurposes: [],
+    allLegintPurposes: [],
+    allSpecialFeatures: [],
+  };
 
-    if (ids.length === 0) {
-        if (typeof gvl !== 'undefined' && gvl?.vendors) {
-            ids = Object.keys(gvl.vendors).map(Number);
-        } else {
-            ids = [];
-        }
-    }
-    ids.forEach(id => tcModel.vendorsDisclosed.set(id));
+  function buildIabIds() {
+    const vendors = Object.values(gvl.vendors);
+    iabIds.allvendors = vendors.map((v) => v.id);
+    iabIds.allVendorsWithPurposes = vendors.filter((v) => v.purposes.length).map((v) => v.id);
+    iabIds.allLegintVendors = vendors.filter((v) => v.legIntPurposes.length).map((v) => v.id);
+    iabIds.allPurposes = Object.keys(gvl.purposes).map(Number);
+    iabIds.allLegintPurposes = iabIds.allPurposes.filter(
+      (id) => Object.keys(gvl.getVendorsWithLegIntPurpose(id)).length
+    );
+    iabIds.allSpecialFeatures = Object.keys(gvl.specialFeatures).map(Number);
+  }
+
+  function initDisclosedVendors() {
+    iabIds.allvendors.forEach((id) => tcModel.vendorsDisclosed.set(id));
   }
   //functions to handle tc string cookie
   var GDPR_Cookie = {
@@ -84,6 +96,22 @@ if (!(iabtcf.is_iabtcf_on === true || iabtcf.is_iabtcf_on === "true" || iabtcf.i
   GVL.baseUrl = "https://appwplegalpages.b-cdn.net/";
 
   const gvl = new GVL();
+
+  // Share the vendor list this bundle already downloads, so public.js can
+  // render the vendor rows from it instead of the page inlining a copy.
+  // Same shape the settings modal used before: arrays ordered by ID.
+  const vendorListPromise = gvl.readyPromise.then(() => ({
+    vendors: Object.values(gvl.vendors),
+    purposes: Object.values(gvl.purposes),
+    specialPurposes: Object.values(gvl.specialPurposes),
+    features: Object.values(gvl.features),
+    dataCategories: Object.values(gvl.dataCategories || {}),
+  }));
+  vendorListPromise.catch(() => {}); // failure is logged below; don't add an unhandled rejection
+  window.wplIabVendorList = vendorListPromise;
+  // public.js (async) may run before this bundle; tell it the list exists.
+  window.dispatchEvent(new CustomEvent("wplIabVendorListReady"));
+
   //tcf api definition provided by iab to handle and read the tcstring by vendors and validator
 
   //object to store consent provided by user
@@ -284,69 +312,6 @@ if (!(iabtcf.is_iabtcf_on === true || iabtcf.is_iabtcf_on === "true" || iabtcf.i
         $(this).prop("checked", false);
       }
     });
-    $(".vendor-all-switch-handler").each(function () {
-      let flag = true;
-      //venors which do no need consent and thier consent is not getting turned on when we turn on all vendors on swiitch
-      
-      // Loop through each element in allVendors
-      for (let i = 0; i < iabtcf.data.allvendors.length; i++) {
-        const vendor = iabtcf.data.allvendors[i];
-        // Check if the vendor exists in the consentArray
-        if (
-          !user_iab_consent.consent.includes(vendor) &&
-          iabtcf.data.vendors[i].purposes.length != 0
-        ) {
-          flag = false;
-          break;
-        }
-      }
-      for (let i = 0; i < iabtcf.data.allLegintVendors.length; i++) {
-        const vendor = iabtcf.data.allLegintVendors[i];
-
-        // Check if the vendor exists in the consentArray
-        if (!user_iab_consent.legint.includes(vendor)) {
-          flag = false;
-          break;
-        }
-      }
-      // If all vendors exist in consentArray and legitimate Array, return true
-      if (flag) $(this).prop("checked", true);
-      else $(this).prop("checked", false);
-    });
-
-    $(".purposes-all-switch-handler").each(function () {
-      let flag = true;
-      for (let i = 0; i < iabtcf.data.allPurposes.length; i++) {
-        const purpose = iabtcf.data.allPurposes[i];
-        if (!user_iab_consent.purpose_consent.includes(purpose)) {
-          flag = false;
-          break;
-        }
-      }
-      for (let i = 0; i < iabtcf.data.allLegintPurposes.length; i++) {
-        const vendor = iabtcf.data.allLegintPurposes[i];
-        if (!user_iab_consent.purpose_legint.includes(vendor)) {
-          flag = false;
-          break;
-        }
-      }
-      if (flag) $(this).prop("checked", true);
-      else $(this).prop("checked", false);
-    });
-
-    $(".special-features-all-switch-handler").each(function () {
-      let flag = true;
-      for (let i = 0; i < iabtcf.data.allSpecialFeatures.length; i++) {
-        const feature = iabtcf.data.allSpecialFeatures[i];
-        if (!user_iab_consent.feature_consent.includes(feature)) {
-          flag = false;
-          break;
-        }
-      }
-      if (flag) $(this).prop("checked", true);
-      else $(this).prop("checked", false);
-    });
-
     $(".gacm-vendor-switch-handler.consent-switch").each(function () {
       // Get the value of the current element
       const value = $(this).val();
@@ -372,11 +337,43 @@ if (!(iabtcf.is_iabtcf_on === true || iabtcf.is_iabtcf_on === "true" || iabtcf.i
       else $(this).prop("checked", false);
     });
   })(jQuery);
-  
-  
+
+  // The "all" switches act on the ID lists from buildIabIds(), which are empty
+  // until the vendor list has loaded: switching one on before then would
+  // consent to nothing. Keep them disabled until the lists are built. If the
+  // list never loads they stay disabled; no TC string can be built then anyway.
+  const ID_LIST_ALL_SWITCHES =
+    ".vendor-all-switch-handler, .purposes-all-switch-handler, .special-features-all-switch-handler";
+  jQuery(ID_LIST_ALL_SWITCHES).prop("disabled", true);
+
+  // Set the "all" switches from the saved consent. Needs the ID lists, so it
+  // runs once the vendor list has loaded.
+  function syncAllSwitches() {
+    const $ = jQuery;
+    const allIn = (ids, consented) => ids.every((id) => consented.includes(id));
+
+    // Vendors without consent purposes can't be consented to, so they don't count.
+    $(".vendor-all-switch-handler").prop(
+      "checked",
+      allIn(iabIds.allVendorsWithPurposes, user_iab_consent.consent) &&
+        allIn(iabIds.allLegintVendors, user_iab_consent.legint)
+    );
+    $(".purposes-all-switch-handler").prop(
+      "checked",
+      allIn(iabIds.allPurposes, user_iab_consent.purpose_consent) &&
+        allIn(iabIds.allLegintPurposes, user_iab_consent.purpose_legint)
+    );
+    $(".special-features-all-switch-handler").prop(
+      "checked",
+      allIn(iabIds.allSpecialFeatures, user_iab_consent.feature_consent)
+    );
+  }
 
   //function to setup gvl once it has returned the promise and resolved it
   gvl.readyPromise.then(() => {
+    buildIabIds();
+    syncAllSwitches();
+    jQuery(ID_LIST_ALL_SWITCHES).prop("disabled", false);
     try {
       tcModel.gvl = gvl;
       tcModel.tcfPolicyVersion = gvl.tcfPolicyVersion;
@@ -663,12 +660,12 @@ if (!(iabtcf.is_iabtcf_on === true || iabtcf.is_iabtcf_on === "true" || iabtcf.i
         user_iab_consent.consent = [];
         user_iab_consent.legint = [];
 
-        for (var i = 0; i < iabtcf.data.allvendors.length; i++) {
-          user_iab_consent.consent.push(iabtcf.data.allvendors[i]);
+        for (var i = 0; i < iabIds.allvendors.length; i++) {
+          user_iab_consent.consent.push(iabIds.allvendors[i]);
         }
 
-        for (var i = 0; i < iabtcf.data.allLegintVendors.length; i++) {
-          user_iab_consent.legint.push(iabtcf.data.allLegintVendors[i]);
+        for (var i = 0; i < iabIds.allLegintVendors.length; i++) {
+          user_iab_consent.legint.push(iabIds.allLegintVendors[i]);
         }
       } else {
         $(".vendor-switch-handler").prop("checked", false);
@@ -715,11 +712,11 @@ if (!(iabtcf.is_iabtcf_on === true || iabtcf.is_iabtcf_on === "true" || iabtcf.i
         $(".purposes-switch-handler").prop("checked", true);
         user_iab_consent.purpose_consent = [];
         user_iab_consent.purpose_legint = [];
-        for (var i = 0; i < iabtcf.data.allPurposes.length; i++) {
-          user_iab_consent.purpose_consent.push(iabtcf.data.allPurposes[i]);
+        for (var i = 0; i < iabIds.allPurposes.length; i++) {
+          user_iab_consent.purpose_consent.push(iabIds.allPurposes[i]);
         }
-        for (var i = 0; i < iabtcf.data.allLegintPurposes.length; i++) {
-          user_iab_consent.purpose_legint.push(iabtcf.data.allLegintPurposes[i]);
+        for (var i = 0; i < iabIds.allLegintPurposes.length; i++) {
+          user_iab_consent.purpose_legint.push(iabIds.allLegintPurposes[i]);
         }
       } else {
         $(".purposes-switch-handler").prop("checked", false);
@@ -763,9 +760,9 @@ if (!(iabtcf.is_iabtcf_on === true || iabtcf.is_iabtcf_on === "true" || iabtcf.i
       if ($(this).is(":checked")) {
         $(".special-features-switch-handler").prop("checked", true);
         user_iab_consent.feature_consent = [];
-        for (var i = 0; i < iabtcf.data.allSpecialFeatures.length; i++) {
+        for (var i = 0; i < iabIds.allSpecialFeatures.length; i++) {
           user_iab_consent.feature_consent.push(
-            iabtcf.data.allSpecialFeatures[i]
+            iabIds.allSpecialFeatures[i]
           );
         }
       } else {

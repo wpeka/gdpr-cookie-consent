@@ -10,7 +10,7 @@
  * Plugin Name:       Cookie Banner for GDPR / CCPA - WPLP Cookie Consent
  * Plugin URI:        https://wplegalpages.com/
  * Description:       Cookie Consent will help you put up a subtle banner in the footer of your website to showcase compliance status regarding the EU Cookie law.
- * Version:           4.5.1
+ * Version:           4.5.2
  * Author:            WPLP Compliance Platform
  * Author URI:        https://wplegalpages.com
  * License:           GPLv3
@@ -31,7 +31,7 @@ define( 'GDPR_COOKIE_CONSENT_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 /**
  * Currently plugin version.
  */
-define( 'GDPR_COOKIE_CONSENT_VERSION', '4.5.1' );
+define( 'GDPR_COOKIE_CONSENT_VERSION', '4.5.2' );
 define( 'GDPR_COOKIE_CONSENT_PLUGIN_DEVELOPMENT_MODE', false );
 define( 'GDPR_COOKIE_CONSENT_PLUGIN_BASENAME', plugin_basename( __FILE__ ) );
 define( 'GDPR_COOKIE_CONSENT_PLUGIN_PATH', plugin_dir_path( __FILE__ ) );
@@ -411,6 +411,9 @@ function activation_redirect() {
 function deactivate_gdpr_cookie_consent() {
 	require_once GDPR_COOKIE_CONSENT_PLUGIN_PATH . 'includes/class-gdpr-cookie-consent-deactivator.php';
 	Gdpr_Cookie_Consent_Deactivator::deactivate();
+	if ( function_exists( 'appwplp_clear_dashboard_push_events' ) ) {
+		appwplp_clear_dashboard_push_events( 'gdpr' );
+	}
 }
 
 register_activation_hook( __FILE__, 'activate_gdpr_cookie_consent' );
@@ -439,6 +442,11 @@ function uninstall_gdpr_cookie_consent() {
  * admin-specific hooks, and public-facing site hooks.
  */
 require GDPR_COOKIE_CONSENT_PLUGIN_PATH . 'includes/class-gdpr-cookie-consent.php';
+
+/**
+ * Pushes this site's All Sites data to the app when it changes.
+ */
+require_once GDPR_COOKIE_CONSENT_PLUGIN_PATH . 'includes/gdpr-cookie-consent-dashboard-push.php';
 
 /**
  * Begins execution of the plugin.
