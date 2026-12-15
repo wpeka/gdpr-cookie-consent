@@ -849,8 +849,7 @@ class WPL_Consent_Logs extends WP_List_Table {
 					}
 				}
 
-				$scanner          = new Gdpr_Cookie_Consent_Cookie_Scanner();
-				$scan_cookie_list = $scanner->get_scan_cookie_list();
+				$scan_cookie_list = Gdpr_Cookie_Consent_Admin::get_consent_proof_cookie_list();
 
 				ob_start();
 				?>
@@ -1530,25 +1529,5 @@ class WPL_Consent_Logs extends WP_List_Table {
 		}
 
 		return $all_consent_data;
-	}
-	/**
-	 * Custom sprintf function with additional checks for translation errors.
-	 *
-	 * @return string Formatted string or a string with a translation error message.
-	 */
-	public function wpl_sprintf() {
-
-		$args       = func_get_args();
-		$count      = substr_count( $args[0], '%s' );
-		$args_count = count( $args ) - 1;
-		if ( $args_count === $count ) {
-			return call_user_func_array( 'sprintf', $args );
-		} else {
-			$output = $args[0];
-			if ( is_admin() ) {
-				$output .= 'Translation error';
-			}
-			return $output;
-		}
 	}
 }
