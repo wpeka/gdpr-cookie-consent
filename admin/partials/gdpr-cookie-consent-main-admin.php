@@ -92,6 +92,8 @@ $site_domain = wp_parse_url($site_url, PHP_URL_HOST);
 
 			</div>
 
+			<?php Gdpr_Cookie_Consent_Onboarding_Wizard::render( $is_user_connected ); ?>
+
 			<!-- Main top banner  -->
 			<div class="gdpr-cookie-consent-admin-fixed-banner">
 					<div class="gdpr-cookie-consent-admin-logo-and-label">
@@ -101,6 +103,9 @@ $site_domain = wp_parse_url($site_url, PHP_URL_HOST);
 						</div>
 					</div>
 					<div class="gdpr-cookie-consent-admin-help-and-support">
+						<div class="gdpr-cookie-consent-admin-start-wizard">
+							<button type="button" class="wplp-wizard-start"><?php esc_html_e( 'Start Wizard', 'gdpr-cookie-consent' ); ?></button>
+						</div>
 						<?php if ( $is_user_connected ) : ?>
 						<div class="gdpr-cookie-consent-admin-new-dashboard-btn"><a style="text-decoration: none;" target="_blank" href="<?php echo esc_url( GDPR_APP_URL . '/app?site=' . $site_domain ); ?>"><?php esc_html_e( 'Try New Dashboard', 'gdpr-cookie-consent' ); ?><span class="gdpr-cookie-consent-admin-new-dashboard-btn-beta-span"><?php esc_html_e( 'BETA', 'gdpr-cookie-consent')?></span></a></div>
 						<?php endif; ?>

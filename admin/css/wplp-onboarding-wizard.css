@@ -1,0 +1,731 @@
+/**
+ * Full-screen onboarding wizard. Everything is scoped under .wplp-wizard.
+ *
+ * The wizard and its skip confirmation are native <dialog> elements opened with showModal(): they sit
+ * in the browser's top layer, above the admin bar and menu, without any z-index.
+ *
+ * Fonts (from the design), self-hosted, no external requests:
+ * - Outfit: headings, stepper, buttons.
+ * - Plus Jakarta Sans: body text.
+ * Both are SIL OFL 1.1 (licences in admin/fonts/), subset to Latin + Latin Extended-A and trimmed to
+ * the weights used (about 42 KB together). Browsers only download a font once visible text uses it, so
+ * they cost nothing while the wizard is closed. Other scripts (Cyrillic, Greek, ...) fall back to
+ * Inter / the system font through unicode-range.
+ */
+@font-face {
+	font-family: "WPLP Outfit";
+	font-style: normal;
+	font-weight: 500 700;
+	font-display: swap;
+	src: url("../fonts/Outfit-Latin-VF.woff2") format("woff2");
+	unicode-range: U+0020-007E, U+00A0-017F, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212;
+}
+
+@font-face {
+	font-family: "WPLP Plus Jakarta Sans";
+	font-style: normal;
+	font-weight: 400 600;
+	font-display: swap;
+	src: url("../fonts/PlusJakartaSans-Latin-VF.woff2") format("woff2");
+	unicode-range: U+0020-007E, U+00A0-017F, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212;
+}
+
+/*
+ * While the wizard is open, the page behind doesn't scroll. Clipping it on both <html> and <body>
+ * also stops it widening the viewport on phones: the plugin screens overflow there, and phone
+ * browsers then widen the viewport, and with it the full-window wizard, past the screen.
+ */
+html:has(.wplp-wizard[open]),
+html:has(.wplp-wizard[open]) body {
+	overflow: hidden;
+}
+
+.wplp-wizard {
+	--wplp-blue: #084EA8;
+	--wplp-blue-dark: #063D84;
+	--wplp-ink: #1F2937;
+	--wplp-text: #374151;
+	--wplp-muted: #5B6B82;
+	--wplp-line: #E2E8F0;
+	--wplp-bg: #EEF2F7;
+	--wplp-header-h: 68px;
+	--wplp-font-heading: "WPLP Outfit", "Inter", "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+	--wplp-font-body: "WPLP Plus Jakarta Sans", "Inter", "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+	/* Undo the browser's dialog box: fill the whole window. */
+	position: fixed;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	max-width: none;
+	max-height: none;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: var(--wplp-bg);
+	font-family: var(--wplp-font-body);
+	color: var(--wplp-text);
+	overflow-y: auto;
+	-webkit-font-smoothing: antialiased;
+}
+
+/* Only when open: a display value on the closed dialog would override the browser's display: none. */
+.wplp-wizard[open] {
+	display: flex;
+	flex-direction: column;
+}
+
+.wplp-wizard *,
+.wplp-wizard *::before,
+.wplp-wizard *::after {
+	box-sizing: border-box;
+}
+
+/* Header */
+.wplp-wizard .wplp-wizard-header {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	flex: 0 0 auto;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	height: var(--wplp-header-h);
+	padding: 0 24px;
+	background: var(--wplp-blue);
+}
+
+.wplp-wizard .wplp-wizard-logo {
+	display: block;
+	height: 32px;
+	width: auto;
+}
+
+.wplp-wizard .wplp-wizard-help {
+	padding: 6px 4px;
+	border-radius: 4px;
+	font-size: 15px;
+	font-weight: 500;
+	color: #fff;
+	text-decoration: none;
+}
+
+.wplp-wizard .wplp-wizard-help:hover {
+	color: #fff;
+	text-decoration: underline;
+}
+
+/* Stepper row */
+.wplp-wizard .wplp-wizard-main {
+	flex: 1 0 auto;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	padding: 48px 24px 64px;
+}
+
+/* Stepper centred, Exit Setup at the end. If space runs short the stepper moves over; they never overlap. */
+.wplp-wizard .wplp-wizard-nav {
+	display: grid;
+	grid-template-columns: 1fr auto 1fr;
+	align-items: center;
+	gap: 16px;
+	width: 100%;
+	margin-bottom: 64px;
+}
+
+.wplp-wizard .wplp-wizard-stepper {
+	grid-column: 2;
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.wplp-wizard .wplp-wizard-stepper-item {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin: 0;
+}
+
+/* The line between two steps. */
+.wplp-wizard .wplp-wizard-stepper-item + .wplp-wizard-stepper-item::before {
+	content: "";
+	width: 56px;
+	height: 2px;
+	margin-inline-end: 6px;
+	background: #64748B;
+}
+
+.wplp-wizard .wplp-wizard-stepper-dot {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 40px;
+	border: 1px solid #CBD5E1;
+	border-radius: 50%;
+	background: #fff;
+	font-size: 17px;
+	font-weight: 600;
+	color: var(--wplp-ink);
+}
+
+.wplp-wizard .wplp-wizard-stepper-dot svg {
+	display: none;
+	width: 16px;
+	height: 16px;
+}
+
+.wplp-wizard .wplp-wizard-stepper-label {
+	font-size: 18px;
+	font-weight: 600;
+	color: #64748B;
+	white-space: nowrap;
+}
+
+/* Current step, and the steps before it (done). */
+.wplp-wizard .wplp-wizard-stepper-item[aria-current="step"] .wplp-wizard-stepper-dot,
+.wplp-wizard .wplp-wizard-stepper-item:has(~ [aria-current="step"]) .wplp-wizard-stepper-dot {
+	border-color: var(--wplp-blue);
+	background: var(--wplp-blue);
+	color: #fff;
+}
+
+.wplp-wizard .wplp-wizard-stepper-item[aria-current="step"] .wplp-wizard-stepper-label {
+	color: var(--wplp-ink);
+}
+
+.wplp-wizard .wplp-wizard-stepper-item:has(~ [aria-current="step"]) .wplp-wizard-stepper-num {
+	display: none;
+}
+
+.wplp-wizard .wplp-wizard-stepper-item:has(~ [aria-current="step"]) .wplp-wizard-stepper-dot svg {
+	display: block;
+}
+
+.wplp-wizard .wplp-wizard-exit {
+	grid-column: 3;
+	justify-self: end;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	margin: 0;
+	margin-inline-end: 8px;
+	padding: 6px 8px;
+	border: 0;
+	border-radius: 4px;
+	background: transparent;
+	font-family: inherit;
+	font-size: 14px;
+	color: var(--wplp-text);
+	cursor: pointer;
+}
+
+.wplp-wizard .wplp-wizard-exit:hover {
+	color: var(--wplp-blue);
+}
+
+/* Outfit: headings, stepper, buttons (as in the design). */
+.wplp-wizard .wplp-wizard-title,
+.wplp-wizard .wplp-wizard-modal-title,
+.wplp-wizard .wplp-wizard-stepper-dot,
+.wplp-wizard .wplp-wizard-stepper-label,
+.wplp-wizard .wplp-wizard-btn {
+	font-family: var(--wplp-font-heading);
+}
+
+/* Card */
+.wplp-wizard .wplp-wizard-outlet {
+	width: 100%;
+	max-width: 686px;
+}
+
+.wplp-wizard .wplp-wizard-card {
+	padding: 32px;
+	border-radius: 20px;
+	background: #fff;
+	box-shadow: 0 20px 40px rgba(15, 23, 42, .10);
+	text-align: center;
+}
+
+.wplp-wizard .wplp-wizard-art {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+	margin-bottom: 28px;
+}
+
+.wplp-wizard .wplp-wizard-tile {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 64px;
+	height: 64px;
+	border-radius: 14px;
+	background: #E6EDF6;
+	color: var(--wplp-blue);
+}
+
+.wplp-wizard .wplp-wizard-tile svg {
+	width: 36px;
+	height: 36px;
+}
+
+.wplp-wizard .wplp-wizard-tile-wplp {
+	background: var(--wplp-blue);
+}
+
+/* The WP:LP mark is the square at the left of the full logo; this box shows only that part. */
+.wplp-wizard .wplp-wizard-tile-mark {
+	width: 46px;
+	height: 46px;
+	background: url("../images/WPLPCompliancePlatform.png") left center / auto 100% no-repeat;
+}
+
+.wplp-wizard .wplp-wizard-dots {
+	display: inline-flex;
+	gap: 6px;
+}
+
+.wplp-wizard .wplp-wizard-dots i {
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: #9CA3AF;
+}
+
+.wplp-wizard .wplp-wizard-link-badge {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 30px;
+	height: 30px;
+	border: 1px solid #D1D5DB;
+	border-radius: 50%;
+	background: #fff;
+	color: var(--wplp-ink);
+}
+
+/* WP admin styles h1/h2 globally; reset them here. */
+.wplp-wizard .wplp-wizard-title {
+	margin: 0 0 18px;
+	padding: 0;
+	font-size: 30px;
+	font-weight: 700;
+	line-height: 1.25;
+	color: var(--wplp-ink);
+}
+
+/* Focus moves to the title on each step, for screen readers; it isn't a control, so no ring. */
+.wplp-wizard .wplp-wizard-title:focus {
+	outline: none;
+}
+
+.wplp-wizard .wplp-wizard-lead {
+	margin: 0 0 22px;
+	font-size: 16px;
+	line-height: 1.5;
+	color: var(--wplp-text);
+}
+
+/* Site row */
+.wplp-wizard .wplp-wizard-site {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-height: 58px;
+	margin-bottom: 26px;
+	padding: 12px 16px;
+	border: 1px solid var(--wplp-line);
+	border-radius: 12px;
+	background: #F8FAFC;
+	text-align: start;
+}
+
+.wplp-wizard .wplp-wizard-site-icon {
+	display: inline-flex;
+	color: var(--wplp-blue);
+}
+
+.wplp-wizard .wplp-wizard-site-name {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-size: 16px;
+	color: var(--wplp-ink);
+}
+
+.wplp-wizard .wplp-wizard-badge {
+	flex: 0 0 auto;
+	padding: 3px 8px;
+	border-radius: 6px;
+	background: #FFF1E6;
+	font-size: 12px;
+	line-height: 18px;
+	color: #C2410C;
+}
+
+.wplp-wizard .wplp-wizard-badge.is-connected {
+	background: #E3F5EC;
+	color: #15803D;
+}
+
+.wplp-wizard .wplp-wizard-badge.is-neutral {
+	background: #EEF2F7;
+	color: var(--wplp-muted);
+}
+
+/* Benefits */
+.wplp-wizard .wplp-wizard-benefits {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	margin: 0 0 24px;
+	padding: 0;
+	list-style: none;
+	text-align: start;
+}
+
+.wplp-wizard .wplp-wizard-benefits li {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin: 0;
+	font-size: 16px;
+	line-height: 1.4;
+	color: var(--wplp-text);
+}
+
+.wplp-wizard .wplp-wizard-benefit-check {
+	display: inline-flex;
+	flex: 0 0 auto;
+	align-items: center;
+	justify-content: center;
+	width: 20px;
+	height: 20px;
+	border-radius: 50%;
+	background: #E3F5EC;
+	color: #16A34A;
+}
+
+/* Buttons */
+.wplp-wizard .wplp-wizard-actions {
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+	gap: 14px;
+}
+
+.wplp-wizard .wplp-wizard-actions-split {
+	flex-direction: row;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.wplp-wizard .wplp-wizard-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	margin: 0;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 20px;
+	cursor: pointer;
+	transition: background-color .15s ease, color .15s ease, opacity .15s ease;
+}
+
+.wplp-wizard .wplp-wizard-btn-primary {
+	min-height: 44px;
+	padding: 12px 24px;
+	border: 1px solid var(--wplp-blue);
+	border-radius: 8px;
+	background: var(--wplp-blue);
+	color: #fff;
+}
+
+.wplp-wizard .wplp-wizard-btn-primary:hover {
+	border-color: var(--wplp-blue-dark);
+	background: var(--wplp-blue-dark);
+	color: #fff;
+}
+
+.wplp-wizard .wplp-wizard-btn-auto {
+	min-width: 160px;
+}
+
+.wplp-wizard .wplp-wizard-btn-link {
+	align-self: center;
+	padding: 4px 8px;
+	border: 0;
+	border-radius: 4px;
+	background: transparent;
+	font-size: 13px;
+	color: var(--wplp-muted);
+}
+
+.wplp-wizard .wplp-wizard-btn-link:hover {
+	color: var(--wplp-blue);
+	text-decoration: underline;
+}
+
+/* Connect, while the sign-in requests run. */
+.wplp-wizard .wplp-wizard-btn.is-loading {
+	opacity: .75;
+	pointer-events: none;
+}
+
+.wplp-wizard .wplp-wizard-btn.is-loading::after {
+	content: "";
+	width: 14px;
+	height: 14px;
+	border: 2px solid rgba(255, 255, 255, .4);
+	border-top-color: #fff;
+	border-radius: 50%;
+	animation: wplp-wizard-spin .7s linear infinite;
+}
+
+@keyframes wplp-wizard-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+/* Step 2 (TEMP dummy UI) */
+.wplp-wizard .wplp-wizard-scan-preview {
+	margin: 0 0 20px;
+	padding: 0;
+	border: 1px solid var(--wplp-line);
+	border-radius: 12px;
+	list-style: none;
+	text-align: start;
+}
+
+.wplp-wizard .wplp-wizard-scan-preview li {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	margin: 0;
+	padding: 14px 16px;
+	font-size: 15px;
+	color: var(--wplp-ink);
+}
+
+.wplp-wizard .wplp-wizard-scan-preview li + li {
+	border-top: 1px solid var(--wplp-line);
+}
+
+.wplp-wizard .wplp-wizard-skeleton {
+	width: 96px;
+	height: 10px;
+	border-radius: 5px;
+	background: #E5E7EB;
+}
+
+.wplp-wizard .wplp-wizard-note {
+	margin: 0 0 24px;
+	font-size: 14px;
+	line-height: 20px;
+	color: var(--wplp-muted);
+}
+
+/* Skip confirmation: the dialog itself is the dimmed area below the header; the card sits inside. */
+.wplp-wizard .wplp-wizard-skip-dialog {
+	position: fixed;
+	inset: var(--wplp-header-h) 0 0;
+	width: auto;
+	height: auto;
+	max-width: none;
+	max-height: none;
+	margin: 0;
+	padding: 24px;
+	border: 0;
+	background: rgba(17, 24, 39, .6);
+	color: inherit;
+	overflow-y: auto;
+}
+
+.wplp-wizard .wplp-wizard-skip-dialog[open] {
+	display: flex;
+}
+
+/* The header isn't dimmed (as in the design). */
+.wplp-wizard .wplp-wizard-skip-dialog::backdrop {
+	background: transparent;
+}
+
+.wplp-wizard .wplp-wizard-modal {
+	width: 100%;
+	max-width: 686px;
+	/* Centred; auto margins (not align-items) keep the top reachable when it's taller than the window. */
+	margin: auto;
+	padding: 32px;
+	border-radius: 20px;
+	background: #fff;
+	box-shadow: 0 24px 48px rgba(0, 0, 0, .2);
+	text-align: center;
+}
+
+.wplp-wizard .wplp-wizard-modal-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 90px;
+	height: 90px;
+	margin-bottom: 20px;
+	border-radius: 50%;
+	background: #FBE4E4;
+	color: #C81E1E;
+}
+
+.wplp-wizard .wplp-wizard-modal-title {
+	margin: 0 0 14px;
+	padding: 0;
+	font-size: 30px;
+	font-weight: 700;
+	line-height: 1.25;
+	color: var(--wplp-ink);
+}
+
+.wplp-wizard .wplp-wizard-modal-text {
+	margin: 0 0 30px;
+	font-size: 16px;
+	line-height: 1.6;
+	color: var(--wplp-text);
+}
+
+.wplp-wizard .wplp-wizard-modal-actions {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+}
+
+/* Keyboard focus */
+.wplp-wizard button:focus,
+.wplp-wizard a:focus {
+	outline: none;
+	box-shadow: none;
+}
+
+.wplp-wizard button:focus-visible,
+.wplp-wizard a:focus-visible {
+	outline: 2px solid var(--wplp-blue);
+	outline-offset: 2px;
+}
+
+.wplp-wizard .wplp-wizard-help:focus-visible {
+	outline-color: #fff;
+}
+
+/* "Start Wizard" button in the plugin navbar */
+.gdpr-cookie-consent-admin-start-wizard .wplp-wizard-start {
+	display: inline-flex;
+	align-items: center;
+	margin: 0;
+	padding: 8px 12px;
+	border: 1px solid #fff;
+	border-radius: 4px;
+	background: transparent;
+	font-family: "Roboto", sans-serif;
+	font-size: 14px;
+	font-weight: 400;
+	line-height: 20px;
+	color: #fff;
+	cursor: pointer;
+	white-space: nowrap;
+	transition: background-color .15s ease, color .15s ease;
+}
+
+.gdpr-cookie-consent-admin-start-wizard .wplp-wizard-start:hover,
+.gdpr-cookie-consent-admin-start-wizard .wplp-wizard-start:focus-visible {
+	background: #fff;
+	color: #084EA8;
+}
+
+/* Smaller screens: Exit Setup moves above the stepper, only the current step's label shows. */
+@media (max-width: 960px) {
+	.wplp-wizard .wplp-wizard-nav {
+		display: flex;
+		flex-direction: column;
+		margin-bottom: 40px;
+	}
+
+	.wplp-wizard .wplp-wizard-exit {
+		align-self: flex-end;
+		order: -1;
+	}
+}
+
+@media (max-width: 782px) {
+	.wplp-wizard {
+		--wplp-header-h: 60px;
+	}
+
+	.wplp-wizard .wplp-wizard-header {
+		padding: 0 16px;
+	}
+
+	.wplp-wizard .wplp-wizard-logo {
+		height: 28px;
+	}
+
+	.wplp-wizard .wplp-wizard-main {
+		padding: 20px 16px 40px;
+	}
+
+	.wplp-wizard .wplp-wizard-stepper {
+		gap: 8px;
+	}
+
+	.wplp-wizard .wplp-wizard-stepper-item + .wplp-wizard-stepper-item::before {
+		width: 20px;
+		margin-inline-end: 0;
+	}
+
+	.wplp-wizard .wplp-wizard-stepper-item:not([aria-current="step"]) .wplp-wizard-stepper-label {
+		display: none;
+	}
+
+	.wplp-wizard .wplp-wizard-stepper-dot {
+		width: 32px;
+		height: 32px;
+		font-size: 15px;
+	}
+
+	.wplp-wizard .wplp-wizard-stepper-label {
+		font-size: 16px;
+	}
+
+	.wplp-wizard .wplp-wizard-card,
+	.wplp-wizard .wplp-wizard-modal {
+		padding: 24px 20px;
+	}
+
+	.wplp-wizard .wplp-wizard-title,
+	.wplp-wizard .wplp-wizard-modal-title {
+		font-size: 24px;
+	}
+
+	.wplp-wizard .wplp-wizard-modal-actions {
+		flex-direction: column-reverse;
+		align-items: stretch;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.wplp-wizard *,
+	.wplp-wizard *::before,
+	.wplp-wizard *::after {
+		transition: none !important;
+		animation-duration: 1.5s !important;
+	}
+}

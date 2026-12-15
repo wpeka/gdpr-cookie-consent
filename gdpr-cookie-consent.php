@@ -436,6 +436,8 @@ function uninstall_gdpr_cookie_consent() {
 	delete_option( GDPR_COOKIE_CONSENT_SETTINGS_REVOKE_ICON2 );
 
 	delete_option('gdpr_default_template_object');
+
+	delete_option( 'wplp_onboarding_wizard_gdpr' );
 }
 /**
  * The core plugin class that is used to define internationalization,
