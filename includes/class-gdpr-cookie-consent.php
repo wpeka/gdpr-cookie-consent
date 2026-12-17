@@ -85,7 +85,7 @@ class Gdpr_Cookie_Consent {
 		if ( defined( 'GDPR_COOKIE_CONSENT_VERSION' ) ) {
 			$this->version = GDPR_COOKIE_CONSENT_VERSION;
 		} else {
-			$this->version = '4.5.0';
+			$this->version = '4.5.1';
 		}
 		add_action(
 			'current_screen',
@@ -277,6 +277,11 @@ class Gdpr_Cookie_Consent {
 			$this->loader->add_action( 'wp_ajax_gcc_clear_schedule_scan', $plugin_admin, 'gdpr_cookie_consent_ajax_clear_schedule_scan',10,1 );
 			// added ajax callback for wizard.
 			$this->loader->add_action( 'wp_ajax_gcc_save_wizard_settings', $plugin_admin, 'gdpr_cookie_consent_ajax_save_wizard_settings', 10, 1 );
+
+			// Onboarding wizard: rendered by the plugin screens, saves its progress over AJAX.
+			require_once GDPR_COOKIE_CONSENT_PLUGIN_PATH . 'admin/class-gdpr-cookie-consent-onboarding-wizard.php';
+			$this->loader->add_action( 'wp_ajax_wplp_wizard_save', 'Gdpr_Cookie_Consent_Onboarding_Wizard', 'ajax_save' );
+
 			// added ajax for import settings.
 			$this->loader->add_action( 'wp_ajax_gcc_update_imported_settings', $plugin_admin, 'gdpr_cookie_consent_import_settings', 10, 1 );
 
@@ -322,10 +327,6 @@ class Gdpr_Cookie_Consent {
 	 */
 	private function define_public_hooks() {
 		$plugin_public = new Gdpr_Cookie_Consent_Public( $this->get_plugin_name(), $this->get_version() );
-		/**
-		 * Load public modules.
-		 */
-		$plugin_public->public_modules();
 		if ( self::is_request( 'frontend' ) ) {
 			$this->loader->add_action( 'wp_enqueue_scripts', $plugin_public, 'enqueue_styles' );
 			$this->loader->add_action( 'wp_enqueue_scripts', $plugin_public, 'enqueue_scripts' );
@@ -1206,7 +1207,7 @@ class Gdpr_Cookie_Consent {
 			'ccpa_show_again'                      => false,
 			'ccpa_show_again1'                     => false,
 			'ccpa_show_again2'                     => false,
-			'is_script_blocker_on'                 => false,
+			'is_script_blocker_on'                 => true,
 			'auto_hide'                            => false,
 			'auto_banner_initialize'               => false,
 			'auto_generated_banner'                => false,
@@ -1511,21 +1512,27 @@ class Gdpr_Cookie_Consent {
 	}
 
 	/**
-	 * Get the WPML language of the current request when it is a translated view.
+	 * Get the WPML or Polylang language of the current request when it is a translated view.
 	 *
-	 * WPML filters the plugin's admin texts per language, so on a non-default
-	 * language page the stored banner texts are already translated and must
-	 * neither be overridden by the plugin's own translations nor saved back.
+	 * WPML and Polylang both read wpml-config.xml and filter the plugin's admin texts
+	 * per language, so on a non-default language page the stored banner texts are
+	 * already translated and must neither be overridden by the plugin's own
+	 * translations nor saved back.
 	 *
-	 * @return string WPML language code, or an empty string when WPML is inactive
-	 *                or the current language is the default language.
+	 * @return string Language code (slug), or an empty string when neither WPML nor
+	 *                Polylang is active or the current language is the default language.
 	 */
 	public static function gdpr_get_wpml_translated_language() {
-		if ( ! defined( 'ICL_SITEPRESS_VERSION' ) ) {
+		if ( defined( 'ICL_SITEPRESS_VERSION' ) ) {
+			$current_language = apply_filters( 'wpml_current_language', null );
+			$default_language = apply_filters( 'wpml_default_language', null );
+		} elseif ( function_exists( 'pll_current_language' ) && function_exists( 'pll_default_language' ) ) {
+			// Both return false until Polylang has set the language of the request.
+			$current_language = pll_current_language( 'slug' );
+			$default_language = pll_default_language( 'slug' );
+		} else {
 			return '';
 		}
-		$current_language = apply_filters( 'wpml_current_language', null );
-		$default_language = apply_filters( 'wpml_default_language', null );
 		if ( ! is_string( $current_language ) || '' === $current_language || 'all' === $current_language || $current_language === $default_language ) {
 			return '';
 		}
@@ -1547,7 +1554,7 @@ class Gdpr_Cookie_Consent {
 		}
 		// Persist newly added defaults only when the option is missing or the plugin version changed,
 		// not on every call: this getter runs many times per request, including on the frontend.
-		// On a WPML translated view get_option() returns translated texts, so never save them back.
+		// On a WPML/Polylang translated view get_option() returns translated texts, so never save them back.
 		if ( empty( self::$stored_options ) || ( get_option( 'gdpr_settings_db_version' ) !== GDPR_COOKIE_CONSENT_VERSION && '' === self::gdpr_get_wpml_translated_language() ) ) {
 			update_option( GDPR_COOKIE_CONSENT_SETTINGS_FIELD, $settings );
 			update_option( 'gdpr_settings_db_version', GDPR_COOKIE_CONSENT_VERSION );

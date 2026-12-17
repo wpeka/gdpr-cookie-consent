@@ -163,7 +163,9 @@ module.exports = function (grunt) {
 					'!composer.json',
 					'!*.yml',
 					'!*.xml',
-					'!*.config.*'
+					'!*.config.*',
+					// Re-include after the '!*.xml' exclusions: WPML and Polylang read it to translate the banner texts.
+					'wpml-config.xml'
 					],
 					dest: 'release/<%= pkg.version %>/'
 				}

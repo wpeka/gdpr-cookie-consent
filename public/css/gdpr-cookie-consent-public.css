@@ -76,97 +76,10 @@
     display: flex;
     gap: 10px;
 }
-#gdpr-cookie-consent-bar .row_spaced{
-  display: flex;
-  flex-direction: column;
-  gap: 15px;
-}
-#gdpr-cookie-consent-bar .row_spaced-buttons{
-  flex-direction: row;
-  gap: 10px;
-  justify-content: space-between;
-}
 
-#gdpr-cookie-consent-bar .side_column{
-  display: flex;
-  flex-direction: row;
-  gap: 25px;
-  align-items: center;
-  justify-content: space-between;
-}
-#gdpr-cookie-consent-bar .side_column-buttons{
-  flex-direction: column-reverse;
-  gap: 10px;
-  justify-content: center;
-}
 
-#gdpr-cookie-consent-bar .row_full{
-  display: flex;
-  flex-direction: column;
-  gap: 15px;
-}
-#gdpr-cookie-consent-bar .row_full-buttons{
-  flex-direction: row-reverse;
-  gap: 10px;
-  justify-content: center;
-}
-#gdpr-cookie-consent-bar .row_full-buttons .left_buttons, #gdpr-cookie-consent-bar .row_full-buttons .right_buttons{
-  width: 100%;
-}
-#gdpr-cookie-consent-bar .row_full-buttons .left_buttons:empty, #gdpr-cookie-consent-bar .row_full-buttons .right_buttons:empty{
-  display: none;
-}
-#gdpr-cookie-consent-bar .column_center{
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 15px;
-}
-#gdpr-cookie-consent-bar .column_center-buttons{
-  flex-direction: column-reverse;
-  gap: 10px;
-  align-items: center;
-  justify-content: center;
-  width: fit-content;
-}
-#gdpr-cookie-consent-bar .column_center-buttons .left_buttons, #gdpr-cookie-consent-bar .column_center-buttons .right_buttons{
-  width: 100%;
-}
 
-#gdpr-cookie-consent-bar .row_center{
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 15px;
-}
-#gdpr-cookie-consent-bar .row_center-buttons{
-  flex-direction: row-reverse;
-  gap: 10px;
-  align-items: stretch;
-  justify-content: center;
-  width: fit-content;
-}
-#gdpr-cookie-consent-bar .row_center-buttons .left_buttons, #gdpr-cookie-consent-bar .row_center-buttons .right_buttons{
-  /* width: 100%; */
-  justify-content: center;
-}
 
-#gdpr-cookie-consent-bar .column_center_reverse{
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 15px;
-}
-#gdpr-cookie-consent-bar .column_center_reverse-buttons{
-  flex-direction: column;
-  gap: 10px;
-  align-items: center;
-  justify-content: center;
-  width: fit-content;
-}
-#gdpr-cookie-consent-bar .column_center_reverse-buttons .left_buttons, #gdpr-cookie-consent-bar .column_center_reverse-buttons .right_buttons{
-  width: 100%;
-}
 
 #gdpr-cookie-consent-bar.gdpr-banner.bold{
   flex-direction: column !important;
@@ -177,75 +90,7 @@
  text-align: center;
  font-size: 10px;
 }
-#gdpr-cookie-consent-bar .side_row{
-  display: flex;
-  flex-direction: row;
-  gap: 15px;
-  align-items: center;
-}
-#gdpr-cookie-consent-bar .side_row-buttons{
-  flex-direction: row;
-  gap: 10px;
-  justify-content: space-evenly;
-  flex-wrap: wrap;
-  height: fit-content;
-}
-#gdpr-cookie-consent-bar .side_row-buttons .left_buttons{
-  flex-direction: row-reverse;
-  justify-content: center;
-  width: 100%;
-}
 
-
-
-/* WITH LOGO banner*/
-#gdpr-cookie-consent-bar.blue_split.gdpr-banner:has(.gdpr_logo_image) 
-.small_row_big_column {
-    margin-left: calc(25% - 60px);
-}
-
-/* WITHOUT LOGO banner*/
-#gdpr-cookie-consent-bar.blue_split.gdpr-banner:not(:has(.gdpr_logo_image)) 
-.small_row_big_column {
-    margin-left: calc(25% - 30px);
-}
-
-/* WITH LOGO widget and popup*/
-#gdpr-cookie-consent-bar.blue_split.gdpr-popup:has(.gdpr_logo_image) 
-.small_row_big_column,
-#gdpr-cookie-consent-bar.blue_split.gdpr-widget:has(.gdpr_logo_image) 
-.small_row_big_column {
-    margin-left: calc(25% - 50px);
-}
-
-/* WITHOUT LOGO widget and popup*/
-#gdpr-cookie-consent-bar.blue_split.gdpr-popup:not(:has(.gdpr_logo_image)) 
-.small_row_big_column,
-#gdpr-cookie-consent-bar.blue_split.gdpr-widget:not(:has(.gdpr_logo_image))
-.small_row_big_column  {
-    margin-left: calc(30% - 20px);
-}
-
-#gdpr-cookie-consent-bar .small_row_big_column {
-  display: flex;
-  flex-direction: row;
-  gap: 25px;
-  align-items: center;
-  justify-content: center;
-  margin-left: calc(25% - 100px);
-  position: unset;
-}
-#gdpr-cookie-consent-bar.gdpr-widget .small_row_big_column, #gdpr-cookie-consent-bar.gdpr-popup .small_row_big_column {
-  margin-left: calc(30% - 40px);
-  flex-direction: column;
-}
-#gdpr-cookie-consent-bar.gdpr-widget .small_row_big_column .small_row_big_column-buttons, #gdpr-cookie-consent-bar.gdpr-popup .small_row_big_column .small_row_big_column-buttons{
-    width: 100%;
-}
-
-#gdpr-cookie-consent-bar.blue_split .gdpr_banner_decoration{
-  width: 25%;
-} 
 #gdpr-cookie-consent-bar.blue_split.gdpr-widget .gdpr-notice-content-body h3, #gdpr-cookie-consent-bar.blue_split.gdpr-popup .gdpr-notice-content-body h3{
     left: 40px;
     top: 100px;
@@ -258,21 +103,7 @@
 }
 
 
-#gdpr-cookie-consent-bar .small_row_big_column .small_row_big_column {
-  flex-direction: row;
-}
 
-#gdpr-cookie-consent-bar .small_row_big_column .small_row_big_column-buttons {
-  flex-direction: column-reverse;
-  min-width: 280px;
-  width: fit-content;  
-  flex-wrap: wrap-reverse;
-  gap: 10px;
-  justify-content: center;
-}
-#gdpr-cookie-consent-bar .small_row_big_column .small_row_big_column-buttons a{
-  min-width: auto;
-}
 #gdpr-cookie-consent-bar.new_default .powered-by-credits{
     position: absolute;
     bottom: 11px;
@@ -392,9 +223,6 @@
   padding: 0;
 }
 
-@media (max-width:1228px) and (min-width: 768px) {
-  
-}
 @media (max-width: 1228px) {
   .gdprmodal-dialog .gdprmodal-content {
     margin-left: 5%;
@@ -402,41 +230,15 @@
   }#gdpr-cookie-consent-bar.gdpr-banner{
     padding: 35px 56px;
   }
-  #gdpr-cookie-consent-bar .small_row_big_column {
-    margin-left: calc(25% - 50px);
-  }
   #gdpr-cookie-consent-bar.blue_split.gdpr-banner .gdpr-notice-content-body h3{
     left: 56px;
     width: calc(25% - 66px);
-  }
-  #gdpr-cookie-consent-bar .small_row_big_column{
-    flex-direction: column;
-  }
-
-  /* WITHOUT LOGO banner*/
-  #gdpr-cookie-consent-bar.blue_split.gdpr-banner:not(:has(.gdpr_logo_image)) 
-  .small_row_big_column {
-      margin-left: calc(28% - 30px);
-  }
-  #gdpr-cookie-consent-bar .small_row_big_column .small_row_big_column-buttons a{
-    min-width: 160px;
-  }
-  #gdpr-cookie-consent-bar .small_row_big_column .small_row_big_column-buttons{
-    width: 100%;
-  }
-  #gdpr-cookie-consent-bar .small_row_big_column .small_row_big_column-buttons .left_buttons,
-  #gdpr-cookie-consent-bar .small_row_big_column .small_row_big_column-buttons .right_buttons {
-    width: 100%;
-    flex: auto;
   }
 }
 @media (max-width: 768px) {
   #gdpr-cookie-consent-bar .left_buttons:has(> :nth-child(3)),
   #gdpr-cookie-consent-bar .right_buttons:has(> :nth-child(3)) {
       flex-wrap: wrap;
-  }
-  #gdpr-cookie-consent-bar.blue_split.gdpr-banner:not(:has(.gdpr_logo_image))  .small_row_big_column{
-    margin-left: calc(30% - 24px) !important;
   }
   #gdpr-cookie-consent-bar 
   .cookie_notice_buttons a{
@@ -460,32 +262,7 @@
   #gdpr-cookie-consent-bar{
     padding: 12px !important;
   }
-  #gdpr-cookie-consent-bar.bold .side_column {
-    flex-direction: column;
-  }
 
-  #gdpr-cookie-consent-bar .row_full-buttons{
-    flex-direction: column-reverse;
-  }
-  #gdpr-cookie-consent-bar .row_center-buttons{
-    flex-wrap: wrap;
-  }
-  #gdpr-cookie-consent-bar .side_row{
-    flex-direction: column;
-  }
-  #gdpr-cookie-consent-bar .side_row-buttons{
-    justify-content: space-between;
-    align-items: center;
-  }
-  #gdpr-cookie-consent-bar .side_row-buttons .left_buttons, #gdpr-cookie-consent-bar .side_row-buttons .right_buttons{
-    width: auto;
-    justify-content:center ;
-  }
-  #gdpr-cookie-consent-bar 
-  .cookie_notice_buttons.row_center-buttons a{
-    /* width: 100%; */
-    min-width: 155px !important;
-  }
   #gdpr-ccpa-gdprmodal .gdprmodal-content {
     height: fit-content;
   }
@@ -496,11 +273,6 @@
     left: 20px;
     top: 95px;
     width: calc(25% - 30px);
-  }
-  #gdpr-cookie-consent-bar .small_row_big_column .small_row_big_column-buttons a{
-    text-wrap: nowrap !important;
-    min-width: 120px !important;
-    padding: 10px 20px !important;
   }
 }
 
@@ -520,14 +292,6 @@
       flex-wrap: wrap;
   }
 
-  #gdpr-cookie-consent-bar .side_row-buttons .left_buttons, #gdpr-cookie-consent-bar .side_row-buttons .right_buttons{
-    width: 100%;
-  }
-  #gdpr-cookie-consent-bar 
-  .cookie_notice_buttons.side_row-buttons a{
-    width: auto;
-    min-width: auto !important;
-  }
   #gdpr-cookie-consent-bar.new_default .powered-by-credits{
     position: relative;
     bottom: 0px;
@@ -536,29 +300,8 @@
   }
   
 
-  #gdpr-cookie-consent-bar .row_spaced {
-    align-items: center;
-  }
-  #gdpr-cookie-consent-bar .row_spaced-buttons {
-    flex-direction: column;
-    width: 100%;
-  }
-  #gdpr-cookie-consent-bar .side_column-buttons{
-    flex-direction: column-reverse;
-    width: 100%;
-  }
-  #gdpr-cookie-consent-bar .column_center-buttons, #gdpr-cookie-consent-bar .column_center_reverse-buttons {
-    width: 100%;
-  }
   
-  .cookie_notice_buttons.row_spaced-buttons .right_buttons, .cookie_notice_buttons.row_spaced-buttons .left_buttons {
-    justify-content: center;
-    width: 100%;
-  }
 
-  #gdpr-cookie-consent-bar .side_column {
-    flex-direction: column;
-  }
   #gdpr-ccpa-gdprmodal .gdprmodal-footer .gdprmodal-footer-buttons {
     flex-direction: column-reverse;
   }
@@ -589,10 +332,6 @@
 }
 
 @media (max-width: 768px) and (min-width: 551px) {
-  #gdpr-cookie-consent-bar 
-  .cookie_notice_buttons.row_spaced-buttons a{
-    min-width: auto !important;
-  }
   #gdpr-ccpa-gdprmodal .gdprmodal-content .gdprmodal-footer .gdprmodal-footer-buttons {
     flex-direction: column-reverse;
     margin-top: 20px;
@@ -622,90 +361,6 @@
   color: inherit;
   font-family: inherit;
 }
-.gdpr-plugin-button,
-.gdpr-plugin-button:visited {
-  display: inline-block;
-  padding: 10px 16px 10px;
-  color: var(--white-100);
-  text-decoration: none;
-  position: relative;
-  cursor: pointer;
-  margin-left: 0px;
-  text-decoration: none;
-}
-.gdpr-plugin-button:hover {
-  background-color: #111;
-  color: var(--white-100);
-  text-decoration: none;
-}
-.small.gdpr-plugin-button,
-.small.gdpr-plugin-button:visited {
-  font-size: var(--text-2xs-font-size);
-}
-.gdpr-plugin-button,
-.gdpr-plugin-button:visited,
-.medium.gdpr-plugin-button,
-.medium.gdpr-plugin-button:visited {
-  font-size: var(--text-sem-13-font-size);
-  font-weight: var(--text-medium-font-weight);
-  line-height: var(--text-3xs-line-height);
-}
-.large.gdpr-plugin-button,
-.large.gdpr-plugin-button:visited {
-  font-size: var(--text-base-font-size);
-  padding: 8px 14px 9px;
-}
-.super.gdpr-plugin-button,
-.super.gdpr-plugin-button:visited {
-  font-size: var(--text-2xl-font-size);
-  padding: 8px 14px 9px;
-}
-.pink.gdpr-plugin-button,
-.magenta.gdpr-plugin-button:visited {
-  background-color: #e22092;
-}
-.pink.gdpr-plugin-button:hover {
-  background-color: #c81e82;
-}
-.green.gdpr-plugin-button,
-.green.gdpr-plugin-button:visited {
-  background-color: #91bd09;
-}
-.green.gdpr-plugin-button:hover {
-  background-color: #749a02;
-}
-.red.gdpr-plugin-button,
-.red.gdpr-plugin-button:visited {
-  background-color: #e62727;
-}
-.red.gdpr-plugin-button:hover {
-  background-color: #cf2525;
-}
-.orange.gdpr-plugin-button,
-.orange.gdpr-plugin-button:visited {
-  background-color: #ff5c00;
-}
-.orange.gdpr-plugin-button:hover {
-  background-color: #d45500;
-}
-.blue.gdpr-plugin-button,
-.blue.gdpr-plugin-button:visited {
-  background-color: #2981e4;
-}
-.blue.gdpr-plugin-button:hover {
-  background-color: #2575cf;
-}
-.yellow.gdpr-plugin-button,
-.yellow.gdpr-plugin-button:visited {
-  background-color: #ffb515;
-}
-.yellow.gdpr-plugin-button:hover {
-  background-color: #fc9200;
-}
-.gdpr-plugin-button {
-  margin-top: 5px;
-  align-self: center;
-}
 
 #gdpr-cookie-consent-bar .gdpr_messagebar_detail {
   box-sizing: border-box;
@@ -732,257 +387,6 @@
 #gdpr-cookie-consent-bar .gdpr_messagebar_detail a:focus {
   color: inherit;
   text-decoration: none;
-}
-#gdpr-cookie-consent-bar
-  .gdpr_messagebar_detail
-  .gdpr_messagebar_body_buttons_wrapper {
-  display: inline-block;
-}
-#gdpr-cookie-consent-bar
-  .gdpr_messagebar_detail
-  .gdpr_messagebar_body_buttons_wrapper
-  input {
-  width: unset;
-}
-#gdpr-cookie-consent-bar
-  .gdpr_messagebar_detail
-  .gdpr_messagebar_body_buttons_wrapper
-  label {
-  color: inherit;
-  font-size: inherit;
-  line-height: inherit;
-  margin: 0;
-  padding: 0 5px 0px 0px;
-}
-#gdpr-cookie-consent-bar
-  .gdpr_messagebar_detail
-  .gdpr_messagebar_body_buttons_wrapper
-  input:focus {
-  outline: none;
-}
-#gdpr-cookie-consent-bar .gdpr_messagebar_detail #gdpr_messagebar_detail_body {
-  width: 100%;
-}
-#gdpr-cookie-consent-bar
-  .gdpr_messagebar_detail
-  #gdpr_messagebar_detail_body
-  #gdpr_messagebar_detail_body_content_tabs {
-  position: relative;
-  height: auto;
-  border-bottom: 1px solid var(--gray-904);
-  padding-bottom: 0;
-}
-#gdpr-cookie-consent-bar
-  .gdpr_messagebar_detail
-  #gdpr_messagebar_detail_body
-  #gdpr_messagebar_detail_body_content_tabs
-  #gdpr_messagebar_detail_body_content_tabs_about {
-  margin-left: -4px;
-}
-#gdpr-cookie-consent-bar
-  .gdpr_messagebar_detail
-  #gdpr_messagebar_detail_body
-  #gdpr_messagebar_detail_body_content_tabs
-  a.gdpr_messagebar_detail_body_content_tab {
-  display: inline-block;
-  padding: 8px;
-  margin: 0;
-  margin-bottom: -1px;
-  border: 1px solid var(--gray-904);
-}
-#gdpr-cookie-consent-bar
-  .gdpr_messagebar_detail
-  #gdpr_messagebar_detail_body
-  #gdpr_messagebar_detail_body_content_tabs
-  a.gdpr_messagebar_detail_body_content_tab.gdpr_messagebar_detail_body_content_tab_item_selected {
-  border-bottom: 1px solid var(--white-100);
-}
-#gdpr-cookie-consent-bar
-  .gdpr_messagebar_detail
-  #gdpr_messagebar_detail_body
-  #gdpr_messagebar_detail_body_content {
-  height: 170px;
-  overflow-y: auto;
-  border: 1px solid var(--gray-904);
-  border-bottom: 1px solid var(--gray-904);
-  border-top: none;
-}
-#gdpr-cookie-consent-bar
-  .gdpr_messagebar_detail
-  #gdpr_messagebar_detail_body
-  #gdpr_messagebar_detail_body_content
-  #gdpr_messagebar_detail_body_content_overview
-  #gdpr_messagebar_detail_body_content_overview_cookie_container {
-  overflow: auto;
-}
-#gdpr-cookie-consent-bar
-  .gdpr_messagebar_detail
-  #gdpr_messagebar_detail_body
-  #gdpr_messagebar_detail_body_content
-  #gdpr_messagebar_detail_body_content_overview
-  #gdpr_messagebar_detail_body_content_overview_cookie_container
-  #gdpr_messagebar_detail_body_content_overview_cookie_container_types {
-  display: inline-block;
-  float: left;
-}
-#gdpr-cookie-consent-bar
-  .gdpr_messagebar_detail
-  #gdpr_messagebar_detail_body
-  #gdpr_messagebar_detail_body_content
-  #gdpr_messagebar_detail_body_content_overview
-  #gdpr_messagebar_detail_body_content_overview_cookie_container
-  #gdpr_messagebar_detail_body_content_overview_cookie_container_types
-  a:last-child {
-  border-bottom: none !important;
-}
-#gdpr-cookie-consent-bar
-  .gdpr_messagebar_detail
-  #gdpr_messagebar_detail_body
-  #gdpr_messagebar_detail_body_content
-  #gdpr_messagebar_detail_body_content_overview
-  #gdpr_messagebar_detail_body_content_overview_cookie_container
-  #gdpr_messagebar_detail_body_content_overview_cookie_container_types
-  a.gdpr_messagebar_detail_body_content_overview_cookie_container_types {
-  border-bottom: 1px solid var(--gray-904);
-  border-right: 1px solid var(--gray-904);
-  display: block;
-  padding: 8px;
-}
-#gdpr-cookie-consent-bar
-  .gdpr_messagebar_detail
-  #gdpr_messagebar_detail_body
-  #gdpr_messagebar_detail_body_content
-  #gdpr_messagebar_detail_body_content_overview
-  #gdpr_messagebar_detail_body_content_overview_cookie_container
-  #gdpr_messagebar_detail_body_content_overview_cookie_container_types
-  a.gdpr_messagebar_detail_body_content_overview_cookie_container_types.gdpr_messagebar_detail_body_content_overview_cookie_container_type_selected {
-  border-right: 1px solid var(--white-100);
-}
-#gdpr-cookie-consent-bar
-  .gdpr_messagebar_detail
-  #gdpr_messagebar_detail_body
-  #gdpr_messagebar_detail_body_content
-  #gdpr_messagebar_detail_body_content_overview
-  #gdpr_messagebar_detail_body_content_overview_cookie_container
-  #gdpr_messagebar_detail_body_content_overview_cookie_container_type_details {
-  display: table-cell;
-  padding: 12px;
-  overflow: auto;
-}
-#gdpr-cookie-consent-bar
-  .gdpr_messagebar_detail
-  #gdpr_messagebar_detail_body
-  #gdpr_messagebar_detail_body_content
-  #gdpr_messagebar_detail_body_content_overview
-  #gdpr_messagebar_detail_body_content_overview_cookie_container
-  #gdpr_messagebar_detail_body_content_overview_cookie_container_type_details
-  .gdpr_messagebar_detail_body_content_cookie_type_details
-  .gdpr_messagebar_detail_body_content_cookie_type_table_container
-  table.gdpr_messagebar_detail_body_content_cookie_type_table {
-  padding: 0;
-  margin: 8px 0 0;
-  border-spacing: 0;
-  border-collapse: collapse;
-  width: 100%;
-  border: none;
-  font-size: inherit;
-  font-family: inherit;
-  line-height: inherit;
-}
-#gdpr-cookie-consent-bar
-  .gdpr_messagebar_detail
-  #gdpr_messagebar_detail_body
-  #gdpr_messagebar_detail_body_content
-  #gdpr_messagebar_detail_body_content_overview
-  #gdpr_messagebar_detail_body_content_overview_cookie_container
-  #gdpr_messagebar_detail_body_content_overview_cookie_container_type_details
-  .gdpr_messagebar_detail_body_content_cookie_type_details
-  .gdpr_messagebar_detail_body_content_cookie_type_table_container
-  table.gdpr_messagebar_detail_body_content_cookie_type_table
-  th,
-#gdpr-cookie-consent-bar
-  .gdpr_messagebar_detail
-  #gdpr_messagebar_detail_body
-  #gdpr_messagebar_detail_body_content
-  #gdpr_messagebar_detail_body_content_overview
-  #gdpr_messagebar_detail_body_content_overview_cookie_container
-  #gdpr_messagebar_detail_body_content_overview_cookie_container_type_details
-  .gdpr_messagebar_detail_body_content_cookie_type_details
-  .gdpr_messagebar_detail_body_content_cookie_type_table_container
-  table.gdpr_messagebar_detail_body_content_cookie_type_table
-  td,
-#gdpr-cookie-consent-bar
-  .gdpr_messagebar_detail
-  #gdpr_messagebar_detail_body
-  #gdpr_messagebar_detail_body_content
-  #gdpr_messagebar_detail_body_content_overview
-  #gdpr_messagebar_detail_body_content_overview_cookie_container
-  #gdpr_messagebar_detail_body_content_overview_cookie_container_type_details
-  .gdpr_messagebar_detail_body_content_cookie_type_details
-  .gdpr_messagebar_detail_body_content_cookie_type_table_container
-  table.gdpr_messagebar_detail_body_content_cookie_type_table
-  thead,
-#gdpr-cookie-consent-bar
-  .gdpr_messagebar_detail
-  #gdpr_messagebar_detail_body
-  #gdpr_messagebar_detail_body_content
-  #gdpr_messagebar_detail_body_content_overview
-  #gdpr_messagebar_detail_body_content_overview_cookie_container
-  #gdpr_messagebar_detail_body_content_overview_cookie_container_type_details
-  .gdpr_messagebar_detail_body_content_cookie_type_details
-  .gdpr_messagebar_detail_body_content_cookie_type_table_container
-  table.gdpr_messagebar_detail_body_content_cookie_type_table
-  tr {
-  border: none;
-}
-#gdpr-cookie-consent-bar
-  .gdpr_messagebar_detail
-  #gdpr_messagebar_detail_body
-  #gdpr_messagebar_detail_body_content
-  #gdpr_messagebar_detail_body_content_overview
-  #gdpr_messagebar_detail_body_content_overview_cookie_container
-  #gdpr_messagebar_detail_body_content_overview_cookie_container_type_details
-  .gdpr_messagebar_detail_body_content_cookie_type_details
-  .gdpr_messagebar_detail_body_content_cookie_type_table_container
-  table.gdpr_messagebar_detail_body_content_cookie_type_table
-  tr {
-  border-bottom: 1px solid var(--gray-904);
-}
-#gdpr-cookie-consent-bar
-  .gdpr_messagebar_detail
-  #gdpr_messagebar_detail_body
-  #gdpr_messagebar_detail_body_content
-  #gdpr_messagebar_detail_body_content_overview
-  #gdpr_messagebar_detail_body_content_overview_cookie_container
-  #gdpr_messagebar_detail_body_content_overview_cookie_container_type_details
-  .gdpr_messagebar_detail_body_content_cookie_type_details
-  .gdpr_messagebar_detail_body_content_cookie_type_table_container
-  table.gdpr_messagebar_detail_body_content_cookie_type_table
-  th,
-#gdpr-cookie-consent-bar
-  .gdpr_messagebar_detail
-  #gdpr_messagebar_detail_body
-  #gdpr_messagebar_detail_body_content
-  #gdpr_messagebar_detail_body_content_overview
-  #gdpr_messagebar_detail_body_content_overview_cookie_container
-  #gdpr_messagebar_detail_body_content_overview_cookie_container_type_details
-  .gdpr_messagebar_detail_body_content_cookie_type_details
-  .gdpr_messagebar_detail_body_content_cookie_type_table_container
-  table.gdpr_messagebar_detail_body_content_cookie_type_table
-  td {
-  word-break: break-all;
-  max-width: 70px;
-  vertical-align: top;
-  text-align: left;
-  padding: 2px;
-  font-weight: 400;
-}
-#gdpr-cookie-consent-bar
-  .gdpr_messagebar_detail
-  #gdpr_messagebar_detail_body
-  #gdpr_messagebar_detail_body_content
-  #gdpr_messagebar_detail_body_content_about {
-  padding: 12px;
 }
 #gdpr-cookie-consent-bar.eprivacy .gdpr_messagebar_content .powered-by-credits {
   padding: 1.5rem 0 0 0;
@@ -1156,10 +560,6 @@ Bootstrap CSS for frontend UI
   margin: 0;
 }
 
-.gdprmodal-title {
-  margin-bottom: 0;
-  line-height: var(--text-lg-line-height);
-}
 
 .gdprmodal-body {
   position: relative;
@@ -1239,23 +639,9 @@ Bootstrap CSS for frontend UI
   .gdprmodal-dialog-centered::before {
     height: calc(100vh - 3.5rem);
   }
-  .gdprmodal-sm {
-    max-width: 300px;
-  }
 }
 
-@media (min-width: 992px) {
-  .gdprmodal-lg,
-  .gdprmodal-xl {
-    max-width: 800px;
-  }
-}
 
-@media (min-width: 1200px) {
-  .gdprmodal-xl {
-    max-width: 1140px;
-  }
-}
 
 .gdprfade {
   transition: opacity 0.15s linear;
@@ -1271,53 +657,11 @@ Bootstrap CSS for frontend UI
   opacity: 0;
 }
 
-.table {
-  width: 100%;
-  margin-bottom: 1rem;
-  border-collapse: collapse;
-}
 
-.table th,
-.table td {
-  padding: 0.75rem;
-  vertical-align: top;
-  border: 1px solid #dee2e6;
-}
 
-.table thead th {
-  vertical-align: bottom;
-}
-.table-striped tbody tr:nth-of-type(odd) {
-  background-color: inherit;
-}
 
-@media (max-width: 575.98px) {
-  .table-responsive-sm {
-    display: block;
-    width: 100%;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-  }
-}
 
-@media (max-width: 767.98px) {
-  .table-responsive-md {
-    display: block;
-    width: 100%;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-  }
-}
 
-@media (max-width: 991.98px) {
-  .table-responsive-lg {
-    display: block;
-    width: 100%;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-  }
-
-}
 .gdpr-dropdown-arrow {
   position: relative;
   margin-right: 6px;
@@ -1342,21 +686,7 @@ Bootstrap CSS for frontend UI
   transition: all 0.3s ease;
 }
 
-@media (max-width: 1199.98px) {
-  .table-responsive-xl {
-    display: block;
-    width: 100%;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-  }
-}
 
-.table-responsive {
-  display: block;
-  width: 100%;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-}
 
 /** Bootstrap button CSS */
 
@@ -1381,16 +711,6 @@ Bootstrap CSS for frontend UI
   text-shadow: unset;
   border: none;
   border-radius: 50%;
-}
-.gdpr_messagebar_detail
-  .gdprmodal-dialog
-  .gdprmodal-header
-  .close
-  .dashicons.dashicons-no {
-  overflow: hidden;
-  width: 20px;
-  height: 20px;
-  display: block;
 }
 .gdpr_messagebar_detail .gdprmodal-dialog .gdprmodal-header .close:hover,
 #gdpr-ccpa-gdprmodal .gdprmodal-dialog .gdprmodal-body .close:hover,
@@ -1458,20 +778,6 @@ Bootstrap CSS for frontend UI
   margin: 0;
   padding-inline-start: 0px;
 }
-.gdpr_messagebar_detail.layout-default .gdpr-iab-navbar {
-  flex-direction: column;
-  width: 25%;
-  float: left;
-}
-.gdpr_messagebar_detail.layout-default .outer-container {
-  width: 73%;
-  float: right;
-}
-.gdpr_messagebar_detail.layout-default
-  .gdpr-iab-navbar
-  .gdpr-iab-navbar-button {
-  text-align: left;
-}
 
 .gdpr_messagebar_detail .gdpr-iab-navbar .gdpr-iab-navbar-button {
   color: inherit;
@@ -1486,11 +792,6 @@ Bootstrap CSS for frontend UI
   min-height: 0;
   text-shadow: none;
   box-shadow: none;
-}
-.gdpr_messagebar_detail.layout-default
-  .gdpr-iab-navbar
-  .gdpr-iab-navbar-button {
-  padding: 10px;
 }
 .gdpr_messagebar_detail.layout-classic
   .gdpr-iab-navbar
@@ -1515,11 +816,6 @@ Bootstrap CSS for frontend UI
   align-items: center;
   flex-wrap: wrap;
 }
-.gdpr_messagebar_detail.layout-default .vendor-switch-wrapper,
-.gdpr_messagebar_detail.layout-default .purposes-switch-wrapper,
-.gdpr_messagebar_detail.layout-default .special-features-switch-wrapper {
-  align-items: end;
-}
 .vendor-legitimate-switch-wrapper,
 .vendor-consent-switch-wrapper,
 .purposes-legitimate-switch-wrapper,
@@ -1533,11 +829,6 @@ Bootstrap CSS for frontend UI
 .purposes-legitimate-switch-wrapper {
   border-right: 1px solid #d0d5d2;
   padding: 0 17px 0 0;
-}
-.gdpr_messagebar_detail.layout-default .vendor-legitimate-switch-wrapper,
-.gdpr_messagebar_detail.layout-default .purposes-legitimate-switch-wrapper {
-  padding: 0;
-  border: none;
 }
 .vendor-consent-switch-wrapper,
 .purposes-consent-switch-wrapper,
@@ -1586,9 +877,6 @@ Bootstrap CSS for frontend UI
   color: #4570dc;
 }
 
-.gdpr_messagebar_detail.layout-default .gdpr-ad-purpose-details {
-  margin: 0;
-}
 .gdpr-ad-purpose-details * {
   font-size: 12px;
   line-height: 20px;
@@ -1611,7 +899,6 @@ Bootstrap CSS for frontend UI
 }
 
 .gdpr-vendor-privacy-link-title,
-.gdpr-vendor-legitimate-link-title,
 .gdpr-vendor-data-retention-value,
 .gdpr-vendor-purposes-title,
 .gdpr-vendor-purposes-legint-title,
@@ -1623,7 +910,6 @@ Bootstrap CSS for frontend UI
 }
 
 .gdpr-vendor-privacy-link,
-.gdpr-vendor-legitimate-link,
 .gdpr-vendor-data-retention-section,
 .gdpr-vendor-purposes-section,
 .gdpr-vendor-purposes-legint-section,
@@ -1724,8 +1010,7 @@ Bootstrap CSS for frontend UI
   margin: 0 20px;
   padding: 0;
 }
-.gdpr_messagebar_detail.layout-classic .category-group .category-item,
-.gdpr_messagebar_detail.layout-default .category-group .category-item {
+.gdpr_messagebar_detail.layout-classic .category-group .category-item {
   position: relative;
 }
 .gdpr_messagebar_detail .category-group .category-item h3 {
@@ -1776,22 +1061,8 @@ Bootstrap CSS for frontend UI
   .inner-gdpr-columns {
   margin: 0;
 }
-.gdpr_messagebar_detail.layout-default
-  .category-group
-  .category-item
-  .inner-gdpr-column
-  .inner-gdpr-columns {
-  width: 100%;
-  float: none;
-  padding-left: 25px;
-}
 
 .gdpr_messagebar_detail.layout-classic
-  .category-group
-  .category-item
-  .gdpr-column
-  .gdpr-columns,
-.gdpr_messagebar_detail.layout-default
   .category-group
   .category-item
   .gdpr-column
@@ -1875,10 +1146,6 @@ Bootstrap CSS for frontend UI
 .gdpr_messagebar_detail.layout-classic
   .category-group
   .category-item
-  .description-container,
-.gdpr_messagebar_detail.layout-default
-  .category-group
-  .category-item
   .description-container {
   width: 100%;
   left: unset;
@@ -1904,10 +1171,6 @@ Bootstrap CSS for frontend UI
 .gdpr_messagebar_detail.layout-classic
   .category-group
   .category-item
-  .description-container:not(.hide),
-.gdpr_messagebar_detail.layout-default
-  .category-group
-  .category-item
   .description-container:not(.hide) {
     padding: 14px;
     margin-bottom: 10px;
@@ -1919,11 +1182,7 @@ Bootstrap CSS for frontend UI
 .gdpr_messagebar_detail.layout-classic
   .category-group
   .category-item
-  .inner-description-container.iab-description:not(.hide),
-.gdpr_messagebar_detail.layout-default
-  .category-group
-  .category-item
-  .description-container.iab-description:not(.hide) {
+  .inner-description-container.iab-description:not(.hide) {
     padding: 0  ;
 }
 .gdpr_messagebar_detail.layout-classic .category-group .category-item .description-container.iab-description .category-item{
@@ -2188,17 +1447,14 @@ Bootstrap CSS for frontend UI
   label {
   background-color: #73dbc0;
 }
-.gdpr_messagebar_detail.layout-classic .category-group .toggle-group,
-.gdpr_messagebar_detail.layout-default .category-group .toggle-group {
+.gdpr_messagebar_detail.layout-classic .category-group .toggle-group {
   top: 0;
   right: 0;
   display: inline;
   border: unset;
 }
-
-.bottom-toggle {
-  top: auto !important;
-  bottom: 0;
+#gdpr-gdprmodal .gdpr_action_button.close{
+    position: static !important;
 }
 .gdpr_messagebar_detail
   .category-group
@@ -2216,8 +1472,7 @@ Bootstrap CSS for frontend UI
   display: inline-block;
   vertical-align: middle;
 }
-.gdpr_messagebar_detail.layout-classic .category-group .toggle-group,
-.gdpr_messagebar_detail.layout-default .category-group .toggle-group {
+.gdpr_messagebar_detail.layout-classic .category-group .toggle-group {
   float: right;
   display: inline-block;
   vertical-align: middle;
@@ -2239,8 +1494,7 @@ Bootstrap CSS for frontend UI
   display: inline-block;
   z-index: 1;
 }
-.gdpr_messagebar_detail.layout-classic .category-group .toggle-group .checkbox,
-.gdpr_messagebar_detail.layout-default .category-group .toggle-group .checkbox {
+.gdpr_messagebar_detail.layout-classic .category-group .toggle-group .checkbox {
   background-color: transparent;
   position: relative;
   display: inline-block;
@@ -2263,11 +1517,6 @@ Bootstrap CSS for frontend UI
   .checkbox
   label,
 .gdpr_messagebar_detail.layout-classic
-  .category-group
-  .toggle-group
-  .checkbox
-  label,
-.gdpr_messagebar_detail.layout-default
   .category-group
   .toggle-group
   .checkbox
@@ -2297,11 +1546,6 @@ Bootstrap CSS for frontend UI
   .checkbox
   label:after,
 .gdpr_messagebar_detail.layout-classic
-  .category-group
-  .toggle-group
-  .checkbox
-  label:after,
-.gdpr_messagebar_detail.layout-default
   .category-group
   .toggle-group
   .checkbox
@@ -2336,11 +1580,6 @@ Bootstrap CSS for frontend UI
   .category-group
   .toggle-group
   .checkbox
-  .label-text,
-.gdpr_messagebar_detail.layout-default
-  .category-group
-  .toggle-group
-  .checkbox
   .label-text {
   display: none;
 }
@@ -2359,11 +1598,6 @@ Bootstrap CSS for frontend UI
   .checkbox
   input,
 .gdpr_messagebar_detail.layout-classic
-  .category-group
-  .toggle-group
-  .checkbox
-  input,
-.gdpr_messagebar_detail.layout-default
   .category-group
   .toggle-group
   .checkbox
@@ -2398,12 +1632,6 @@ Bootstrap CSS for frontend UI
   .toggle-group
   .checkbox
   input:checked
-  + label:after,
-.gdpr_messagebar_detail.layout-default
-  .category-group
-  .toggle-group
-  .checkbox
-  input:checked
   + label:after {
   background: #fff;
   left: 16px;
@@ -2423,10 +1651,6 @@ Bootstrap CSS for frontend UI
 .gdpr_messagebar_detail.layout-classic
   .category-group
   .toggle-group
-  .checkbox:not(:checked),
-.gdpr_messagebar_detail.layout-default
-  .category-group
-  .toggle-group
   .checkbox:not(:checked) {
   pointer-events: initial;
 }
@@ -2443,10 +1667,6 @@ Bootstrap CSS for frontend UI
   .toggle-group
   .always-active,
 .gdpr_messagebar_detail.layout-classic
-  .category-group
-  .toggle-group
-  .always-active,
-.gdpr_messagebar_detail.layout-default
   .category-group
   .toggle-group
   .always-active {
@@ -2505,9 +1725,6 @@ Bootstrap CSS for frontend UI
     width: 100%;
   }
 }
-@media (min-width: 1000px) {
-
-}
 
 @media (max-width: 768px) {
  
@@ -2541,8 +1758,7 @@ Bootstrap CSS for frontend UI
   .gdpr_messagebar_detail .gdprmodal-content .gdprmodal-body .special-features-switch-label {
     display: none;
   }
-  .gdpr_messagebar_detail.layout-classic .category-group .toggle-group, 
-  .gdpr_messagebar_detail.layout-default .category-group .toggle-group {
+  .gdpr_messagebar_detail.layout-classic .category-group .toggle-group {
     top: 20px;
   }
 }

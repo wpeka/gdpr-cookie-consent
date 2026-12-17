@@ -34,7 +34,7 @@ class Gdpr_Cookie_Consent_Cookie_Inventory {
 	 *
 	 * @var string
 	 */
-	const DB_VERSION = '1';
+	const DB_VERSION = '2';
 
 	/**
 	 * The plugin's own cookies, never cleaned.
@@ -152,39 +152,98 @@ class Gdpr_Cookie_Consent_Cookie_Inventory {
 	}
 
 	/**
+	 * Columns the inventory needs in both cookie tables, with their definitions.
+	 *
+	 * @return array Column name => SQL definition.
+	 */
+	public static function required_columns() {
+		return array(
+			'pattern' => "VARCHAR(255) NOT NULL DEFAULT ''",
+			'path'    => "VARCHAR(255) NOT NULL DEFAULT '/'",
+			'storage' => "VARCHAR(20) NOT NULL DEFAULT 'cookie'",
+		);
+	}
+
+	/**
+	 * Whether a table exists.
+	 *
+	 * @param string $table Full table name.
+	 * @return bool
+	 */
+	private static function table_exists( $table ) {
+		global $wpdb;
+		return $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) ) === $table; // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- schema check, must see the live table list.
+	}
+
+	/**
+	 * Whether the cookie tables that exist have every inventory column. A table
+	 * that does not exist yet counts as fine: it is created with the full schema.
+	 *
+	 * @return bool
+	 */
+	public static function schema_ok() {
+		global $wpdb;
+		foreach ( array( $wpdb->prefix . 'wpl_cookie_scan_cookies', $wpdb->prefix . 'gdpr_cookie_post_cookies' ) as $table ) {
+			if ( ! self::table_exists( $table ) ) {
+				continue;
+			}
+			$columns = $wpdb->get_col( "SHOW COLUMNS FROM `$table`" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery -- internal table name.
+			foreach ( array_keys( self::required_columns() ) as $column ) {
+				if ( ! in_array( $column, (array) $columns, true ) ) {
+					return false;
+				}
+			}
+		}
+		return true;
+	}
+
+	/**
 	 * Add the pattern, path and storage columns, widen the scanned name, and
-	 * run existing rows through the pattern library. Runs once per schema
-	 * version.
+	 * run existing rows through the pattern library.
 	 *
 	 * Also attaches every scanned row to the latest completed scan: earlier
 	 * versions skipped cookies an older scan had already stored, so the latest
 	 * scan alone did not hold the whole inventory.
+	 *
+	 * @param bool $force Check the columns even if the version is current.
+	 * @return bool Whether the schema is complete afterwards.
 	 */
-	public static function maybe_migrate() {
-		if ( get_option( 'wpl_cookie_inventory_db_version' ) === self::DB_VERSION ) {
-			return;
+	public static function maybe_migrate( $force = false ) {
+		$upgrading = get_option( 'wpl_cookie_inventory_db_version' ) !== self::DB_VERSION;
+		if ( ! $force && ! $upgrading ) {
+			return true;
+		}
+		// The old scanner calls this once per cookie: run at most once per request.
+		static $result = null;
+		if ( null !== $result ) {
+			return $result;
+		}
+		
+		if ( ! $upgrading && self::schema_ok() ) {
+			$result = true;
+			return $result;
 		}
 		global $wpdb;
 		$scan_cookies = $wpdb->prefix . 'wpl_cookie_scan_cookies';
 		$post_cookies = $wpdb->prefix . 'gdpr_cookie_post_cookies';
 
 		foreach ( array( $scan_cookies, $post_cookies ) as $table ) {
-			if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) ) !== $table ) { // db call ok; no-cache ok.
+			if ( ! self::table_exists( $table ) ) {
 				continue;
 			}
 			// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery,WordPress.DB.DirectDatabaseQuery.SchemaChange -- internal table names.
-			if ( ! $wpdb->get_results( "SHOW COLUMNS FROM `$table` LIKE 'pattern'" ) ) {
-				$wpdb->query( "ALTER TABLE `$table` ADD `pattern` VARCHAR(255) NOT NULL DEFAULT ''" );
-			}
-			if ( ! $wpdb->get_results( "SHOW COLUMNS FROM `$table` LIKE 'path'" ) ) {
-				$wpdb->query( "ALTER TABLE `$table` ADD `path` VARCHAR(255) NOT NULL DEFAULT '/'" );
-			}
-			if ( ! $wpdb->get_results( "SHOW COLUMNS FROM `$table` LIKE 'storage'" ) ) {
-				$wpdb->query( "ALTER TABLE `$table` ADD `storage` VARCHAR(20) NOT NULL DEFAULT 'cookie'" );
+			$columns = (array) $wpdb->get_col( "SHOW COLUMNS FROM `$table`" );
+			foreach ( self::required_columns() as $column => $definition ) {
+				if ( ! in_array( $column, $columns, true ) ) {
+					$wpdb->query( "ALTER TABLE `$table` ADD `$column` $definition" );
+				}
 			}
 			if ( $table === $scan_cookies ) {
 				// Names were cut at 50 characters.
 				$wpdb->query( "ALTER TABLE `$table` MODIFY `name` VARCHAR(255) NOT NULL" );
+			}
+			if ( ! $wpdb->get_results( "SHOW COLUMNS FROM `$table` LIKE 'pattern'" ) ) {
+				continue;
 			}
 			$rows = $wpdb->get_results( "SELECT * FROM `$table` WHERE `pattern` = ''", ARRAY_A );
 			// phpcs:enable
@@ -194,8 +253,17 @@ class Gdpr_Cookie_Consent_Cookie_Inventory {
 			}
 		}
 
+		if ( ! self::schema_ok() ) {
+			// Leave the version unset so the next admin load tries again.
+			delete_option( 'wpl_cookie_inventory_db_version' );
+			$result = false;
+			return $result;
+		}
+
+		// One-time upgrade step, run once the schema is complete and never on a
+		// plain column check, as it moves every row, a running scan's included.
 		$scan_table = $wpdb->prefix . 'wpl_cookie_scan';
-		if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $scan_table ) ) ) === $scan_table ) { // db call ok; no-cache ok.
+		if ( $upgrading && self::table_exists( $scan_table ) && self::table_exists( $scan_cookies ) ) {
 			$latest = (int) $wpdb->get_var( "SELECT id_wpl_cookie_scan FROM `$scan_table` WHERE status = '2' ORDER BY created_at DESC, id_wpl_cookie_scan DESC LIMIT 1" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery
 			if ( $latest ) {
 				$wpdb->query( $wpdb->prepare( "UPDATE IGNORE `$scan_cookies` SET id_wpl_cookie_scan = %d", $latest ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery
@@ -203,6 +271,85 @@ class Gdpr_Cookie_Consent_Cookie_Inventory {
 		}
 
 		update_option( 'wpl_cookie_inventory_db_version', self::DB_VERSION );
+		$result = true;
+		return $result;
+	}
+
+	/**
+	 * ID of a scan category on this site, by slug, falling back to Unclassified.
+	 *
+	 * @param string $slug Category slug reported by the scanner.
+	 * @return int Category ID, 0 only if not even Unclassified could be stored.
+	 */
+	public static function category_id_for( $slug ) {
+		static $ids    = array();
+		static $seeded = false;
+
+		$slug = strtolower( trim( (string) $slug ) );
+		if ( '' === $slug ) {
+			$slug = 'unclassified';
+		}
+		if ( isset( $ids[ $slug ] ) ) {
+			return $ids[ $slug ];
+		}
+
+		$id = self::find_category_id( $slug );
+		// Fill in missing categories before falling back, so a category the
+		// table only lacked is found rather than saved as Unclassified.
+		if ( ! $id && ! $seeded ) {
+			$seeded = true;
+			self::seed_categories();
+			$id = self::find_category_id( $slug );
+		}
+		if ( ! $id && 'unclassified' !== $slug ) {
+			$id = self::category_id_for( 'unclassified' );
+		}
+		if ( $id ) {
+			$ids[ $slug ] = $id;
+		}
+		return $id;
+	}
+
+	/**
+	 * Look up a category ID by slug.
+	 *
+	 * @param string $slug Category slug.
+	 * @return int Category ID, 0 when not found.
+	 */
+	private static function find_category_id( $slug ) {
+		global $wpdb;
+		return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT id_gdpr_cookie_category FROM %i WHERE gdpr_cookie_category_slug = %s LIMIT 1', $wpdb->prefix . 'gdpr_cookie_scan_categories', $slug ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- plugin table, read right after possible inserts.
+	}
+
+	/**
+	 * Add the app's categories missing from this site, then Unclassified if the
+	 * app could not be reached.
+	 */
+	private static function seed_categories() {
+		global $wpdb;
+		$table = $wpdb->prefix . 'gdpr_cookie_scan_categories';
+		if ( ! self::table_exists( $table ) ) {
+			return;
+		}
+
+		if ( ! class_exists( 'Gdpr_Cookie_Consent_Cookie_Serve_Api' ) ) {
+			require_once plugin_dir_path( __DIR__ ) . 'admin/modules/cookie-custom/classes/class-gdpr-cookie-consent-cookie-serve-api.php';
+		}
+		$api        = new Gdpr_Cookie_Consent_Cookie_Serve_Api();
+		$categories = $api->get_categories();
+		if ( is_array( $categories ) ) {
+			foreach ( $categories as $category ) {
+				$slug = isset( $category['slug'] ) ? (string) $category['slug'] : '';
+				if ( '' === $slug || self::find_category_id( $slug ) ) {
+					continue;
+				}
+				$wpdb->query( $wpdb->prepare( 'INSERT IGNORE INTO %i (`gdpr_cookie_category_name`,`gdpr_cookie_category_slug`,`gdpr_cookie_category_description`) VALUES (%s,%s,%s)', $table, isset( $category['name'] ) ? $category['name'] : ucfirst( $slug ), $slug, isset( $category['description'] ) ? $category['description'] : '' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- plugin table.
+			}
+		}
+
+		if ( ! self::find_category_id( 'unclassified' ) ) {
+			$wpdb->query( $wpdb->prepare( 'INSERT IGNORE INTO %i (`gdpr_cookie_category_name`,`gdpr_cookie_category_slug`,`gdpr_cookie_category_description`) VALUES (%s,%s,%s)', $table, 'Unclassified', 'unclassified', 'Unclassified cookies are cookies that we are in the process of classifying, together with the providers of individual cookies.' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- plugin table.
+		}
 	}
 
 	/**

@@ -19,14 +19,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 		$iabtcf_consent_data = Gdpr_Cookie_Consent::gdpr_get_iabtcf_vendor_consent_data();
 		$gacm_data = Gdpr_Cookie_Consent::gdpr_get_gacm_vendors();
 		$gacm_consent_data = isset( $iabtcf_consent_data["gacm_consent"]) ? $iabtcf_consent_data["gacm_consent"] : [];
-		$allGacmVendorsFlag = false;
-		$consent_data = isset( $iabtcf_consent_data["consent"] ) ? $iabtcf_consent_data["consent"] : [];
 		$features_text = isset( $data->featureStandardText ) ? $data->featureStandardText : '';
-		$legint_data = isset( $iabtcf_consent_data["legint"] ) ? $iabtcf_consent_data["legint"] : [];
 		$purpose_consent_data = isset( $iabtcf_consent_data["purpose_consent"] ) ? $iabtcf_consent_data["purpose_consent"] : [];
 		$purpose_legint_data = isset( $iabtcf_consent_data["purpose_legint"] ) ? $iabtcf_consent_data["purpose_legint"] : [];
 		$feature_consent_data = isset( $iabtcf_consent_data["feature_consent"] ) ? $iabtcf_consent_data["feature_consent"] : [];
-		$allVendors = isset( $iabtcf_consent_data["allvendorIds"] ) ? $iabtcf_consent_data["allvendorIds"] : [];
 		$allSpecialFeatures = isset( $iabtcf_consent_data["allSpecialFeatureIds"] ) ? $iabtcf_consent_data["allSpecialFeatureIds"] : [];
 		$allVendorsFlag = false;	//flag for all vendors toggle button
 		$allFeaturesFlag = false;
@@ -570,7 +566,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 														<div class="inner-description-container hide">
 															<div class="group-description" tabindex="0">
 
-															<!-- Uncomment this later -->
 																<div class="gdpr-ad-purpose-details">
 																	<p class="gdpr-ad-purpose-details-desc"><?php echo esc_html( $value->description );?></p>
 																	<?php if($value->illustrations) {?>
@@ -869,7 +864,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 						 		: $the_options['button_decline_button_border_radius'] 
 						 	); ?>px;
 						padding: 12px 29px; text-transform: none; font-weight:400;
-						/* margin-right: <?php echo esc_attr( $top_value ); ?>px; */
 					"><?php echo esc_html( $cookie_data['dash_button_decline_text'] ); ?></button>
 
 					<!-- Accept All -->
@@ -904,7 +898,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 						 		: $the_options['button_accept_all_btn_border_radius'] 
 						 	); ?>px;
 						padding: 12px 29px; text-transform: none; font-weight:400;
-						/* margin-right: <?php echo esc_attr( $top_value ); ?>px; */
 					"><?php echo esc_html( $cookie_data['dash_button_accept_all_text'] ); ?></button>
 
 				</div>

@@ -776,6 +776,10 @@ class Gdpr_Cookie_Consent_Admin {
 					$wpdb->query( $wpdb->prepare( "DROP TABLE IF EXISTS %i", $tablename ) );  // SQL query included to drop tables
 				}
 
+				// The tables are gone, so their recorded schema version is too.
+				delete_option( 'wpl_cookie_inventory_db_version' );
+				delete_option( 'gdpr_scan_last_save_error' );
+
 				$option_name = 'GDPRCookieConsent-9.0';
 				$wpdb->query( $wpdb->prepare( "DELETE FROM $wpdb->options WHERE option_name = %s", $option_name ) ); // SQL query included to delete option
 
@@ -1139,9 +1143,12 @@ class Gdpr_Cookie_Consent_Admin {
 						<?php $consent_logs->search_box( __( 'Search Logs', 'gdpr-cookie-consent' ), 'gdpr-cookie-consent' ); ?> 
 					</div>
 				</div>
+			<?php // v-pre: this table renders visitor-supplied data inside the Vue root; stop Vue compiling it as a template. ?>
+			<div v-pre>
 			<?php
 				$consent_logs->display();
 			?>
+			</div>
 			<input type="hidden" name="page" value="gdpr-cookie-consent"/>
 			</form>
 		</div>
@@ -1156,6 +1163,7 @@ class Gdpr_Cookie_Consent_Admin {
 					'class' => array(),
 					'id'    => array(),
 					'style' => array(),
+					'v-pre' => true, // Keeps Vue from compiling the visitor-data table (template injection).
 				),
 				'h1'     => array(
 					'class' => array(),
@@ -1570,6 +1578,17 @@ class Gdpr_Cookie_Consent_Admin {
 			$error   = true;
 			$message = __( "Sorry, it looks like you're a bot", 'gdpr-cookie-consent' );
 		}
+		$has_request_type = false;
+		foreach ( array_keys( $this->wpl_data_reqs_options() ) as $fieldname ) {
+			if ( isset( $params[ 'wpl_datarequest_' . $fieldname ] ) && 1 === intval( $params[ 'wpl_datarequest_' . $fieldname ] ) ) {
+				$has_request_type = true;
+				break;
+			}
+		}
+		if ( ! $has_request_type ) {
+			$error   = true;
+			$message = __( 'Please choose at least one request type.', 'gdpr-cookie-consent' );
+		}
 		if ( ! isset( $params['wpl_datarequest_email'] ) || ! is_email( $params['wpl_datarequest_email'] ) ) {
 			$error   = true;
 			$message = __( 'Please enter a valid email address.', 'gdpr-cookie-consent' );
@@ -1581,6 +1600,12 @@ class Gdpr_Cookie_Consent_Admin {
 		if ( strlen( $params['wpl_datarequest_name'] ) > 100 ) {
 			$error   = true;
 			$message = __( "That's a long name you got there. Please try to shorten the name.", 'gdpr-cookie-consent' );
+		}
+		// Curly braces are never part of a real name/email and enable template injection in the admin UI.
+		if ( ( isset( $params['wpl_datarequest_name'] ) && preg_match( '/[{}]/', $params['wpl_datarequest_name'] ) )
+			|| ( isset( $params['wpl_datarequest_email'] ) && preg_match( '/[{}]/', $params['wpl_datarequest_email'] ) ) ) {
+			$error   = true;
+			$message = __( 'Your name or email contains invalid characters.', 'gdpr-cookie-consent' );
 		}
 		if ( ! $error ) {
 			$email = sanitize_email( $params['wpl_datarequest_email'] );
@@ -1612,7 +1637,8 @@ class Gdpr_Cookie_Consent_Admin {
 				$this->wpl_send_notification_mail();
 				$message = __( 'Your request has been processed successfully!', 'gdpr-cookie-consent' );
 			} else {
-				$message = __( 'Your request could not be processed. A request is already in progress for this email address or the form is not complete.', 'gdpr-cookie-consent' );
+				$error   = true;
+				$message = __( 'Your request could not be processed. A request of the selected type is already in progress for this email address.', 'gdpr-cookie-consent' );
 			}
 		}
 			// response for ajax.
@@ -1840,9 +1866,12 @@ class Gdpr_Cookie_Consent_Admin {
 						<?php $datarequests->search_box( __( 'Search Logs', 'gdpr-cookie-consent' ), 'gdpr-cookie-consent' ); ?> 
 					</div>
 				</div>
+				<?php // v-pre: this table renders visitor-supplied data inside the Vue root; stop Vue compiling it as a template. ?>
+				<div v-pre>
 				<?php
 					$datarequests->display();
 				?>
+				</div>
 				<input type="hidden" name="page" value="gdpr-cookie-consent"/>
 			</form>
 		</div>
@@ -1858,6 +1887,7 @@ class Gdpr_Cookie_Consent_Admin {
 					'class' => array(),
 					'id'    => array(),
 					'style' => array(),
+					'v-pre' => true, // Keeps Vue from compiling the visitor-data table (template injection).
 				),
 				'h1'     => array(
 					'class' => array(),
@@ -5118,47 +5148,44 @@ class Gdpr_Cookie_Consent_Admin {
 								
 								<div class="<?php echo esc_attr($template['static-settings']['layout']);?>">
 									<div style="display: flex; flex-direction: column; gap: 5px; <?php if($template['name'] === 'bold') echo "height: 100%;"; ?>">
-										<?php
-											if ( $the_options['cookie_usage_for'] === 'gdpr' || $the_options['cookie_usage_for'] === 'both' ) : ?>
-												<h3 style = "<?php echo esc_attr($heading_style_attr); ?>" v-if="gdpr_message_heading.length>0">{{gdpr_message_heading}}</h3>
-												<?php if( $template['name'] === 'blue_split' ){ ?><h3 style = "<?php echo esc_attr($heading_style_attr); ?>" v-if="gdpr_message_heading.length===0"><?php echo esc_html("We value your privacy"); ?></h3> <?php } ?>
-											<?php elseif ( $the_options['cookie_usage_for'] === 'lgpd' ) : ?>
-												<h3 style = "<?php echo esc_attr($heading_style_attr); ?>"  v-if="lgpd_message_heading.length>0">{{lgpd_message_heading}}</h3>
-												<?php if( $template['name'] === 'blue_split' ){ ?><h3 style = "<?php echo esc_attr($heading_style_attr); ?>" v-if="lgpd_message_heading.length===0"><?php echo esc_html("We value your privacy"); ?></h3> <?php } ?>
-											<?php elseif( $template['name'] === 'blue_split' ) : ?> <h3 style = "<?php echo esc_attr($heading_style_attr); ?>" ><?php echo esc_html("We value your privacy"); ?></h3>
-											<?php endif; ?>
+										<?php $is_blue_split = ( 'blue_split' === $template['name'] ); ?>
+										<template v-if="is_gdpr || is_uk_gdpr || is_pipeda || is_au_app || is_sa_pdpl">
+											<h3 style = "<?php echo esc_attr($heading_style_attr); ?>" v-if="gdpr_message_heading.length>0">{{gdpr_message_heading}}</h3>
+											<?php if ( $is_blue_split ) { ?><h3 style = "<?php echo esc_attr($heading_style_attr); ?>" v-if="gdpr_message_heading.length===0"><?php echo esc_html("We value your privacy"); ?></h3><?php } ?>
+										</template>
+										<template v-else-if="is_lgpd">
+											<h3 style = "<?php echo esc_attr($heading_style_attr); ?>" v-if="lgpd_message_heading.length>0">{{lgpd_message_heading}}</h3>
+											<?php if ( $is_blue_split ) { ?><h3 style = "<?php echo esc_attr($heading_style_attr); ?>" v-if="lgpd_message_heading.length===0"><?php echo esc_html("We value your privacy"); ?></h3><?php } ?>
+										</template>
+										<?php if ( $is_blue_split ) { ?><h3 v-else style = "<?php echo esc_attr($heading_style_attr); ?>" ><?php echo esc_html("We value your privacy"); ?></h3><?php } ?>
 										<p>
-											<?php if ( $the_options['cookie_usage_for'] === 'gdpr' || $the_options['cookie_usage_for'] === 'both' ) : ?>
-												<span v-html ="gdpr_message"></span>
-												<?php elseif ( $the_options['cookie_usage_for'] === 'lgpd' ) : ?>
-												<span v-html ="lgpd_message"></span>
-												<?php elseif ( $the_options['cookie_usage_for'] === 'us_state_laws' ) : ?>
-												<span v-html ="ccpa_message"></span>
-												<?php elseif ( $the_options['cookie_usage_for'] === 'eprivacy' ) : ?>
-												<span v-html ="eprivacy_message"></span>
-											<?php endif; ?>
+											<?php // phpcs:disable WordPressVIPMinimum.Security.Vuejs.RawHTMLDirectiveFound -- Banner messages intentionally contain HTML (links, line breaks) and are sanitized with wp_kses() on save. ?>
+											<span v-if="is_gdpr" v-html ="gdpr_message"></span>
+											<span v-else-if="is_uk_gdpr" v-html ="uk_gdpr_message"></span>
+											<span v-else-if="is_pipeda" v-html ="pipeda_message"></span>
+											<span v-else-if="is_au_app" v-html ="app_message"></span>
+											<span v-else-if="is_sa_pdpl" v-html ="pdpl_message"></span>
+											<span v-else-if="is_lgpd" v-html ="lgpd_message"></span>
+											<span v-else-if="is_us_state_laws" v-html ="ccpa_message"></span>
+											<span v-else-if="is_eprivacy" v-html ="eprivacy_message"></span>
+											<?php // phpcs:enable WordPressVIPMinimum.Security.Vuejs.RawHTMLDirectiveFound ?>
 											<a style = "<?php echo esc_attr($readmore_style_attr); ?>" >
-												<?php if ( $the_options['cookie_usage_for'] === 'us_state_laws' ) : ?>
-													{{ opt_out_text }}
-												<?php else : ?>
-													{{ button_readmore_text }}
-												<?php endif; ?>
+												<template v-if="is_us_state_laws && !is_gdpr">{{ opt_out_text }}</template>
+												<template v-else>{{ button_readmore_text }}</template>
 											</a>
 										</p>
 									</div>
-									
-									<?php if ( $the_options['cookie_usage_for'] !== 'us_state_laws' ) : ?>
-										<div class="cookie_notice_buttons <?php echo esc_attr($template['static-settings']['layout']) . '-buttons';?>">
-											<div class="left_buttons">
-												<?php if($template["decline_button"]["is_on"]) : ?><a style="<?php echo esc_attr( $decline_style_attr ); ?>">{{ decline_text }}</a><?php endif;?>
-												<?php if($template["settings_button"]["is_on"] && $the_options['cookie_usage_for'] !== 'eprivacy') : ?><a style="<?php echo esc_attr( $settings_style_attr ); ?>">{{ settings_text }}</a><?php endif;?>
-											</div>
-											<div class="right_buttons">
-												<?php if($template["accept_button"]["is_on"]) : ?><a style="<?php echo esc_attr( $accept_style_attr ); ?>">{{ accept_text }}</a><?php endif;?>
-												<?php if($template["accept_all_button"]["is_on"]) : ?><a style="<?php echo esc_attr( $accept_all_style_attr); ?>">{{ accept_all_text }}</a><?php endif;?>
-											</div>
+
+									<div v-if="!is_us_state_laws || is_gdpr" class="cookie_notice_buttons <?php echo esc_attr($template['static-settings']['layout']) . '-buttons';?>">
+										<div class="left_buttons">
+											<?php if($template["decline_button"]["is_on"]) : ?><a v-if="!is_pipeda && !is_au_app" style="<?php echo esc_attr( $decline_style_attr ); ?>">{{ decline_text }}</a><?php endif;?>
+											<?php if($template["settings_button"]["is_on"]) : ?><a v-if="!is_eprivacy" style="<?php echo esc_attr( $settings_style_attr ); ?>">{{ settings_text }}</a><?php endif;?>
 										</div>
-									<?php endif; ?>
+										<div class="right_buttons">
+											<?php if($template["accept_button"]["is_on"]) : ?><a style="<?php echo esc_attr( $accept_style_attr ); ?>">{{ accept_text }}</a><?php endif;?>
+											<?php if($template["accept_all_button"]["is_on"]) : ?><a style="<?php echo esc_attr( $accept_all_style_attr); ?>">{{ accept_all_text }}</a><?php endif;?>
+										</div>
+									</div>
 								</div>
 						</div>
 					</div>
@@ -5266,7 +5293,7 @@ class Gdpr_Cookie_Consent_Admin {
 	public function wpl_cookie_template() {
 		$the_options = Gdpr_Cookie_Consent::gdpr_get_settings();
 		?>
-			<c-card v-show="is_gdpr || is_lgpd || is_us_state_laws || is_eprivacy">
+			<c-card v-show="is_gdpr || is_lgpd || is_us_state_laws || is_eprivacy || is_uk_gdpr || is_pipeda || is_au_app || is_sa_pdpl">
 					<c-row>
 						<c-col class="col-sm-32"><div id="gdpr-cookie-consent-settings-cookie-notice"><?php esc_html_e( 'Cookie Bar Template', 'gdpr-cookie-consent' ); ?></div></c-col>
 					</c-row>
@@ -11430,6 +11457,15 @@ class Gdpr_Cookie_Consent_Admin {
 				},
 			)
 		);
+		register_rest_route(
+			'gdpr/v2',
+			'/scan_complete',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( $this, 'gdpr_scan_complete_notification' ),
+				'permission_callback' => array( $this, 'appwplp_verify_hmac_signature' ),
+			)
+		);
 
 		$appwplp_namespace  = 'appwplp/v1';
 
@@ -14789,7 +14825,46 @@ public function gdpr_support_request_handler() {
 		);
 	}
 
+	/**
+	 * Handle the app's "scan finished" notification: fetch and save the results
+	 * now, instead of waiting on WP-Cron or an open admin page.
+	 *
+	 * The request carries only the scan hash, never results. They are always
+	 * fetched from the app, so a notification can at most trigger a check.
+	 *
+	 * @param WP_REST_Request $request Signed request from the app.
+	 * @return WP_REST_Response
+	 */
+	public function gdpr_scan_complete_notification( WP_REST_Request $request ) {
+		$params       = $request->get_json_params();
+		$hash         = isset( $params['hash'] ) && is_string( $params['hash'] ) ? $params['hash'] : '';
+		$current_hash = (string) get_option( 'gdpr_scanning_action_hash', '' );
+
+		// Already saved by another check, or a notification for an older scan.
+		if ( '' === $hash || '' === $current_hash || ! hash_equals( $current_hash, $hash ) ) {
+			return new WP_REST_Response( array( 'status' => 'ignored' ), 200 );
+		}
+
+		require_once plugin_dir_path( __DIR__ ) . 'admin/modules/cookie-scanner/classes/class-wpl-cookie-consent-cookie-scanner-ajax.php';
+		$cookies_scan = new Gdpr_Cookie_Consent_Cookie_Scanner_Ajax();
+		$cookies_scan->gdpr_check_scan_results();
+
+		return new WP_REST_Response(
+			array(
+				'status' => get_option( 'gdpr_scanning_action_hash' ) ? 'scanning' : 'saved',
+			),
+			200
+		);
+	}
+
 	public function gdpr_fetch_mini_cookie_scan_results ( WP_REST_Request $request ){
+		// Check for results on each poll instead of waiting on WP-Cron, which
+		// some hosts run far less often than the 15s the check is scheduled for.
+		if ( get_option( 'gdpr_scanning_action_hash' ) ) {
+			require_once plugin_dir_path( __DIR__ ) . 'admin/modules/cookie-scanner/classes/class-wpl-cookie-consent-cookie-scanner-ajax.php';
+			$cookies_scan = new Gdpr_Cookie_Consent_Cookie_Scanner_Ajax();
+			$cookies_scan->gdpr_check_scan_results();
+		}
 		$scan_in_progress = get_option( 'gdpr_scanning_action_hash' ) ? true : false;
 
 		if($scan_in_progress){

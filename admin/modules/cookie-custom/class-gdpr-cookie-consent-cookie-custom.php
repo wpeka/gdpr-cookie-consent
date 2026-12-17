@@ -326,6 +326,9 @@ class Gdpr_Cookie_Consent_Cookie_Custom {
 			    `category` VARCHAR(255) NOT NULL,
 			    `category_id` INT NOT NULL,
 			    `description` TEXT NULL DEFAULT '',
+			    `pattern` VARCHAR(255) NOT NULL DEFAULT '',
+			    `path` VARCHAR(255) NOT NULL DEFAULT '/',
+			    `storage` VARCHAR(20) NOT NULL DEFAULT 'cookie',
 			    PRIMARY KEY(`id_gdpr_cookie_post_cookies`)
 			);";
 			dbDelta( $create_table_sql );
@@ -347,6 +350,10 @@ class Gdpr_Cookie_Consent_Cookie_Custom {
 			dbDelta( $create_table_sql );
 		}
 		$this->gdpr_update_category_table();
+
+		if ( class_exists( 'Gdpr_Cookie_Consent_Cookie_Inventory' ) ) {
+			Gdpr_Cookie_Consent_Cookie_Inventory::maybe_migrate( true );
+		}
 	}
 
 	/**
