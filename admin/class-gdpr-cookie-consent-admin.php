@@ -11407,6 +11407,15 @@ class Gdpr_Cookie_Consent_Admin {
 			)
 		);
 		register_rest_route(
+			'wplp-react-gdpr/v1',
+			'/connection_status',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( $this, 'gdpr_get_connection_status' ),
+				'permission_callback' => array( $this, 'permission_callback_for_react_app' ),
+			)
+		);
+		register_rest_route(
 			'gdpr/v2', // Namespace
 			'/update_gcm_status', 
 			array(
@@ -11464,6 +11473,37 @@ class Gdpr_Cookie_Consent_Admin {
 				'callback'            => array($this, 'appwplp_verify_connection'),
 				'permission_callback' => '__return_true', 
 				) 
+		);
+	}
+
+	/**
+	 * REST API callback reporting whether this site is connected to a SaaS account, and to which one.
+	 *
+	 * Reads the locally stored connection only; it does not ask the app to confirm it.
+	 * The API token and site key are deliberately left out of the response.
+	 *
+	 * @return WP_REST_Response
+	 */
+	public function gdpr_get_connection_status() {
+		$settings  = new GDPR_Cookie_Consent_Settings();
+		$connected = (bool) $settings->is_connected();
+		$account   = null;
+
+		if ( $connected ) {
+			$stored  = $settings->get( 'account' );
+			$account = array(
+				'email' => sanitize_email( $stored['email'] ?? '' ),
+				'id'    => (string) ( $stored['id'] ?? '' ),
+				'plan'  => (string) ( $stored['plan'] ?? 'free' ),
+			);
+		}
+
+		return rest_ensure_response(
+			array(
+				'connected' => $connected,
+				'site_url'  => get_site_url(),
+				'account'   => $account,
+			)
 		);
 	}
 
