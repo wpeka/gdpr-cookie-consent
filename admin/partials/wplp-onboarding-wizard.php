@@ -329,6 +329,10 @@ $wplp_wizard_icon_crown = '<svg width="16" height="16" viewBox="0 0 640 640" fil
 </dialog>
 <?php
 if ( $auto_open ) {
-	// Open it as soon as it's parsed, so the screen behind never shows first.
-	wp_print_inline_script_tag( 'document.getElementById("wplp-onboarding-wizard").showModal();' );
+	// Open it as soon as it's parsed, so the screen behind never shows first. Drop the after-activation
+	// flag from the address, so a reload doesn't reopen a wizard they've just closed.
+	wp_print_inline_script_tag(
+		'document.getElementById("wplp-onboarding-wizard").showModal();' .
+		'var u = new URL(location.href); if (u.searchParams.has("wplp_wizard")) { u.searchParams.delete("wplp_wizard"); history.replaceState(history.state, "", u); }'
+	);
 }

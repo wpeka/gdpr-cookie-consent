@@ -153,9 +153,12 @@ class Gdpr_Cookie_Consent_Onboarding_Wizard {
 		$is_scanning  = (bool) get_option( 'gdpr_scanning_action_hash' );
 		$banner       = self::get_banner_fields();
 
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only reads the screen slug.
-		$page      = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
-		$auto_open = self::AUTO_OPEN_PAGE === $page && in_array( $state['status'], array( 'not_started', 'in_progress' ), true );
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- only reads which screen this is.
+		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
+		// Set by the redirect after the plugin is activated: open it even if it was closed before, unless completed.
+		$after_activation = isset( $_GET['wplp_wizard'] ) && 'completed' !== $state['status'];
+		// phpcs:enable
+		$auto_open = self::AUTO_OPEN_PAGE === $page && ( $after_activation || in_array( $state['status'], array( 'not_started', 'in_progress' ), true ) );
 
 		// Screens enqueue from their render callback, after <head>, so WordPress would only print this
 		// stylesheet in the footer and an auto-opened wizard would show unstyled until then.
