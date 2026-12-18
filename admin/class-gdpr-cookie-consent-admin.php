@@ -9873,9 +9873,6 @@ class Gdpr_Cookie_Consent_Admin {
 	        $details = get_post_meta($post->ID, '_wplconsentlogs_details', true);
 	        $consent_status = $this->calculate_consent_status($details);
 
-			$scanner = new Gdpr_Cookie_Consent_Cookie_Scanner();
-			$scan_cookie_list = $scanner->get_scan_cookie_list();
-
 	        $data[] = [
 	            'ID'             		=> $post->ID,
 	            'ip'             		=> get_post_meta($post->ID, '_wplconsentlogs_ip', true),
@@ -9951,6 +9948,24 @@ class Gdpr_Cookie_Consent_Admin {
 	    return [ 'deleted' => $deleted ];
 	}
 
+	/**
+	 * Cookies listed in the Proof of Consent PDF: the latest scan's cookies
+	 * plus every manually added (custom) cookie.
+	 *
+	 * @return array Array( 'total' => int, 'data' => array of cookie rows ).
+	 */
+	public static function get_consent_proof_cookie_list() {
+		$scanner     = new Gdpr_Cookie_Consent_Cookie_Scanner();
+		$cookie_list = $scanner->get_scan_cookie_list( 0, 0 );
+		// The custom-cookie module can be switched off, in which case its class is not loaded.
+		if ( class_exists( 'Gdpr_Cookie_Consent_Cookie_Custom' ) ) {
+			$custom_cookies       = ( new Gdpr_Cookie_Consent_Cookie_Custom() )->get_post_cookie_list( 0, 0 );
+			$cookie_list['data']  = array_merge( $cookie_list['data'], $custom_cookies['data'] );
+			$cookie_list['total'] = count( $cookie_list['data'] );
+		}
+		return $cookie_list;
+	}
+
 	public function generate_consent_pdf_for_react_app( WP_REST_Request $request ) {
 
 		$post_id = (int) $request->get_param('id');
@@ -9996,7 +10011,7 @@ class Gdpr_Cookie_Consent_Admin {
     	    'acString' 		=> $acString,
 			'siteAddress'	=> $siteaddress,
     	    'preferences' 	=> $preferencesDecoded,
-    	    'cookies' 		=> (new Gdpr_Cookie_Consent_Cookie_Scanner())->get_scan_cookie_list()
+    	    'cookies' 		=> self::get_consent_proof_cookie_list()
     	);
 	}
 

@@ -849,10 +849,7 @@ class WPL_Consent_Logs extends WP_List_Table {
 					}
 				}
 
-				$scanner          = new Gdpr_Cookie_Consent_Cookie_Scanner();
-				$scan_cookie_list = $scanner->get_scan_cookie_list();
-				$custom_cookies = ( new Gdpr_Cookie_Consent_Cookie_Custom() )->get_post_cookie_list( 0, 0 );
-				$scan_cookie_list['data'] = array_merge( $scan_cookie_list['data'], $custom_cookies['data'] );
+				$scan_cookie_list = Gdpr_Cookie_Consent_Admin::get_consent_proof_cookie_list();
 
 				ob_start();
 				?>
