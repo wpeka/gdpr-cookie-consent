@@ -6,8 +6,9 @@
  * puts focus back afterwards. When the wizard opens on page load, an inline script right after its
  * markup opens it, so the screen behind never shows first.
  *
- * Connect runs the existing sign-in: admin-revamp.js binds .gdpr-dashboard-start-auth on load and
- * reloads the page once the account is saved. The wizard then reopens connected, on step 2.
+ * Connect runs the existing sign-in: admin-revamp.js binds .gdpr-dashboard-start-auth on load and calls
+ * wplpWizard.accountConnected() once the account is saved. The wizard then moves to step 2, and the
+ * screen behind, still in its old state, reloads when the wizard closes.
  *
  * Saves use the gdpr_localize_data global (ajaxurl, _ajax_nonce) from admin-revamp.js.
  */
@@ -21,6 +22,7 @@ jQuery(function ($) {
 	var $wizard = $(wizard);
 	var skipDialog = wizard.querySelector('.wplp-wizard-skip-dialog');
 	var saving = $.when();
+	var reloadOnClose = false;
 
 	// Saves progress. One request at a time, so they reach the server in the order they were made.
 	function save(data) {
@@ -34,9 +36,9 @@ jQuery(function ($) {
 		saving = saving.then(send, send);
 	}
 
-	// Focus the step's title, so screen readers read the new step.
+	// Focus the title on screen, so screen readers read the new step.
 	function focusStep() {
-		$wizard.find('.wplp-wizard-step:not([hidden]) .wplp-wizard-title').trigger('focus');
+		$wizard.find('.wplp-wizard-title:visible').trigger('focus');
 	}
 
 	function goTo(step) {
@@ -61,12 +63,20 @@ jQuery(function ($) {
 			wizard.showModal();
 		}
 		focusStep();
+		watchScan();
 	}
 
 	// However it's closed (Exit Setup, Esc, ...), it stays closed until "Start Wizard".
 	wizard.addEventListener('close', function (e) {
 		if (e.target === wizard) {
 			save({ status: 'dismissed' });
+			clearTimeout(scanTimer);
+			if (reloadOnClose) {
+				// After the save, or the wizard would open again.
+				saving.always(function () {
+					window.location.reload();
+				});
+			}
 		}
 	});
 
@@ -102,6 +112,157 @@ jQuery(function ($) {
 		}
 	});
 
+	// Shows the parts for one state and hides those for the opposite one.
+	function setState(on, off) {
+		$wizard.find('[data-when="' + on + '"]').prop('hidden', false);
+		$wizard.find('[data-when="' + off + '"]').prop('hidden', true);
+	}
+
+	// Called by admin-revamp.js once the account is saved. False if the wizard is closed, so that script
+	// reloads the page as usual.
+	function accountConnected() {
+		if (!wizard.open) {
+			return false;
+		}
+		reloadOnClose = true;
+		setState('connected', 'disconnected');
+		$scan.prop('disabled', false);
+		goTo('scan');
+		return true;
+	}
+
+	// Start Scan: the same request as "Scan Now" in the Cookie Manager. The scan runs on the WPLP server.
+	var $scan = $wizard.find('.wplp-wizard-scan');
+	var $scanError = $wizard.find('.wplp-wizard-scan-error');
+
+	function scanStarted() {
+		reloadOnClose = true;
+		setState('scanning', 'not-scanning');
+		focusStep();
+		watchScan();
+	}
+
+	// While the wizard is open on a running scan, asks the server every 20s whether it has finished.
+	var scanTimer;
+
+	function isScanning() {
+		return !$wizard.find('[data-when="scanning"]').prop('hidden');
+	}
+
+	function watchScan() {
+		var failures = 0;
+		var previousScanId = null;
+		var savingChecks = 0;
+
+		function next(delay) {
+			clearTimeout(scanTimer);
+			if (wizard.open && isScanning()) {
+				scanTimer = setTimeout(check, delay);
+			}
+		}
+
+		function check() {
+			// The Cookie Manager behind also watches the scan and reloads the page when it ends, which would
+			// lose the "Scan complete" card. The wizard reloads it on close instead.
+			if (window.gen && window.gen.stopScanStatusPolling) {
+				window.gen.stopScanStatusPolling();
+			}
+			reloadOnClose = true;
+
+			$.ajax({
+				url: gdpr_localize_data.ajaxurl,
+				type: 'POST',
+				dataType: 'json',
+				data: { action: 'wpl_cookie_check_scan_status', security: wplp_wizard_data.scan_nonce }
+			}).done(function (response) {
+				var data = response && response.data;
+				if (!response || !response.success || !data) {
+					retry();
+					return;
+				}
+				failures = 0;
+				if (data.in_progress) {
+					if (previousScanId === null) {
+						previousScanId = data.last_scan_id;
+					}
+					next(20000);
+				} else if (data.last_scan_id === previousScanId && savingChecks < 3) {
+					// Another request may still be saving the results. Only wait a little: the scan is over.
+					savingChecks++;
+					next(5000);
+				} else {
+					// 1: recorded as not completed.
+					scanEnded(data.last_scan_status !== 1);
+				}
+			}).fail(function (xhr) {
+				// 403: the session has expired, so asking again won't help.
+				if (xhr.status !== 403) {
+					retry();
+				}
+			});
+		}
+
+		function retry() {
+			failures++;
+			if (failures < 5) {
+				next(20000);
+			}
+		}
+
+		next(5000);
+	}
+
+	function scanEnded(completed) {
+		if (completed) {
+			setState('scanned', 'scanning');
+		} else {
+			setState('not-scanning', 'scanning');
+			$scanError.text(wplp_wizard_data.messages.scan_timeout).prop('hidden', false);
+		}
+		// Don't move the focus if they're already on the next step.
+		if (!$wizard.find('.wplp-wizard-step[data-step="scan"]').prop('hidden')) {
+			focusStep();
+		}
+	}
+
+	function scanFailed(data) {
+		var messages = wplp_wizard_data.messages;
+		var status = data && data.server_response && data.server_response.status;
+		var message = (data && data.message) || messages.scan_failed;
+		if (status === 'Pages limit reached') {
+			message = messages.pages_limit;
+		} else if (status === 'Monthly scan limit reached') {
+			message = messages.monthly_limit;
+		}
+		$scanError.text(message).prop('hidden', false);
+	}
+
+	$scan.on('click', function () {
+		$scanError.prop('hidden', true);
+		$scan.prop('disabled', true).addClass('is-loading');
+		$.ajax({
+			url: gdpr_localize_data.ajaxurl,
+			type: 'POST',
+			dataType: 'json',
+			data: {
+				action: 'wpl_cookie_start_scanning',
+				security: wplp_wizard_data.scan_nonce,
+				hash: Math.random().toString(36).replace('0.', '')
+			}
+		}).done(function (response) {
+			if (response && response.success) {
+				scanStarted();
+			} else {
+				scanFailed(response && response.data);
+			}
+		}).fail(function (xhr) {
+			// The server answers 400 when the scan can't start, with the reason in the body.
+			scanFailed(xhr.responseJSON && xhr.responseJSON.data);
+		}).always(function () {
+			$scan.prop('disabled', false).removeClass('is-loading');
+		});
+	});
+
 	// "Start Wizard" in the navbar.
 	$(document).on('click', '.wplp-wizard-start', function () {
 		save({ status: 'in_progress' });
@@ -111,8 +272,9 @@ jQuery(function ($) {
 	// Opened on load by the inline script.
 	if (wizard.open) {
 		focusStep();
+		watchScan();
 	}
 
-	// For the later steps.
-	window.wplpWizard = { open: open, goTo: goTo };
+	// For admin-revamp.js and the later steps.
+	window.wplpWizard = { open: open, goTo: goTo, accountConnected: accountConnected };
 });

@@ -40,9 +40,9 @@ class Gdpr_Cookie_Consent_Onboarding_Wizard {
 	const STEPS = array( 'connect', 'scan', 'banner' );
 
 	/**
-	 * Steps that have a screen. TEMP: 'banner' is only shown in the stepper for now.
+	 * Steps that have a screen. TEMP: 'banner' is a placeholder for now.
 	 */
-	const BUILT_STEPS = array( 'connect', 'scan' );
+	const BUILT_STEPS = array( 'connect', 'scan', 'banner' );
 
 	/**
 	 * Saved progress, with defaults for a fresh install and anything invalid.
@@ -80,6 +80,7 @@ class Gdpr_Cookie_Consent_Onboarding_Wizard {
 		$is_connected = filter_var( $is_connected, FILTER_VALIDATE_BOOLEAN );
 		$state        = self::get_state();
 		$current_step = ( $is_connected && 'connect' === $state['current_step'] ) ? 'scan' : $state['current_step'];
+		$is_scanning  = (bool) get_option( 'gdpr_scanning_action_hash' );
 
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only reads the screen slug.
 		$page      = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
@@ -90,6 +91,19 @@ class Gdpr_Cookie_Consent_Onboarding_Wizard {
 		wp_enqueue_style( 'wplp-onboarding-wizard', GDPR_URL . 'admin/css/wplp-onboarding-wizard.css', array(), GDPR_COOKIE_CONSENT_VERSION );
 		wp_print_styles( 'wplp-onboarding-wizard' );
 		wp_enqueue_script( 'wplp-onboarding-wizard', GDPR_URL . 'admin/js/wplp-onboarding-wizard.js', array( 'jquery' ), GDPR_COOKIE_CONSENT_VERSION, true );
+		wp_localize_script(
+			'wplp-onboarding-wizard',
+			'wplp_wizard_data',
+			array(
+				'scan_nonce' => wp_create_nonce( 'wpl_cookie_scanner' ),
+				'messages'   => array(
+					'scan_failed'   => __( 'The scan could not be started. Please try again. If the problem persists, please raise a support ticket.', 'gdpr-cookie-consent' ),
+					'scan_timeout'  => __( 'The scan did not finish. Please try again. If the problem persists, please raise a support ticket.', 'gdpr-cookie-consent' ),
+					'pages_limit'   => __( 'You have exhausted your pages limit. Please upgrade your plan to continue scanning.', 'gdpr-cookie-consent' ),
+					'monthly_limit' => __( 'You have exhausted your monthly scan limit. Either wait for a month or upgrade your plan to continue scanning.', 'gdpr-cookie-consent' ),
+				),
+			)
+		);
 
 		include GDPR_COOKIE_CONSENT_PLUGIN_PATH . 'admin/partials/wplp-onboarding-wizard.php';
 	}

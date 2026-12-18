@@ -81,6 +81,11 @@ html:has(.wplp-wizard[open]) body {
 	box-sizing: border-box;
 }
 
+/* Elements with their own display value would ignore the hidden attribute. */
+.wplp-wizard [hidden] {
+	display: none !important;
+}
+
 /* Header */
 .wplp-wizard .wplp-wizard-header {
 	position: sticky;
@@ -188,11 +193,21 @@ html:has(.wplp-wizard[open]) body {
 }
 
 /* Current step, and the steps before it (done). */
-.wplp-wizard .wplp-wizard-stepper-item[aria-current="step"] .wplp-wizard-stepper-dot,
-.wplp-wizard .wplp-wizard-stepper-item:has(~ [aria-current="step"]) .wplp-wizard-stepper-dot {
+.wplp-wizard .wplp-wizard-stepper-item[aria-current="step"] .wplp-wizard-stepper-dot {
 	border-color: var(--wplp-blue);
 	background: var(--wplp-blue);
 	color: #fff;
+}
+
+.wplp-wizard .wplp-wizard-stepper-item:has(~ [aria-current="step"]) .wplp-wizard-stepper-dot {
+	border-color: #026C3C;
+	background: #026C3C;
+	color: #fff;
+}
+
+.wplp-wizard .wplp-wizard-stepper-item:has(~ [aria-current="step"]) .wplp-wizard-stepper-label {
+	font-weight: 500;
+	color: var(--wplp-ink);
 }
 
 .wplp-wizard .wplp-wizard-stepper-item[aria-current="step"] .wplp-wizard-stepper-label {
@@ -205,6 +220,8 @@ html:has(.wplp-wizard[open]) body {
 
 .wplp-wizard .wplp-wizard-stepper-item:has(~ [aria-current="step"]) .wplp-wizard-stepper-dot svg {
 	display: block;
+	width: 24px;
+	height: 24px;
 }
 
 .wplp-wizard .wplp-wizard-exit {
@@ -373,13 +390,9 @@ html:has(.wplp-wizard[open]) body {
 }
 
 .wplp-wizard .wplp-wizard-badge.is-connected {
-	background: #E3F5EC;
-	color: #15803D;
-}
-
-.wplp-wizard .wplp-wizard-badge.is-neutral {
-	background: #EEF2F7;
-	color: var(--wplp-muted);
+	border-radius: 999px;
+	background: #E6F5EE;
+	color: #026C3C;
 }
 
 /* Benefits */
@@ -476,7 +489,12 @@ html:has(.wplp-wizard[open]) body {
 	text-decoration: underline;
 }
 
-/* Connect, while the sign-in requests run. */
+.wplp-wizard .wplp-wizard-btn:disabled {
+	opacity: .5;
+	cursor: not-allowed;
+}
+
+/* Connect and Start Scan, while their requests run. */
 .wplp-wizard .wplp-wizard-btn.is-loading {
 	opacity: .75;
 	pointer-events: none;
@@ -498,36 +516,127 @@ html:has(.wplp-wizard[open]) body {
 	}
 }
 
-/* Step 2 (TEMP dummy UI) */
-.wplp-wizard .wplp-wizard-scan-preview {
-	margin: 0 0 20px;
-	padding: 0;
-	border: 1px solid var(--wplp-line);
-	border-radius: 12px;
-	list-style: none;
+/* Step 2: Scan Website */
+.wplp-wizard .wplp-wizard-step[data-step="scan"] .wplp-wizard-site {
+	margin-bottom: 18px;
+}
+
+.wplp-wizard .wplp-wizard-step[data-step="scan"] .wplp-wizard-lead {
+	line-height: 26px;
+}
+
+.wplp-wizard .wplp-wizard-step[data-step="scan"] .wplp-wizard-site-name,
+.wplp-wizard .wplp-wizard-step[data-step="scan"] .wplp-wizard-badge {
+	font-family: var(--wplp-font-heading);
+}
+
+/* The link's text, not its padding, lines up with the card's content. */
+.wplp-wizard .wplp-wizard-actions-split .wplp-wizard-btn-link {
+	margin-inline-start: -8px;
+}
+
+.wplp-wizard .wplp-wizard-continue {
+	margin-inline-start: auto;
+	padding-inline: 20px;
+}
+
+.wplp-wizard .wplp-wizard-scan {
+	padding-inline: 18px 20px;
+}
+
+.wplp-wizard .wplp-wizard-scan svg {
+	width: 20px;
+	height: 20px;
+}
+
+.wplp-wizard .wplp-wizard-scan-error {
+	margin: 0 0 22px;
+	padding: 12px 16px;
+	border-radius: 8px;
+	background: #FBE4E4;
+	font-size: 14px;
+	line-height: 20px;
+	color: #B42318;
+}
+
+/* Scan in progress */
+.wplp-wizard .wplp-wizard-progress {
 	text-align: start;
 }
 
-.wplp-wizard .wplp-wizard-scan-preview li {
+.wplp-wizard .wplp-wizard-progress-head {
 	display: flex;
 	align-items: center;
-	justify-content: space-between;
-	gap: 16px;
+	gap: 18px;
+	margin-bottom: 25px;
+	padding-bottom: 24px;
+	border-bottom: 1px solid #D4D4D8;
+}
+
+.wplp-wizard .wplp-wizard-progress-head .wplp-wizard-title {
+	margin: 0 0 2px;
+	font-weight: 600;
+}
+
+.wplp-wizard .wplp-wizard-progress-icon {
+	position: relative;
+	flex: 0 0 auto;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 56px;
+	height: 56px;
+	border-radius: 50%;
+	background: #E6EDF6;
+	color: var(--wplp-blue);
+}
+
+/* Scan complete */
+.wplp-wizard .wplp-wizard-progress.is-complete .wplp-wizard-progress-head {
+	padding-bottom: 0;
+	border-bottom: 0;
+}
+
+.wplp-wizard .wplp-wizard-progress.is-complete .wplp-wizard-progress-icon {
+	background: #026C3C;
+	color: #fff;
+}
+
+.wplp-wizard .wplp-wizard-progress.is-complete .wplp-wizard-progress-icon::after {
+	content: none;
+}
+
+.wplp-wizard .wplp-wizard-progress.is-complete .wplp-wizard-progress-icon svg {
+	width: 28px;
+	height: 28px;
+}
+
+/* The quarter ring that turns around the icon. */
+.wplp-wizard .wplp-wizard-progress-icon::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: 50%;
+	background: conic-gradient(var(--wplp-blue) 25%, transparent 0);
+	-webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+	mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+	animation: wplp-wizard-spin 1.2s linear infinite;
+}
+
+.wplp-wizard .wplp-wizard-progress-icon svg {
+	width: 20px;
+	height: 20px;
+}
+
+.wplp-wizard .wplp-wizard-progress-text {
 	margin: 0;
-	padding: 14px 16px;
-	font-size: 15px;
-	color: var(--wplp-ink);
+	font-size: 14px;
+	line-height: 22px;
+	color: #52525B;
 }
 
-.wplp-wizard .wplp-wizard-scan-preview li + li {
-	border-top: 1px solid var(--wplp-line);
-}
-
-.wplp-wizard .wplp-wizard-skeleton {
-	width: 96px;
-	height: 10px;
-	border-radius: 5px;
-	background: #E5E7EB;
+.wplp-wizard .wplp-wizard-progress > .wplp-wizard-progress-text {
+	margin-bottom: 23px;
 }
 
 .wplp-wizard .wplp-wizard-note {
@@ -662,6 +771,13 @@ html:has(.wplp-wizard[open]) body {
 	.wplp-wizard .wplp-wizard-exit {
 		align-self: flex-end;
 		order: -1;
+	}
+}
+
+/* The scan cards sit in the middle of the space below the stepper. */
+@media (min-width: 961px) {
+	.wplp-wizard .wplp-wizard-outlet:has(> [data-step="scan"]:not([hidden])) {
+		margin-block: auto;
 	}
 }
 
