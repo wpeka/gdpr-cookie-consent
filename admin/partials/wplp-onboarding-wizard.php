@@ -3,7 +3,7 @@
  * Onboarding wizard markup.
  *
  * Printed by Gdpr_Cookie_Consent_Onboarding_Wizard::render(), which sets $is_connected, $is_scanning,
- * $current_step and $auto_open. It must be in the page HTML before admin-revamp.js runs: that script binds the Connect
+ * $current_step, $auto_open and $banner. It must be in the page HTML before admin-revamp.js runs: that script binds the Connect
  * button (.gdpr-dashboard-start-auth) on load.
  *
  * @package Gdpr_Cookie_Consent
@@ -20,6 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @var bool   $is_scanning
  * @var string $current_step
  * @var bool   $auto_open
+ * @var array  $banner Step 3's choices, see get_banner_fields().
  */
 
 $wplp_wizard_labels = array(
@@ -34,24 +35,32 @@ $wplp_wizard_icon_globe = '<svg width="24" height="24" viewBox="0 0 24 24" fill=
 $wplp_wizard_icon_search = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="11.5" r="9.5"/><path d="M18.5 18.5l3 3.5"/></svg>';
 $wplp_wizard_icon_arrow = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M1.5 8h13M10 3.5L14.5 8 10 12.5"/></svg>';
 $wplp_wizard_icon_check = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true" focusable="false"><path d="M2.5 6.2l2.2 2.2 4.8-4.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+// The Pro crown used across the plugin's settings, in a darker gold for 3:1 contrast (WCAG 1.4.11).
+$wplp_wizard_icon_crown = '<svg width="16" height="16" viewBox="0 0 640 640" fill="#B7791F" aria-hidden="true" focusable="false"><path d="M345 151.2C354.2 143.9 360 132.6 360 120C360 97.9 342.1 80 320 80C297.9 80 280 97.9 280 120C280 132.6 285.9 143.9 295 151.2L226.6 258.8C216.6 274.5 195.3 278.4 180.4 267.2L120.9 222.7C125.4 216.3 128 208.4 128 200C128 177.9 110.1 160 88 160C65.9 160 48 177.9 48 200C48 221.8 65.5 239.6 87.2 240L119.8 457.5C124.5 488.8 151.4 512 183.1 512L456.9 512C488.6 512 515.5 488.8 520.2 457.5L552.8 240C574.5 239.6 592 221.8 592 200C592 177.9 574.1 160 552 160C529.9 160 512 177.9 512 200C512 208.4 514.6 216.3 519.1 222.7L459.7 267.3C444.8 278.5 423.5 274.6 413.5 258.9L345 151.2z"/><path d="M180 550H460" fill="none" stroke="#B7791F" stroke-width="28" stroke-linecap="round"/></svg>';
 ?>
 <dialog id="wplp-onboarding-wizard" class="wplp-wizard" aria-label="<?php esc_attr_e( 'Cookie Consent setup', 'gdpr-cookie-consent' ); ?>">
 	<div class="wplp-wizard-header">
 		<img class="wplp-wizard-logo" src="<?php echo esc_url( GDPR_URL . 'admin/images/WPLPCompliancePlatformWhite.png' ); ?>" alt="<?php esc_attr_e( 'WPLP Compliance Platform', 'gdpr-cookie-consent' ); ?>">
-		<a class="wplp-wizard-help" href="https://wplegalpages.com/docs/wplp-docs/" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Help', 'gdpr-cookie-consent' ); ?></a>
+		<a class="wplp-wizard-help" href="https://wplegalpages.com/docs/wplp-docs/" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Help', 'gdpr-cookie-consent' ); ?><span class="screen-reader-text"> <?php esc_html_e( '(opens in a new tab)', 'gdpr-cookie-consent' ); ?></span></a>
 	</div>
 
 	<div class="wplp-wizard-main">
 		<div class="wplp-wizard-nav">
-			<?php // The current step has aria-current; the CSS marks the steps before it as done. ?>
+			<?php // The current step has aria-current; the CSS marks the steps before it as done, except skipped ones (data-skipped): without a connection, Connect and Scan. ?>
 			<ol class="wplp-wizard-stepper">
 				<?php foreach ( Gdpr_Cookie_Consent_Onboarding_Wizard::STEPS as $wplp_wizard_i => $wplp_wizard_step ) : ?>
-					<li class="wplp-wizard-stepper-item" data-step="<?php echo esc_attr( $wplp_wizard_step ); ?>"<?php echo $wplp_wizard_step === $current_step ? ' aria-current="step"' : ''; ?>>
+					<li class="wplp-wizard-stepper-item" data-step="<?php echo esc_attr( $wplp_wizard_step ); ?>"<?php echo $wplp_wizard_step === $current_step ? ' aria-current="step"' : ''; ?><?php echo ( ! $is_connected && in_array( $wplp_wizard_step, array( 'connect', 'scan' ), true ) ) ? ' data-skipped' : ''; ?>>
 						<span class="wplp-wizard-stepper-dot">
 							<span class="wplp-wizard-stepper-num"><?php echo esc_html( $wplp_wizard_i + 1 ); ?></span>
 							<?php echo $wplp_wizard_icon_check; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?>
+							<?php if ( 'scan' === $wplp_wizard_step && ! $is_connected ) : ?>
+								<?php // Why Scan is skipped, on hover. Screen readers hear "skipped" from the status below. ?>
+								<span class="wplp-wizard-tip wplp-wizard-tip-connect" role="tooltip" aria-hidden="true"><?php esc_html_e( 'Connect your WPLP account to scan your website.', 'gdpr-cookie-consent' ); ?></span>
+							<?php endif; ?>
 						</span>
 						<span class="wplp-wizard-stepper-label"><?php echo esc_html( $wplp_wizard_labels[ $wplp_wizard_step ] ); ?></span>
+						<?php // ", completed" / ", skipped", for screen readers: filled in by the JS. ?>
+						<span class="screen-reader-text wplp-wizard-stepper-status"></span>
 					</li>
 				<?php endforeach; ?>
 			</ol>
@@ -77,17 +86,16 @@ $wplp_wizard_icon_check = '<svg width="12" height="12" viewBox="0 0 12 12" fill=
 						<span class="wplp-wizard-tile wplp-wizard-tile-wplp"><span class="wplp-wizard-tile-mark"></span></span>
 					</div>
 
-					<h1 class="wplp-wizard-title" tabindex="-1"><?php esc_html_e( 'Connect your account', 'gdpr-cookie-consent' ); ?></h1>
-					<p class="wplp-wizard-lead"><?php esc_html_e( 'Connect your website to your WPLP account to finish setting up Cookie Consent.', 'gdpr-cookie-consent' ); ?></p>
+					<h1 class="wplp-wizard-title" tabindex="-1" data-when="disconnected"<?php echo $is_connected ? ' hidden' : ''; ?>><?php esc_html_e( 'Connect your account', 'gdpr-cookie-consent' ); ?></h1>
+					<h1 class="wplp-wizard-title" tabindex="-1" data-when="connected"<?php echo $is_connected ? '' : ' hidden'; ?>><?php esc_html_e( 'Your account is connected', 'gdpr-cookie-consent' ); ?></h1>
+					<p class="wplp-wizard-lead" data-when="disconnected"<?php echo $is_connected ? ' hidden' : ''; ?>><?php esc_html_e( 'Connect your website to your WPLP account to finish setting up Cookie Consent.', 'gdpr-cookie-consent' ); ?></p>
+					<p class="wplp-wizard-lead" data-when="connected"<?php echo $is_connected ? '' : ' hidden'; ?>><?php esc_html_e( 'Your website is connected to your WPLP account. Continue to scan it for cookies.', 'gdpr-cookie-consent' ); ?></p>
 
 					<div class="wplp-wizard-site">
 						<span class="wplp-wizard-site-icon"><?php echo $wplp_wizard_icon_globe; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?></span>
 						<span class="wplp-wizard-site-name"><?php echo esc_html( $wplp_wizard_domain ); ?></span>
-						<?php if ( $is_connected ) : ?>
-							<span class="wplp-wizard-badge is-connected"><?php esc_html_e( 'Connected', 'gdpr-cookie-consent' ); ?></span>
-						<?php else : ?>
-							<span class="wplp-wizard-badge"><?php esc_html_e( 'Not Connected', 'gdpr-cookie-consent' ); ?></span>
-						<?php endif; ?>
+						<span class="wplp-wizard-badge is-connected" data-when="connected"<?php echo $is_connected ? '' : ' hidden'; ?>><?php esc_html_e( 'Connected', 'gdpr-cookie-consent' ); ?></span>
+						<span class="wplp-wizard-badge" data-when="disconnected"<?php echo $is_connected ? ' hidden' : ''; ?>><?php esc_html_e( 'Not Connected', 'gdpr-cookie-consent' ); ?></span>
 					</div>
 
 					<ul class="wplp-wizard-benefits">
@@ -96,14 +104,14 @@ $wplp_wizard_icon_check = '<svg width="12" height="12" viewBox="0 0 12 12" fill=
 						<li><span class="wplp-wizard-benefit-check"><?php echo $wplp_wizard_icon_check; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?></span><?php esc_html_e( 'Manage all your sites with one login.', 'gdpr-cookie-consent' ); ?></li>
 					</ul>
 
+					<p class="wplp-wizard-error wplp-wizard-connect-error" role="alert" hidden></p>
+
+					<?php // Both sets are printed: the account can connect without a reload, and Back can return here. ?>
 					<div class="wplp-wizard-actions">
-						<?php if ( $is_connected ) : ?>
-							<button type="button" class="wplp-wizard-btn wplp-wizard-btn-primary" data-goto="scan"><?php esc_html_e( 'Continue', 'gdpr-cookie-consent' ); ?></button>
-						<?php else : ?>
-							<?php // .gdpr-dashboard-start-auth: admin-revamp.js runs the existing sign-in. ?>
-							<button type="button" class="wplp-wizard-btn wplp-wizard-btn-primary wplp-wizard-connect gdpr-dashboard-start-auth"><?php esc_html_e( 'Connect your WPLP account', 'gdpr-cookie-consent' ); ?></button>
-							<button type="button" class="wplp-wizard-btn wplp-wizard-btn-link wplp-wizard-skip"><?php esc_html_e( 'Skip Connection', 'gdpr-cookie-consent' ); ?></button>
-						<?php endif; ?>
+						<button type="button" class="wplp-wizard-btn wplp-wizard-btn-primary" data-goto="scan" data-when="connected"<?php echo $is_connected ? '' : ' hidden'; ?>><?php esc_html_e( 'Continue', 'gdpr-cookie-consent' ); ?></button>
+						<?php // .gdpr-dashboard-start-auth: admin-revamp.js runs the existing sign-in. ?>
+						<button type="button" class="wplp-wizard-btn wplp-wizard-btn-primary wplp-wizard-connect gdpr-dashboard-start-auth" data-when="disconnected"<?php echo $is_connected ? ' hidden' : ''; ?>><?php esc_html_e( 'Connect your WPLP account', 'gdpr-cookie-consent' ); ?></button>
+						<button type="button" class="wplp-wizard-btn wplp-wizard-btn-link wplp-wizard-skip" data-when="disconnected"<?php echo $is_connected ? ' hidden' : ''; ?>><?php esc_html_e( 'Skip Connection', 'gdpr-cookie-consent' ); ?></button>
 					</div>
 				</div>
 			</section>
@@ -134,6 +142,8 @@ $wplp_wizard_icon_check = '<svg width="12" height="12" viewBox="0 0 12 12" fill=
 					<p class="wplp-wizard-scan-error" role="alert" hidden></p>
 
 					<div class="wplp-wizard-actions wplp-wizard-actions-split">
+						<?php // Only after connecting in the wizard (accountConnected()): a site that was already connected starts here. ?>
+						<button type="button" class="wplp-wizard-btn wplp-wizard-btn-link wplp-wizard-scan-back" data-goto="connect" hidden><?php esc_html_e( 'Back', 'gdpr-cookie-consent' ); ?></button>
 						<button type="button" class="wplp-wizard-btn wplp-wizard-btn-link" data-goto="banner"><?php esc_html_e( 'I’ll Do It Later', 'gdpr-cookie-consent' ); ?></button>
 						<button type="button" class="wplp-wizard-btn wplp-wizard-btn-primary wplp-wizard-scan"<?php disabled( ! $is_connected ); ?>>
 							<?php echo $wplp_wizard_icon_search; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?>
@@ -157,6 +167,8 @@ $wplp_wizard_icon_check = '<svg width="12" height="12" viewBox="0 0 12 12" fill=
 						</div>
 					</div>
 					<p class="wplp-wizard-progress-text"><?php esc_html_e( 'We run this on our servers, so you can continue the setup now. The scan will keep running in the background. We will send the results to your email.', 'gdpr-cookie-consent' ); ?></p>
+					<?php // Shown if the wizard stops checking on the scan (the session expired, or the checks keep failing). ?>
+					<p class="wplp-wizard-note wplp-wizard-scan-check-failed" role="status" hidden></p>
 					<div class="wplp-wizard-actions wplp-wizard-actions-split">
 						<button type="button" class="wplp-wizard-btn wplp-wizard-btn-primary wplp-wizard-continue" data-goto="banner">
 							<?php esc_html_e( 'Continue to Set up banner', 'gdpr-cookie-consent' ); ?>
@@ -183,14 +195,114 @@ $wplp_wizard_icon_check = '<svg width="12" height="12" viewBox="0 0 12 12" fill=
 				</div>
 			</section>
 
-			<?php // Step 3: Set up banner. TEMP: placeholder until the real step is built. ?>
+			<?php // Step 3: Set up banner. Publish saves the choices and completes the wizard (ajax_publish()). ?>
 			<section class="wplp-wizard-step" data-step="banner"<?php echo 'banner' === $current_step ? '' : ' hidden'; ?>>
-				<div class="wplp-wizard-card">
-					<h1 class="wplp-wizard-title" tabindex="-1"><?php esc_html_e( 'Set up your banner', 'gdpr-cookie-consent' ); ?></h1>
-					<p class="wplp-wizard-lead"><?php esc_html_e( 'You can set up your cookie banner from the plugin settings.', 'gdpr-cookie-consent' ); ?></p>
+				<?php // No <form>: Enter on a radio would submit it. The wplp_wizard_ names keep the radio groups apart from the screen behind. ?>
+				<div class="wplp-wizard-card wplp-wizard-banner">
+					<h1 class="wplp-wizard-title" tabindex="-1"><?php esc_html_e( 'Set up your cookie banner', 'gdpr-cookie-consent' ); ?></h1>
+					<p class="wplp-wizard-lead"><?php esc_html_e( 'Pick a style. You can fine-tune it later.', 'gdpr-cookie-consent' ); ?></p>
+
+					<fieldset class="wplp-wizard-field">
+						<legend class="wplp-wizard-label"><?php esc_html_e( 'Applicable Laws', 'gdpr-cookie-consent' ); ?></legend>
+						<?php // Each chip has a tooltip (hover or keyboard focus), also read out through aria-describedby. ?>
+						<div class="wplp-wizard-chips">
+							<span class="wplp-wizard-chip-wrap">
+								<label class="wplp-wizard-chip">
+									<input type="radio" name="wplp_wizard_law_mode" value="manual" aria-describedby="wplp-wizard-manual-tip"<?php checked( 'manual', $banner['law_mode'] ); ?>>
+									<?php echo $wplp_wizard_icon_check; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?>
+									<?php esc_html_e( 'Choose Manually', 'gdpr-cookie-consent' ); ?>
+								</label>
+								<span class="wplp-wizard-tip" role="tooltip" id="wplp-wizard-manual-tip"><?php esc_html_e( 'Pick one law from the list. Every visitor sees the banner for that law, wherever they are.', 'gdpr-cookie-consent' ); ?></span>
+							</span>
+							<?php // Free plans: [data-pro] stays disabled until a paid account connects (see unlockPro() in the JS). ?>
+							<span class="wplp-wizard-chip-wrap">
+								<label class="wplp-wizard-chip">
+									<input type="radio" name="wplp_wizard_law_mode" value="auto" aria-describedby="wplp-wizard-auto-tip"<?php checked( 'auto', $banner['law_mode'] ); ?><?php echo $banner['is_pro'] ? '' : ' data-pro disabled'; ?>>
+									<?php echo $wplp_wizard_icon_check; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?>
+									<?php esc_html_e( 'Detect Automatically', 'gdpr-cookie-consent' ); ?>
+								</label>
+								<?php if ( ! $banner['is_pro'] ) : ?>
+									<a class="wplp-wizard-pro" href="https://wplegalpages.com/pricing?utm_source=wp_cookie_consent&amp;utm_medium=law_detector&amp;utm_campaign=plugin_upgrade" target="_blank" rel="noopener noreferrer" aria-describedby="wplp-wizard-auto-tip">
+										<?php echo $wplp_wizard_icon_crown; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?>
+										<span class="screen-reader-text"><?php esc_html_e( 'Upgrade to Pro (opens in a new tab)', 'gdpr-cookie-consent' ); ?></span>
+									</a>
+								<?php endif; ?>
+								<span class="wplp-wizard-tip" role="tooltip" id="wplp-wizard-auto-tip">
+									<?php esc_html_e( "Each visitor sees the banner for their own region's law, detected from their location.", 'gdpr-cookie-consent' ); ?>
+									<?php if ( ! $banner['is_pro'] ) : ?>
+										<strong class="wplp-wizard-tip-pro"><?php esc_html_e( 'Upgrade to Pro to use it.', 'gdpr-cookie-consent' ); ?></strong>
+									<?php endif; ?>
+								</span>
+							</span>
+						</div>
+
+						<div data-when="law-manual"<?php echo 'manual' === $banner['law_mode'] ? '' : ' hidden'; ?>>
+							<label class="screen-reader-text" for="wplp-wizard-law"><?php esc_html_e( 'Law', 'gdpr-cookie-consent' ); ?></label>
+							<select class="wplp-wizard-select" id="wplp-wizard-law" name="wplp_wizard_law">
+								<?php foreach ( $banner['laws'] as $wplp_wizard_code => $wplp_wizard_law ) : ?>
+									<?php if ( $wplp_wizard_law['pro'] && ! $banner['is_pro'] ) : ?>
+										<?php
+										// The crown shows where the browser draws the list itself (appearance: base-select, see the CSS); there
+										// '(Pro)' is only for screen readers. Other browsers drop the markup and show '(Pro)' as text.
+										// unlockPro() puts back the plain name from data-name.
+										?>
+										<option value="<?php echo esc_attr( $wplp_wizard_code ); ?>" data-name="<?php echo esc_attr( $wplp_wizard_law['label'] ); ?>" data-pro disabled><?php echo esc_html( $wplp_wizard_law['label'] ); ?><?php echo $wplp_wizard_icon_crown; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?><span class="wplp-wizard-option-pro"> <?php esc_html_e( '(Pro)', 'gdpr-cookie-consent' ); ?></span></option>
+									<?php else : ?>
+										<option value="<?php echo esc_attr( $wplp_wizard_code ); ?>"<?php selected( $wplp_wizard_code, $banner['law'] ); ?>><?php echo esc_html( $wplp_wizard_law['label'] ); ?></option>
+									<?php endif; ?>
+								<?php endforeach; ?>
+							</select>
+						</div>
+						<p class="wplp-wizard-hint" data-when="law-auto"<?php echo 'auto' === $banner['law_mode'] ? '' : ' hidden'; ?>><?php esc_html_e( "You can still edit each law's banner text later in the plugin settings.", 'gdpr-cookie-consent' ); ?></p>
+					</fieldset>
+
+					<div class="wplp-wizard-field">
+						<label class="wplp-wizard-label" for="wplp-wizard-language"><?php esc_html_e( 'Banner Language', 'gdpr-cookie-consent' ); ?></label>
+						<select class="wplp-wizard-select" id="wplp-wizard-language" name="wplp_wizard_language">
+							<?php foreach ( $banner['languages'] as $wplp_wizard_language ) : ?>
+								<option value="<?php echo esc_attr( $wplp_wizard_language['code'] ); ?>"<?php selected( $wplp_wizard_language['code'], $banner['language'] ); ?>><?php echo esc_html( $wplp_wizard_language['label'] ); ?></option>
+							<?php endforeach; ?>
+						</select>
+					</div>
+
+					<fieldset class="wplp-wizard-field">
+						<legend class="wplp-wizard-label"><?php esc_html_e( 'Banner Style', 'gdpr-cookie-consent' ); ?></legend>
+						<div class="wplp-wizard-styles">
+							<?php
+							$wplp_wizard_styles = array(
+								'light'   => __( 'Light', 'gdpr-cookie-consent' ),
+								'dark'    => __( 'Dark', 'gdpr-cookie-consent' ),
+								'minimal' => __( 'Minimal', 'gdpr-cookie-consent' ),
+							);
+							foreach ( $wplp_wizard_styles as $wplp_wizard_style => $wplp_wizard_style_name ) :
+								?>
+								<?php
+								// Without a connection only Light can be picked; the others get a tooltip saying why
+								// (aria-hidden in the label, so it isn't part of the name; aria-describedby reads it).
+								$wplp_wizard_locked = ! $banner['is_connected'] && 'light' !== $wplp_wizard_style;
+								?>
+								<label class="wplp-wizard-style is-<?php echo esc_attr( $wplp_wizard_style ); ?>">
+									<input type="radio" name="wplp_wizard_style" value="<?php echo esc_attr( $wplp_wizard_style ); ?>"<?php checked( $wplp_wizard_style, $banner['style'] ); ?><?php echo $wplp_wizard_locked ? ' data-connected-only disabled aria-describedby="wplp-wizard-style-tip-' . esc_attr( $wplp_wizard_style ) . '"' : ''; ?>>
+									<?php // A drawing of the banner: two lines of text and two buttons. ?>
+									<span class="wplp-wizard-style-preview" aria-hidden="true"><i></i><i></i><b></b><b></b></span>
+									<span class="wplp-wizard-style-name"><?php echo esc_html( $wplp_wizard_style_name ); ?></span>
+									<?php if ( $wplp_wizard_locked ) : ?>
+										<span class="wplp-wizard-tip wplp-wizard-tip-connect" role="tooltip" id="wplp-wizard-style-tip-<?php echo esc_attr( $wplp_wizard_style ); ?>" aria-hidden="true"><?php esc_html_e( 'Connect your WPLP account to use this style.', 'gdpr-cookie-consent' ); ?></span>
+									<?php endif; ?>
+								</label>
+							<?php endforeach; ?>
+						</div>
+					</fieldset>
+
+					<p class="wplp-wizard-error wplp-wizard-publish-error" role="alert" hidden></p>
+
 					<div class="wplp-wizard-actions wplp-wizard-actions-split">
-						<button type="button" class="wplp-wizard-btn wplp-wizard-btn-link" data-goto="scan"><?php esc_html_e( 'Back', 'gdpr-cookie-consent' ); ?></button>
-						<button type="button" class="wplp-wizard-btn wplp-wizard-btn-primary wplp-wizard-close"><?php esc_html_e( 'Go to settings', 'gdpr-cookie-consent' ); ?></button>
+						<?php // To Scan when connected, else to step 1 (Scan was skipped): see the JS. ?>
+						<button type="button" class="wplp-wizard-btn wplp-wizard-btn-link wplp-wizard-banner-back"><?php esc_html_e( 'Back', 'gdpr-cookie-consent' ); ?></button>
+						<button type="button" class="wplp-wizard-btn wplp-wizard-btn-primary wplp-wizard-continue wplp-wizard-publish">
+							<?php esc_html_e( 'Publish & Go to Dashboard', 'gdpr-cookie-consent' ); ?>
+							<?php echo $wplp_wizard_icon_arrow; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?>
+						</button>
 					</div>
 				</div>
 			</section>
@@ -208,7 +320,8 @@ $wplp_wizard_icon_check = '<svg width="12" height="12" viewBox="0 0 12 12" fill=
 			<p class="wplp-wizard-modal-text" id="wplp-wizard-skip-desc"><?php esc_html_e( 'Without a connection, you will not be able to scan your website for cookies or use premium features. Are you sure you want to skip?', 'gdpr-cookie-consent' ); ?></p>
 			<div class="wplp-wizard-modal-actions">
 				<?php // The safe choice gets focus when the dialog opens. ?>
-				<button type="button" class="wplp-wizard-btn wplp-wizard-btn-link wplp-wizard-btn-auto" data-goto="scan"><?php esc_html_e( 'Yes, skip connection', 'gdpr-cookie-consent' ); ?></button>
+				<?php // Scanning needs a connection, so skipping it skips Scan too. ?>
+				<button type="button" class="wplp-wizard-btn wplp-wizard-btn-link wplp-wizard-btn-auto" data-goto="banner"><?php esc_html_e( 'Yes, skip connection', 'gdpr-cookie-consent' ); ?></button>
 				<button type="button" class="wplp-wizard-btn wplp-wizard-btn-primary wplp-wizard-skip-cancel" autofocus><?php esc_html_e( 'No, go back and connect', 'gdpr-cookie-consent' ); ?></button>
             </div>
 		</div>

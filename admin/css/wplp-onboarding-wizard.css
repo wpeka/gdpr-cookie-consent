@@ -65,7 +65,7 @@ html:has(.wplp-wizard[open]) body {
 	background: var(--wplp-bg);
 	font-family: var(--wplp-font-body);
 	color: var(--wplp-text);
-	overflow-y: auto;
+	overflow: hidden;
 	-webkit-font-smoothing: antialiased;
 }
 
@@ -120,13 +120,19 @@ html:has(.wplp-wizard[open]) body {
 	text-decoration: underline;
 }
 
-/* Stepper row */
+/*
+ * Everything under the header scrolls, so the header keeps the full width. The scrollbar's space is kept
+ * on both sides, so the centred content doesn't jump when a step gets tall enough to scroll.
+ */
 .wplp-wizard .wplp-wizard-main {
-	flex: 1 0 auto;
+	flex: 1 1 auto;
+	min-height: 0;
 	display: flex;
 	flex-direction: column;
 	align-items: center;
 	padding: 48px 24px 64px;
+	overflow-y: auto;
+	scrollbar-gutter: stable both-edges;
 }
 
 /* Stepper centred, Exit Setup at the end. If space runs short the stepper moves over; they never overlap. */
@@ -179,6 +185,18 @@ html:has(.wplp-wizard[open]) body {
 	color: var(--wplp-ink);
 }
 
+/* Scan's tooltip when there's no connection: centred under its dot. */
+.wplp-wizard .wplp-wizard-stepper-dot {
+	position: relative;
+}
+
+.wplp-wizard .wplp-wizard-stepper-dot .wplp-wizard-tip {
+	top: calc(100% + 10px);
+	bottom: auto;
+	inset-inline-start: 50%;
+	transform: translateX(-50%);
+}
+
 .wplp-wizard .wplp-wizard-stepper-dot svg {
 	display: none;
 	width: 16px;
@@ -188,24 +206,24 @@ html:has(.wplp-wizard[open]) body {
 .wplp-wizard .wplp-wizard-stepper-label {
 	font-size: 18px;
 	font-weight: 600;
-	color: #64748B;
+	color: var(--wplp-muted);
 	white-space: nowrap;
 }
 
-/* Current step, and the steps before it (done). */
+/* Current step, and the steps before it (done). A skipped Connect step stays as it was. */
 .wplp-wizard .wplp-wizard-stepper-item[aria-current="step"] .wplp-wizard-stepper-dot {
 	border-color: var(--wplp-blue);
 	background: var(--wplp-blue);
 	color: #fff;
 }
 
-.wplp-wizard .wplp-wizard-stepper-item:has(~ [aria-current="step"]) .wplp-wizard-stepper-dot {
+.wplp-wizard .wplp-wizard-stepper-item:not([data-skipped]):has(~ [aria-current="step"]) .wplp-wizard-stepper-dot {
 	border-color: #026C3C;
 	background: #026C3C;
 	color: #fff;
 }
 
-.wplp-wizard .wplp-wizard-stepper-item:has(~ [aria-current="step"]) .wplp-wizard-stepper-label {
+.wplp-wizard .wplp-wizard-stepper-item:not([data-skipped]):has(~ [aria-current="step"]) .wplp-wizard-stepper-label {
 	font-weight: 500;
 	color: var(--wplp-ink);
 }
@@ -214,11 +232,11 @@ html:has(.wplp-wizard[open]) body {
 	color: var(--wplp-ink);
 }
 
-.wplp-wizard .wplp-wizard-stepper-item:has(~ [aria-current="step"]) .wplp-wizard-stepper-num {
+.wplp-wizard .wplp-wizard-stepper-item:not([data-skipped]):has(~ [aria-current="step"]) .wplp-wizard-stepper-num {
 	display: none;
 }
 
-.wplp-wizard .wplp-wizard-stepper-item:has(~ [aria-current="step"]) .wplp-wizard-stepper-dot svg {
+.wplp-wizard .wplp-wizard-stepper-item:not([data-skipped]):has(~ [aria-current="step"]) .wplp-wizard-stepper-dot svg {
 	display: block;
 	width: 24px;
 	height: 24px;
@@ -372,9 +390,7 @@ html:has(.wplp-wizard[open]) body {
 .wplp-wizard .wplp-wizard-site-name {
 	flex: 1;
 	min-width: 0;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
+	overflow-wrap: anywhere;
 	font-size: 16px;
 	color: var(--wplp-ink);
 }
@@ -452,6 +468,8 @@ html:has(.wplp-wizard[open]) body {
 	font-weight: 600;
 	line-height: 20px;
 	cursor: pointer;
+	-webkit-user-select: none;
+	user-select: none;
 	transition: background-color .15s ease, color .15s ease, opacity .15s ease;
 }
 
@@ -510,6 +528,10 @@ html:has(.wplp-wizard[open]) body {
 	animation: wplp-wizard-spin .7s linear infinite;
 }
 
+.wplp-wizard .wplp-wizard-btn.is-loading svg {
+	display: none;
+}
+
 @keyframes wplp-wizard-spin {
 	to {
 		transform: rotate(360deg);
@@ -535,6 +557,10 @@ html:has(.wplp-wizard[open]) body {
 	margin-inline-start: -8px;
 }
 
+.wplp-wizard .wplp-wizard-scan-back:not([hidden]) + .wplp-wizard-btn-link {
+	margin-inline-start: auto;
+}
+
 .wplp-wizard .wplp-wizard-continue {
 	margin-inline-start: auto;
 	padding-inline: 20px;
@@ -549,8 +575,10 @@ html:has(.wplp-wizard[open]) body {
 	height: 20px;
 }
 
-.wplp-wizard .wplp-wizard-scan-error {
+.wplp-wizard .wplp-wizard-scan-error,
+.wplp-wizard .wplp-wizard-error {
 	margin: 0 0 22px;
+	text-align: start;
 	padding: 12px 16px;
 	border-radius: 8px;
 	background: #FBE4E4;
@@ -644,6 +672,460 @@ html:has(.wplp-wizard[open]) body {
 	font-size: 14px;
 	line-height: 20px;
 	color: var(--wplp-muted);
+}
+
+/* Step 3: Set up banner */
+.wplp-wizard .wplp-wizard-banner {
+	text-align: start;
+}
+
+.wplp-wizard .wplp-wizard-banner .wplp-wizard-title {
+	margin-bottom: 4px;
+	font-size: 26px;
+}
+
+.wplp-wizard .wplp-wizard-banner .wplp-wizard-lead {
+	margin-bottom: 28px;
+	font-size: 14px;
+	color: var(--wplp-muted);
+}
+
+.wplp-wizard .wplp-wizard-field {
+	min-width: 0;
+	margin: 0 0 28px;
+	padding: 0;
+	border: 0;
+}
+
+.wplp-wizard .wplp-wizard-label {
+	display: block;
+	margin: 0 0 10px;
+	padding: 0;
+	font-size: 15px;
+	font-weight: 500;
+	line-height: 20px;
+	color: var(--wplp-ink);
+}
+
+.wplp-wizard .wplp-wizard-hint {
+	margin: 0;
+	font-size: 13px;
+	line-height: 20px;
+	color: var(--wplp-muted);
+}
+
+/*
+ * Radio cards (law mode chips, style cards): the radio covers its whole label, invisible, so a click
+ * anywhere picks it and the keyboard works as usual. :has() styles the label from the radio's state.
+ */
+.wplp-wizard .wplp-wizard-chip,
+.wplp-wizard .wplp-wizard-style {
+	position: relative;
+	cursor: pointer;
+}
+
+.wplp-wizard .wplp-wizard-chip input,
+.wplp-wizard .wplp-wizard-style input {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	opacity: 0;
+	cursor: inherit;
+}
+
+.wplp-wizard .wplp-wizard-chip:has(:focus-visible),
+.wplp-wizard .wplp-wizard-style:has(:focus-visible) {
+	outline: 2px solid var(--wplp-blue);
+	outline-offset: 2px;
+}
+
+/* Law mode chips */
+.wplp-wizard .wplp-wizard-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	margin-bottom: 14px;
+}
+
+.wplp-wizard .wplp-wizard-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 32px;
+	margin: 0;
+	padding: 0 24px;
+	border: 1px solid #8492A6;
+	border-radius: 999px;
+	background: #fff;
+	font-size: 13px;
+	font-weight: 500;
+	color: var(--wplp-ink);
+	transition: background-color .15s ease, border-color .15s ease;
+}
+
+.wplp-wizard .wplp-wizard-chip:hover {
+	border-color: #64748B;
+}
+
+.wplp-wizard .wplp-wizard-chip svg {
+	display: none;
+	width: 14px;
+	height: 14px;
+}
+
+/* The check (14px + 6px gap) replaces 10px of padding on each side, so the chip keeps its width. */
+.wplp-wizard .wplp-wizard-chip:has(:checked) {
+	padding-inline: 14px;
+	border-color: #B6CAE4;
+	background: #E6EDF6;
+	color: var(--wplp-blue);
+}
+
+.wplp-wizard .wplp-wizard-chip:has(:checked) svg {
+	display: block;
+}
+
+.wplp-wizard .wplp-wizard-chip:has(:disabled) {
+	border-color: var(--wplp-line);
+	background: #F8FAFC;
+	color: #94A3B8;
+	cursor: not-allowed;
+}
+
+/* Each chip and its tooltip. The Pro crown sits inside the chip's end, but outside its label, so it is a link of its own. */
+.wplp-wizard .wplp-wizard-chip-wrap {
+	position: relative;
+	display: inline-flex;
+}
+
+.wplp-wizard .wplp-wizard-chip-wrap:has(.wplp-wizard-pro) .wplp-wizard-chip {
+	padding-inline-end: 36px;
+}
+
+.wplp-wizard .wplp-wizard-pro {
+	position: absolute;
+	top: 50%;
+	inset-inline-end: 8px;
+	display: inline-flex;
+	padding: 3px;
+	border-radius: 50%;
+	transform: translateY(-50%);
+}
+
+.wplp-wizard .wplp-wizard-pro:hover {
+	background: #FEF3DC;
+}
+
+.wplp-wizard .wplp-wizard-tip {
+	position: absolute;
+	text-align: start;
+	font-family: var(--wplp-font-body);
+	font-weight: 400;
+	bottom: calc(100% + 8px);
+	inset-inline-start: 0;
+	z-index: 2;
+	width: max-content;
+	max-width: 220px;
+	padding: 8px 10px;
+	border-radius: 6px;
+	background: var(--wplp-ink);
+	font-size: 12px;
+	line-height: 1.45;
+	color: #fff;
+	opacity: 0;
+	visibility: hidden;
+	pointer-events: none;
+	transition: opacity .15s ease, visibility .15s ease;
+}
+
+/* Shown on hover (after a short pause, so it doesn't flash while the pointer passes over) or keyboard focus. */
+.wplp-wizard .wplp-wizard-chip-wrap:hover .wplp-wizard-tip,
+.wplp-wizard .wplp-wizard-chip-wrap:has(:focus-visible) .wplp-wizard-tip,
+.wplp-wizard .wplp-wizard-style:hover .wplp-wizard-tip,
+.wplp-wizard .wplp-wizard-stepper-item:hover .wplp-wizard-tip {
+	opacity: 1;
+	visibility: visible;
+	transition-delay: .2s;
+}
+
+/* Hidden with Esc, until the pointer or focus leaves (see the JS). */
+.wplp-wizard .wplp-wizard-chip-wrap.is-tip-hidden .wplp-wizard-tip,
+.wplp-wizard .wplp-wizard-style.is-tip-hidden .wplp-wizard-tip,
+.wplp-wizard .wplp-wizard-stepper-item.is-tip-hidden .wplp-wizard-tip {
+	opacity: 0;
+	visibility: hidden;
+	transition: none;
+}
+
+.wplp-wizard .wplp-wizard-tip-pro {
+	display: block;
+	margin-top: 4px;
+	font-weight: 600;
+	color: #FCD34D;
+}
+
+/* Selects (WP admin styles them too: these win) */
+.wplp-wizard .wplp-wizard-select {
+	display: block;
+	width: 100%;
+	max-width: none;
+	height: 44px;
+	min-height: 0;
+	margin: 0;
+	padding: 0 40px 0 12px;
+	border: 1px solid #8492A6;
+	border-radius: 8px;
+	box-shadow: none;
+	background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M2.5 4.5L6 8l3.5-3.5' stroke='%23374151' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 14px center / 12px 12px;
+	-webkit-appearance: none;
+	appearance: none;
+	font-family: inherit;
+	font-size: 15px;
+	line-height: normal;
+	color: var(--wplp-text);
+	cursor: pointer;
+}
+
+.wplp-wizard .wplp-wizard-select:hover {
+	border-color: #64748B;
+	color: var(--wplp-text);
+}
+
+.wplp-wizard .wplp-wizard-select:focus {
+	border-color: var(--wplp-blue);
+	outline: 2px solid var(--wplp-blue);
+	outline-offset: 1px;
+	box-shadow: none;
+	color: var(--wplp-text);
+}
+
+/*
+ * Where supported (Chrome/Edge 135+), the page draws the option list itself, as a popover anchored
+ * below the field. The browser's own popup for a long list opens upward over the field, and on
+ * Linux/Wayland the release of the opening click can land on it and close it straight away.
+ * Other browsers keep their own popup.
+ */
+@supports (appearance: base-select) {
+	.wplp-wizard .wplp-wizard-select,
+	.wplp-wizard .wplp-wizard-select::picker(select) {
+		appearance: base-select;
+	}
+
+	.wplp-wizard .wplp-wizard-select {
+		display: flex;
+		align-items: center;
+	}
+
+	/* The background chevron is used instead. */
+	.wplp-wizard .wplp-wizard-select::picker-icon {
+		display: none;
+	}
+
+	/*
+	 * The list opens on the side with more room and fits in it (100% is the room on that side, as it's
+	 * anchored to the field), so on short screens it never covers its own field.
+	 */
+	.wplp-wizard .wplp-wizard-select::picker(select) {
+		max-block-size: min(320px, 100%);
+		position-try-order: most-block-size;
+		margin-block: 4px;
+		padding: 4px;
+		border: 1px solid var(--wplp-line);
+		border-radius: 8px;
+		background: #fff;
+		box-shadow: 0 12px 28px rgba(15, 23, 42, .14);
+	}
+
+	.wplp-wizard .wplp-wizard-select option {
+		padding: 8px 10px;
+		border-radius: 6px;
+		font-size: 15px;
+		color: var(--wplp-text);
+	}
+
+	.wplp-wizard .wplp-wizard-select option::checkmark {
+		display: none;
+	}
+
+	.wplp-wizard .wplp-wizard-select option:hover {
+		background: #F1F5F9;
+	}
+
+	/* The option the keyboard is on: a ring, so it stands out from the chosen one's fill. */
+	.wplp-wizard .wplp-wizard-select option:focus-visible {
+		outline: 2px solid var(--wplp-blue);
+		outline-offset: -2px;
+		background: #F1F5F9;
+	}
+
+	.wplp-wizard .wplp-wizard-select option:checked {
+		background: #E6EDF6;
+		color: var(--wplp-blue);
+	}
+
+	.wplp-wizard .wplp-wizard-select option:disabled {
+		background: transparent;
+		color: #94A3B8;
+	}
+
+	/* Pro laws on free plans: name, then the crown. "(Pro)" stays for screen readers only. */
+	.wplp-wizard .wplp-wizard-select option {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+	}
+
+	.wplp-wizard .wplp-wizard-select option svg {
+		flex: 0 0 auto;
+		width: 15px;
+		height: 15px;
+	}
+
+	.wplp-wizard .wplp-wizard-option-pro {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+}
+
+/* Style cards */
+.wplp-wizard .wplp-wizard-styles {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 10px;
+}
+
+.wplp-wizard .wplp-wizard-style {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	margin: 0;
+	padding: 9px 9px 10px;
+	border: 1px solid var(--wplp-line);
+	border-radius: 10px;
+	background: #FAFBFC;
+	text-align: center;
+	transition: background-color .15s ease, border-color .15s ease;
+}
+
+.wplp-wizard .wplp-wizard-style:hover {
+	border-color: #94A3B8;
+}
+
+.wplp-wizard .wplp-wizard-style:has(:checked) {
+	border-color: var(--wplp-blue);
+	background: #E6EDF6;
+}
+
+/*
+ * Without a connection only Light can be picked: Dark and Minimal are greyed out, with a tooltip saying
+ * why. The drawing and name are faded, not the card, so the tooltip inside it isn't faded too.
+ */
+.wplp-wizard .wplp-wizard-style:has(:disabled) {
+	border-color: var(--wplp-line);
+	background: #FAFBFC;
+	cursor: not-allowed;
+}
+
+.wplp-wizard .wplp-wizard-style:has(:disabled) .wplp-wizard-style-preview,
+.wplp-wizard .wplp-wizard-style:has(:disabled) .wplp-wizard-style-name {
+	opacity: .55;
+}
+
+.wplp-wizard .wplp-wizard-style:has(:disabled) .wplp-wizard-style-name {
+	color: var(--wplp-muted);
+}
+
+/* Their tooltips: Dark's centred over it, Minimal's kept inside the card's right edge. */
+.wplp-wizard .wplp-wizard-style .wplp-wizard-tip {
+	inset-inline-start: 50%;
+	transform: translateX(-50%);
+}
+
+.wplp-wizard .wplp-wizard-style:last-child .wplp-wizard-tip {
+	inset-inline-start: auto;
+	inset-inline-end: 0;
+	transform: none;
+}
+
+.wplp-wizard .wplp-wizard-style-name {
+	font-size: 15px;
+	line-height: 20px;
+	color: var(--wplp-muted);
+}
+
+.wplp-wizard .wplp-wizard-style:has(:checked) .wplp-wizard-style-name {
+	color: var(--wplp-blue);
+}
+
+/*
+ * The drawing: two text lines (i) over two buttons (b), filled and outlined, in the colours the style
+ * saves (Gdpr_Cookie_Consent_Onboarding_Wizard::BANNER_STYLES).
+ */
+.wplp-wizard .wplp-wizard-style-preview {
+	--bg: #F8FBFF;
+	--text: #3A3A41;
+	--accent: #074FA8;
+	--link: #074FA8;
+	--radius: 0;
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 6px 18px;
+	padding: 12px 10px;
+	border: 1px solid var(--wplp-line);
+	border-radius: 6px;
+	background: var(--bg);
+}
+
+.wplp-wizard .wplp-wizard-style-preview i {
+	grid-column: 1 / -1;
+	height: 4px;
+	border-radius: 2px;
+	background: var(--text);
+}
+
+.wplp-wizard .wplp-wizard-style-preview i + i {
+	width: 62%;
+	margin-bottom: 12px;
+	opacity: .75;
+}
+
+.wplp-wizard .wplp-wizard-style-preview b {
+	height: 24px;
+	border: 1px solid var(--accent);
+	border-radius: var(--radius);
+	background: var(--accent);
+}
+
+.wplp-wizard .wplp-wizard-style-preview b + b {
+	border-color: var(--link);
+	background: transparent;
+}
+
+.wplp-wizard .wplp-wizard-style.is-dark .wplp-wizard-style-preview {
+	--bg: #262626;
+	--text: #E5E5E5;
+	--accent: #1A63C2;
+	--link: #7CB3F0;
+	border-color: #262626;
+}
+
+.wplp-wizard .wplp-wizard-style.is-minimal .wplp-wizard-style-preview {
+	--bg: #FFFFFF;
+	--text: #4B5563;
+	--accent: #0B1A3A;
+	--link: #0B1A3A;
+	--radius: 12px;
+	border-color: #E5E7EB;
+}
+
+.wplp-wizard .wplp-wizard-banner .wplp-wizard-actions {
+	margin-top: 4px;
 }
 
 /* Skip confirmation: the dialog itself is the dimmed area below the header; the card sits inside. */
@@ -835,6 +1317,24 @@ html:has(.wplp-wizard[open]) body {
 		flex-direction: column-reverse;
 		align-items: stretch;
 	}
+
+	.wplp-wizard .wplp-wizard-style-preview {
+		gap: 5px 8px;
+		padding: 10px 8px;
+	}
+
+	.wplp-wizard .wplp-wizard-style-preview b {
+		height: 18px;
+	}
+}
+
+/* Phones: the scan progress heading stacks, so its title has room. */
+@media (max-width: 480px) {
+	.wplp-wizard .wplp-wizard-progress-head {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 12px;
+	}
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -843,5 +1343,22 @@ html:has(.wplp-wizard[open]) body {
 	.wplp-wizard *::after {
 		transition: none !important;
 		animation-duration: 1.5s !important;
+	}
+
+	.wplp-wizard .wplp-wizard-progress-icon::after {
+		animation: none !important;
+	}
+
+	.wplp-wizard .wplp-wizard-chip-wrap:hover .wplp-wizard-tip,
+	.wplp-wizard .wplp-wizard-chip-wrap:has(:focus-visible) .wplp-wizard-tip,
+	.wplp-wizard .wplp-wizard-style:hover .wplp-wizard-tip,
+	.wplp-wizard .wplp-wizard-stepper-item:hover .wplp-wizard-tip {
+		transition: visibility 0s .2s, opacity 0s .2s !important;
+	}
+
+	.wplp-wizard .wplp-wizard-chip-wrap.is-tip-hidden .wplp-wizard-tip,
+	.wplp-wizard .wplp-wizard-style.is-tip-hidden .wplp-wizard-tip,
+	.wplp-wizard .wplp-wizard-stepper-item.is-tip-hidden .wplp-wizard-tip {
+		transition: none !important;
 	}
 }

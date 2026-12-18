@@ -931,7 +931,7 @@ jQuery(document).ready(function () {
         var fullUrl = baseUrl + relativePath + tabHash;
 
         // The onboarding wizard, if open, goes to its next step instead of reloading the page.
-        var wizardHandled = !!(response && response.success && window.wplpWizard && window.wplpWizard.accountConnected());
+        var wizardHandled = !!(response && response.success && window.wplpWizard && window.wplpWizard.accountConnected(data.response && data.response.account && data.response.account.plan));
 
           // Save free trial first, then reload
             if (data.response && data.response.freeTrial) {
