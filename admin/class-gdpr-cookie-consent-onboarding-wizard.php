@@ -30,7 +30,7 @@ class Gdpr_Cookie_Consent_Onboarding_Wizard {
 	const STATUSES = array( 'not_started', 'in_progress', 'dismissed', 'completed' );
 
 	/**
-	 * Statuses the browser may save: "Start Wizard" and closing the wizard.
+	 * Statuses the browser may save: the setup card's button and closing the wizard.
 	 */
 	const CLIENT_STATUSES = array( 'in_progress', 'dismissed' );
 
@@ -134,29 +134,76 @@ class Gdpr_Cookie_Consent_Onboarding_Wizard {
 	}
 
 	/**
-	 * Prints the wizard. Called from the plugin screens' templates, before their navbar.
+	 * The steps' names, in order.
+	 *
+	 * @return array Step => label.
+	 */
+	public static function get_step_labels() {
+		return array(
+			'connect' => __( 'Connect', 'gdpr-cookie-consent' ),
+			'scan'    => __( 'Scan Website', 'gdpr-cookie-consent' ),
+			'banner'  => __( 'Set up banner', 'gdpr-cookie-consent' ),
+		);
+	}
+
+	/**
+	 * The step the wizard opens on.
+	 *
+	 * A connected site starts on Scan (step 1 is only for connecting). A site that isn't connected
+	 * skips Scan, which needs a connection, so it can't be left there either.
+	 *
+	 * @param string $current_step The saved step.
+	 * @param bool   $is_connected Whether the WPLP account is connected.
+	 * @return string
+	 */
+	private static function get_current_step( $current_step, $is_connected ) {
+		if ( $is_connected && 'connect' === $current_step ) {
+			return 'scan';
+		}
+		if ( ! $is_connected && 'scan' === $current_step ) {
+			return 'connect';
+		}
+		return $current_step;
+	}
+
+	/**
+	 * Prints the setup card, which opens the wizard. Called from the plugin screens' templates, under
+	 * their tabs. Needs render() first, for the styles and the JS. Not shown once the wizard is completed.
+	 *
+	 * @param mixed $is_connected See render().
+	 */
+	public static function render_card( $is_connected ) {
+		$state = self::get_state();
+		if ( 'completed' === $state['status'] ) {
+			return;
+		}
+		$is_connected = filter_var( $is_connected, FILTER_VALIDATE_BOOLEAN );
+		$current_step = self::get_current_step( $state['current_step'], $is_connected );
+
+		include GDPR_COOKIE_CONSENT_PLUGIN_PATH . 'admin/partials/wplp-onboarding-wizard-card.php';
+	}
+
+	/**
+	 * Prints the wizard. Called from the plugin screens' templates, before their navbar. Once completed it
+	 * can't be run again, so nothing is printed or loaded.
 	 *
 	 * @param mixed $is_connected GDPR_Cookie_Consent_Settings::is_connected(). The connection is shared
 	 * with WP Legal Pages, so connecting there also skips the Connect step here.
 	 */
 	public static function render( $is_connected ) {
-		$is_connected = filter_var( $is_connected, FILTER_VALIDATE_BOOLEAN );
-		$state        = self::get_state();
-		$current_step = $state['current_step'];
-		// A connected site starts on Scan (step 1 is only for connecting). A site that isn't connected
-		// skips Scan, which needs a connection, so it can't be left there either.
-		if ( $is_connected && 'connect' === $current_step ) {
-			$current_step = 'scan';
-		} elseif ( ! $is_connected && 'scan' === $current_step ) {
-			$current_step = 'connect';
+		$state = self::get_state();
+		if ( 'completed' === $state['status'] ) {
+			return;
 		}
+		$is_connected = filter_var( $is_connected, FILTER_VALIDATE_BOOLEAN );
+		$current_step = self::get_current_step( $state['current_step'], $is_connected );
 		$is_scanning  = (bool) get_option( 'gdpr_scanning_action_hash' );
 		$banner       = self::get_banner_fields();
 
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- only reads which screen this is.
 		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
-		// Set by the redirect after the plugin is activated: open it even if it was closed before, unless completed.
-		$after_activation = isset( $_GET['wplp_wizard'] ) && 'completed' !== $state['status'];
+		// Set by the redirect after the plugin is activated: open it even if it was closed before.
+		$after_activation = isset( $_GET['wplp_wizard'] );
 		// phpcs:enable
 		$auto_open = self::AUTO_OPEN_PAGE === $page && ( $after_activation || in_array( $state['status'], array( 'not_started', 'in_progress' ), true ) );
 
@@ -170,7 +217,6 @@ class Gdpr_Cookie_Consent_Onboarding_Wizard {
 			'wplp-onboarding-wizard',
 			'wplp_wizard_data',
 			array(
-				'status'       => $state['status'],
 				'is_connected' => $is_connected,
 				'scan_nonce'   => wp_create_nonce( 'wpl_cookie_scanner' ),
 				// The latest recorded scan: a scan the wizard watches has finished once a newer one appears.
@@ -392,6 +438,10 @@ class Gdpr_Cookie_Consent_Onboarding_Wizard {
 
 		$state   = self::get_state();
 		$changed = false;
+		// Completed is final: a wizard still open in another tab can't bring it back.
+		if ( 'completed' === $state['status'] ) {
+			wp_send_json_success( $state );
+		}
 		foreach ( array( 'status' => self::CLIENT_STATUSES, 'current_step' => self::BUILT_STEPS ) as $key => $allowed ) {
 			if ( ! isset( $_POST[ $key ] ) ) {
 				continue;
