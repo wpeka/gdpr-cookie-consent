@@ -25,8 +25,6 @@ jQuery(function ($) {
 	var messages = wplp_wizard_data.messages;
 	var saving = $.when();
 	var reloadOnClose = false;
-	// A finished setup stays 'completed': opening it again to look doesn't change its status.
-	var completed = 'completed' === wplp_wizard_data.status;
 	// Without a connection there's no Scan step and only the Light style (wp_localize_script sends true as "1").
 	var isConnected = !!wplp_wizard_data.is_connected;
 	var publishing = false;
@@ -68,6 +66,19 @@ jQuery(function ($) {
 		});
 	}
 
+	// The setup card under the tabs shows the same steps.
+	function updateCard() {
+		$('.wplp-setup-card-step').each(function () {
+			var $item = $(this);
+			var $source = $wizard.find('.wplp-wizard-stepper-item[data-step="' + this.getAttribute('data-step') + '"]');
+			$item.attr({
+				'aria-current': $source.attr('aria-current') || null,
+				'data-skipped': $source.is('[data-skipped]') ? '' : null
+			});
+			$item.find('.wplp-setup-card-status').text($source.find('.wplp-wizard-stepper-status').text());
+		});
+	}
+
 	function goTo(step) {
 		var $step = $wizard.find('.wplp-wizard-step[data-step="' + step + '"]');
 		if (!$step.length) {
@@ -95,14 +106,13 @@ jQuery(function ($) {
 		watchScan();
 	}
 
-	// However it's closed (Exit Setup, Esc, ...), it stays closed until "Start Wizard".
+	// However it's closed (Exit Setup, Esc, ...), it stays closed until the setup card's button.
 	wizard.addEventListener('close', function (e) {
 		if (e.target !== wizard || published) {
 			return;
 		}
-		if (!completed) {
-			save({ status: 'dismissed' });
-		}
+		save({ status: 'dismissed' });
+		updateCard();
 		clearTimeout(scanTimer);
 		if (reloadOnClose) {
 			// After the save, or the wizard would open again.
@@ -191,7 +201,7 @@ jQuery(function ($) {
 	});
 
 	// admin-revamp.js cancels Enter on the whole page; keep it working on the wizard's buttons and on
-	// "Start Wizard" in the navbar.
+	// the setup card's button.
 	$wizard.add('.wplp-wizard-start').on('keydown', function (e) {
 		if (e.key === 'Enter') {
 			e.stopPropagation();
@@ -502,15 +512,14 @@ jQuery(function ($) {
 		$publishError.text(expired ? messages.session_expired : messages.publish_failed).prop('hidden', false);
 	}
 
-	// "Start Wizard" in the navbar.
+	// "Resume Setup" on the setup card opens the wizard where it was left.
 	$(document).on('click', '.wplp-wizard-start', function () {
-		if (!completed) {
-			save({ status: 'in_progress' });
-		}
+		save({ status: 'in_progress' });
 		open();
 	});
 
 	updateStepper();
+	updateCard();
 	// Opened on load by the inline script.
 	if (wizard.open) {
 		focusStep();

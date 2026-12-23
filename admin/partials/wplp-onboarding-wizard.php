@@ -23,11 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @var array  $banner Step 3's choices, see get_banner_fields().
  */
 
-$wplp_wizard_labels = array(
-	'connect' => __( 'Connect', 'gdpr-cookie-consent' ),
-	'scan'    => __( 'Scan Website', 'gdpr-cookie-consent' ),
-	'banner'  => __( 'Set up banner', 'gdpr-cookie-consent' ),
-);
+$wplp_wizard_labels = Gdpr_Cookie_Consent_Onboarding_Wizard::get_step_labels();
 $wplp_wizard_domain = wp_parse_url( home_url(), PHP_URL_HOST );
 
 // Inline icons, so the wizard needs no extra requests.
