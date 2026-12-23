@@ -11034,15 +11034,6 @@ class Gdpr_Cookie_Consent_Admin {
 			)
 		);
 		register_rest_route(
-			'wplp-react-gdpr/v1',
-			'/connection_status',
-			array(
-				'methods'             => 'POST',
-				'callback'            => array( $this, 'gdpr_get_connection_status' ),
-				'permission_callback' => array( $this, 'permission_callback_for_react_app' ),
-			)
-		);
-		register_rest_route(
 			'gdpr/v2', // Namespace
 			'/update_gcm_status', 
 			array(
@@ -11077,6 +11068,19 @@ class Gdpr_Cookie_Consent_Admin {
 
 		$rest_server = rest_get_server();
 		$routes      = $rest_server->get_routes();
+
+		// WPLegalPages registers this same route; whichever plugin gets here first owns it.
+		if ( ! array_key_exists( '/wplp-react-gdpr/v1/connection_status', $routes ) ) {
+			register_rest_route(
+				'wplp-react-gdpr/v1',
+				'/connection_status',
+				array(
+					'methods'             => 'POST',
+					'callback'            => array( $this, 'gdpr_get_connection_status' ),
+					'permission_callback' => array( $this, 'permission_callback_for_react_app' ),
+				)
+			);
+		}
 
 		if ( ! array_key_exists( $appwplp_payment_status_full_route, $routes ) ) {
 			register_rest_route(

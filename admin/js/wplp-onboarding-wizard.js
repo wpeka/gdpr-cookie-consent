@@ -286,11 +286,19 @@ jQuery(function ($) {
 	// The latest recorded scan when the page loaded, then after each scan the wizard watched. A finished
 	// scan has a newer one.
 	var knownScanId = parseInt(wplp_wizard_data.last_scan_id, 10) || 0;
+	var $scanFailedReason = $wizard.find('.wplp-wizard-scan-failed-reason');
+
+	// Step 2 shows one card at a time: Start Scan, in progress, complete, or couldn't start.
+	function showScanCard(card) {
+		$.each(['not-scanning', 'scanning', 'scanned', 'scan-failed'], function (i, name) {
+			$wizard.find('[data-when="' + name + '"]').prop('hidden', name !== card);
+		});
+	}
 
 	function scanStarted() {
 		reloadOnClose = true;
 		$scanCheckFailed.prop('hidden', true);
-		setState('scanning', 'not-scanning');
+		showScanCard('scanning');
 		// Not if they've already moved on to step 3.
 		if (isStepShown('scan')) {
 			focusStep();
@@ -386,9 +394,9 @@ jQuery(function ($) {
 
 	function scanEnded(completed) {
 		if (completed) {
-			setState('scanned', 'scanning');
+			showScanCard('scanned');
 		} else {
-			setState('not-scanning', 'scanning');
+			showScanCard('not-scanning');
 			$scanError.text(messages.scan_timeout).prop('hidden', false);
 		}
 		// Don't move the focus if they're already on the next step.
@@ -397,23 +405,39 @@ jQuery(function ($) {
 		}
 	}
 
-	function scanFailed(data) {
-		var status = data && data.server_response && data.server_response.status;
-		var message = (data && data.message) || messages.scan_failed;
+	// Start Scan was refused. data is the plugin's reply (start_cookie_scanning()), with the WPLP app's in
+	// server_response: a free plan's limit ({status}), or a WP_Error ({code, message}) such as no_plan.
+	// httpStatus is the AJAX request's.
+	function scanFailed(data, httpStatus) {
+		var server = (data && data.server_response) || {};
 		// A scan started since the page loaded (scheduled, or from another tab): show and watch it.
-		if (message === messages.already_scanning) {
+		if (data && data.message === messages.already_scanning) {
 			scanStarted();
 			return;
 		}
-		if ('Pages limit reached' === status) {
-			message = messages.pages_limit;
-		} else if ('Monthly scan limit reached' === status) {
-			message = messages.monthly_limit;
+		var reason = messages.scan_failed;
+		if ('Pages limit reached' === server.status) {
+			reason = messages.pages_limit;
+		} else if ('Monthly scan limit reached' === server.status) {
+			reason = messages.monthly_limit;
+		} else if ('no_plan' === server.code) {
+			reason = messages.no_plan;
+		} else if (403 === httpStatus && !data) {
+			// check_ajax_referer() answers -1: the page's nonce has expired.
+			reason = messages.session_expired;
 		}
-		$scanError.text(message).prop('hidden', false);
+		$scanError.prop('hidden', true);
+		$scanFailedReason.text(reason);
+		showScanCard('scan-failed');
+		if (isStepShown('scan')) {
+			focusStep();
+		}
 	}
 
 	$scan.on('click', function () {
+		if ($(this).hasClass('is-loading')) {
+			return;
+		}
 		$scanError.prop('hidden', true);
 		setBusy($scan, true);
 		$.ajax({
@@ -433,7 +457,7 @@ jQuery(function ($) {
 			}
 		}).fail(function (xhr) {
 			// The server answers 400 when the scan can't start, with the reason in the body.
-			scanFailed(xhr.responseJSON && xhr.responseJSON.data);
+			scanFailed(xhr.responseJSON && xhr.responseJSON.data, xhr.status);
 		}).always(function () {
 			setBusy($scan, false);
 		});
