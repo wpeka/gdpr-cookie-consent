@@ -45,36 +45,78 @@ class Gdpr_Cookie_Consent_Onboarding_Wizard {
 	const BUILT_STEPS = array( 'connect', 'scan', 'banner' );
 
 	/**
-	 * Step 3's banner styles: the colours each one saves. 'button_radius' and the border widths are in px.
-	 * All text/background pairs pass WCAG AA (4.5:1). 'light' is the plugin's default look.
+	 * Step 3's banner styles. Each one is a template from the settings page, so that page shows it as selected:
+	 * these are that template's colours, sizes (in px) and layout. Keep them in step with the template library.
+	 *
+	 * 'solid' buttons are filled with the accent colour, the others are outlined. 'min_width' is per button, and
+	 * 'layouts' and 'structure' are merged into the banner builder's settings (see gdpr_add_banner_builder_settings_once()).
 	 */
 	const BANNER_STYLES = array(
 		'light'   => array(
+			'template'      => 'new_default',
 			'background'    => '#F8FBFF',
 			'text'          => '#3A3A41',
 			'accent'        => '#074FA8',
-			'on_accent'     => '#FFFFFF',
-			'link'          => '#074FA8',
-			'border'        => '',
+			'outline'       => '#074FA8',
+			'solid_decline' => true,
+			'radius'        => '8',
 			'button_radius' => '0',
+			'button_border' => '1',
+			'min_width'     => array( 132, 132, 132, 132 ),
+			'layouts'       => array(
+				'c2' => array( 'justify' => 'start', 'direction' => 'col' ),
+				'c4' => array( 'justify' => 'start', 'direction' => 'row' ),
+				'c5' => array( 'justify' => 'start', 'direction' => 'row' ),
+				'c6' => array( 'justify' => 'end', 'direction' => 'row' ),
+			),
+			'structure'     => array(
+				'c5' => array( 'settings', 'accept', 'decline', 'accept_all' ),
+				'c6' => array(),
+			),
 		),
 		'dark'    => array(
+			'template'      => 'dark',
 			'background'    => '#262626',
-			'text'          => '#E5E5E5',
-			'accent'        => '#1A63C2',
-			'on_accent'     => '#FFFFFF',
-			'link'          => '#7CB3F0',
-			'border'        => '',
+			'text'          => '#FFFFFF',
+			'accent'        => '#4570DC',
+			'outline'       => '#FFFFFF',
+			'solid_decline' => false,
+			'radius'        => '0',
 			'button_radius' => '0',
+			'button_border' => '2',
+			'min_width'     => array( 110, 100, 100, 140 ),
+			'layouts'       => array(
+				'c2' => array( 'justify' => 'start', 'direction' => 'col' ),
+				'c4' => array( 'justify' => 'start', 'direction' => 'row' ),
+				'c5' => array( 'justify' => 'start', 'direction' => 'row' ),
+				'c6' => array( 'justify' => 'end', 'direction' => 'row' ),
+			),
+			'structure'     => array(
+				'c5' => array( 'decline', 'settings' ),
+				'c6' => array( 'accept', 'accept_all' ),
+			),
 		),
 		'minimal' => array(
+			'template'      => 'bold',
 			'background'    => '#FFFFFF',
-			'text'          => '#4B5563',
-			'accent'        => '#0B1A3A',
-			'on_accent'     => '#FFFFFF',
-			'link'          => '#0B1A3A',
-			'border'        => '#E5E7EB',
-			'button_radius' => '20',
+			'text'          => '#3F3F46',
+			'accent'        => '#011638',
+			'outline'       => '#011638',
+			'solid_decline' => false,
+			'radius'        => '10',
+			'button_radius' => '10',
+			'button_border' => '2',
+			'min_width'     => array( 140, 140, 140, 140 ),
+			'layouts'       => array(
+				'c2' => array( 'justify' => 'start', 'direction' => 'row' ),
+				'c4' => array( 'justify' => 'start', 'direction' => 'col' ),
+				'c5' => array( 'justify' => 'center', 'direction' => 'row' ),
+				'c6' => array( 'justify' => 'center', 'direction' => 'row' ),
+			),
+			'structure'     => array(
+				'c5' => array( 'accept_all', 'accept' ),
+				'c6' => array( 'decline', 'settings' ),
+			),
 		),
 	);
 
@@ -167,8 +209,8 @@ class Gdpr_Cookie_Consent_Onboarding_Wizard {
 	}
 
 	/**
-	 * Prints the setup card, which opens the wizard. Called from the plugin screens' templates, under
-	 * their tabs. Needs render() first, for the styles and the JS. Not shown once the wizard is completed.
+	 * Prints the setup card, which opens the wizard. Called from the Cookie Consent section's template,
+	 * under its tabs (not on the dashboard). Needs render() first, for the styles and the JS. Not shown once the wizard is completed.
 	 *
 	 * @param mixed $is_connected See render().
 	 */
@@ -184,8 +226,8 @@ class Gdpr_Cookie_Consent_Onboarding_Wizard {
 	}
 
 	/**
-	 * Prints the wizard. Called from the plugin screens' templates, before their navbar. Once completed it
-	 * can't be run again, so nothing is printed or loaded.
+	 * Prints the wizard. Called from the Cookie Consent section's template, before its navbar (not on the
+	 * dashboard). Once completed it can't be run again, so nothing is printed or loaded.
 	 *
 	 * @param mixed $is_connected GDPR_Cookie_Consent_Settings::is_connected(). The connection is shared
 	 * with WP Legal Pages, so connecting there also skips the Connect step here.
@@ -291,35 +333,39 @@ class Gdpr_Cookie_Consent_Onboarding_Wizard {
 	/**
 	 * A style's option values, for the banner's own keys (see AB_VARIANT_KEYS for its variants).
 	 *
-	 * Only the look changes: which buttons show, the font and the layout stay as they are.
+	 * Only the look changes: which buttons show and the font stay as they are, so a template that hides
+	 * Reject doesn't remove it here.
 	 *
 	 * @param array $palette One of BANNER_STYLES.
 	 * @return array Option key => value.
 	 */
 	private static function get_style_values( $palette ) {
+		$filled  = array( $palette['accent'], '#FFFFFF', $palette['accent'] );
+		$outline = array( $palette['background'], $palette['outline'], $palette['outline'] );
+		$decline = $palette['solid_decline'] ? $filled : $outline;
+		$revoke  = $palette['solid_decline'] ? $filled : array( $palette['background'], $palette['accent'] );
+
 		$values = array(
 			'background'                                  => $palette['background'],
 			'opacity'                                     => '1',
-			'background_border_style'                     => $palette['border'] ? 'solid' : 'none',
+			'background_border_style'                     => 'none',
 			'background_border_width'                     => '1',
-			'background_border_color'                     => $palette['border'] ? $palette['border'] : $palette['accent'],
-			'background_border_radius'                    => '8',
+			'background_border_color'                     => $palette['accent'],
+			'background_border_radius'                    => $palette['radius'],
 			'cookie_text_color'                           => $palette['text'],
 			'cookie_heading_color'                        => $palette['text'],
-			'button_donotsell_link_color'                 => $palette['link'],
-			'button_revoke_consent_background_color'      => $palette['accent'],
-			'button_revoke_consent_text_color'            => $palette['on_accent'],
-			'ccpa_button_revoke_consent_background_color' => $palette['accent'],
-			'ccpa_button_revoke_consent_text_color'       => $palette['on_accent'],
+			'button_donotsell_link_color'                 => $palette['accent'],
+			'button_revoke_consent_background_color'      => $revoke[0],
+			'button_revoke_consent_text_color'            => $revoke[1],
+			'ccpa_button_revoke_consent_background_color' => $revoke[0],
+			'ccpa_button_revoke_consent_text_color'       => $revoke[1],
 		);
 
-		$filled  = array( $palette['accent'], $palette['on_accent'], $palette['accent'] );
-		$outline = array( $palette['background'], $palette['link'], $palette['link'] );
 		// Option prefix => look (background, text, border). Accept All spells "button" as "btn" in its border and opacity keys.
 		$buttons = array(
 			'button_accept_'     => $filled,
 			'button_accept_all_' => $filled,
-			'button_decline_'    => $filled,
+			'button_decline_'    => $decline,
 			'button_confirm_'    => $filled,
 			'button_settings_'   => $outline,
 			'button_cancel_'     => $outline,
@@ -332,7 +378,7 @@ class Gdpr_Cookie_Consent_Onboarding_Wizard {
 			$values[ "{$prefix}link_color" ]            = $look[1];
 			$values[ "{$prefix}{$part}_border_color" ]  = $look[2];
 			$values[ "{$prefix}{$part}_border_style" ]  = 'solid';
-			$values[ "{$prefix}{$part}_border_width" ]  = '1';
+			$values[ "{$prefix}{$part}_border_width" ]  = 'button_readmore_' === $prefix ? '1' : $palette['button_border'];
 			$values[ "{$prefix}{$part}_border_radius" ] = $palette['button_radius'];
 			$values[ "{$prefix}{$part}_opacity" ]       = '1';
 		}
@@ -356,6 +402,34 @@ class Gdpr_Cookie_Consent_Onboarding_Wizard {
 			$options[ $variant . '1' ] = $value;
 			$options[ $variant . '2' ] = $value;
 		}
+
+		$palette = self::BANNER_STYLES[ $style ];
+		if ( ( $options['template'] ?? '' ) === $palette['template'] ) {
+			return $options; // Already this template: keep any layout changes made in the banner builder.
+		}
+
+		// For 'dark' and 'bold', gdpr_initialise() loads selected_template_json on the admin page that opens next.
+		$options['template'] = $palette['template'];
+		if ( 'new_default' === $palette['template'] ) {
+			$options['selected_template_json'] = wp_json_encode( get_option( 'gdpr_default_template_object' ) );
+		}
+
+		$sizes = array_combine( array( 'button_accept_all_btn', 'button_accept_button', 'button_decline_button', 'button_settings_button' ), $palette['min_width'] );
+		foreach ( array( '', '1', '2' ) as $suffix ) {
+			foreach ( $sizes as $button => $min_width ) {
+				$options[ "{$button}_min_width{$suffix}" ] = $min_width;
+				$options[ "{$button}_width{$suffix}" ]     = 'fit';
+			}
+		}
+
+		$layouts   = json_decode( $options['banner_layouts'] ?? '', true );
+		$structure = json_decode( $options['banner_structure'] ?? '', true );
+
+		$layouts   = array_merge( is_array( $layouts ) ? $layouts : array(), array( 'c1' => array( 'justify' => 'start', 'direction' => 'row' ) ), $palette['layouts'] );
+		$structure = array_merge( is_array( $structure ) ? $structure : array(), array( 'c1' => array( 'logo', 'heading' ) ), $palette['structure'] );
+
+		$options['banner_layouts']   = wp_json_encode( $layouts );
+		$options['banner_structure'] = wp_json_encode( $structure );
 		return $options;
 	}
 

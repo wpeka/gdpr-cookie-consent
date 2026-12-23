@@ -250,7 +250,8 @@ $wplp_wizard_icon_crown = '<svg width="16" height="16" viewBox="0 0 640 640" fil
 								<span class="wplp-wizard-tip" role="tooltip" id="wplp-wizard-auto-tip">
 									<?php esc_html_e( "Each visitor sees the banner for their own region's law, detected from their location.", 'gdpr-cookie-consent' ); ?>
 									<?php if ( ! $banner['is_pro'] ) : ?>
-										<strong class="wplp-wizard-tip-pro"><?php esc_html_e( 'Upgrade to Pro to use it.', 'gdpr-cookie-consent' ); ?></strong>
+										<?php // For the mouse. Not a second Tab stop: the crown next to it is the same link. ?>
+										<a class="wplp-wizard-tip-pro" href="https://wplegalpages.com/pricing?utm_source=wp_cookie_consent&amp;utm_medium=law_detector&amp;utm_campaign=plugin_upgrade" target="_blank" rel="noopener noreferrer" tabindex="-1"><?php esc_html_e( 'Upgrade to Pro to use it.', 'gdpr-cookie-consent' ); ?></a>
 									<?php endif; ?>
 								</span>
 							</span>
