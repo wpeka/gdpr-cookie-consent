@@ -193,6 +193,30 @@ $wplp_wizard_icon_crown = '<svg width="16" height="16" viewBox="0 0 640 640" fil
 						</button>
 					</div>
 				</div>
+
+				<?php // Shown instead if Start Scan fails. The JS puts the reason in the paragraph. ?>
+				<div class="wplp-wizard-card wplp-wizard-progress is-failed" data-when="scan-failed" hidden>
+					<div class="wplp-wizard-progress-head">
+						<span class="wplp-wizard-progress-icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M12.2 4.6L2.9 20.8a2.1 2.1 0 0 0 1.8 3.1h18.6a2.1 2.1 0 0 0 1.8-3.1L15.8 4.6a2.1 2.1 0 0 0-3.6 0z"/><path d="M14 10.5v5.5M14 19.8v.1"/></svg></span>
+						<div>
+							<h1 class="wplp-wizard-title" tabindex="-1"><?php esc_html_e( 'Scan couldn’t start', 'gdpr-cookie-consent' ); ?></h1>
+							<p class="wplp-wizard-progress-text">
+								<?php
+								/* translators: %s: the website's domain. */
+								echo esc_html( sprintf( __( 'We weren’t able to start scanning %s.', 'gdpr-cookie-consent' ), $wplp_wizard_domain ) );
+								?>
+							</p>
+						</div>
+					</div>
+					<p class="wplp-wizard-progress-text wplp-wizard-scan-failed-reason" role="alert"></p>
+					<div class="wplp-wizard-actions wplp-wizard-actions-split">
+						<button type="button" class="wplp-wizard-btn wplp-wizard-btn-link" data-goto="banner"><?php esc_html_e( 'I’ll Do It Later', 'gdpr-cookie-consent' ); ?></button>
+						<button type="button" class="wplp-wizard-btn wplp-wizard-btn-primary wplp-wizard-scan wplp-wizard-scan-retry">
+							<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16.5 10a6.5 6.5 0 1 1-2.1-4.8"/><path d="M15 2.5v3.2h-3.2"/></svg>
+							<?php esc_html_e( 'Retry Scan', 'gdpr-cookie-consent' ); ?>
+						</button>
+					</div>
+				</div>
 			</section>
 
 			<?php // Step 3: Set up banner. Publish saves the choices and completes the wizard (ajax_publish()). ?>

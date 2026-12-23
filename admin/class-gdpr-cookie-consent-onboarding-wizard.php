@@ -177,7 +177,8 @@ class Gdpr_Cookie_Consent_Onboarding_Wizard {
 				// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- plugin table, read once per screen.
 				'last_scan_id' => (int) $wpdb->get_var( "SELECT MAX(id_wpl_cookie_scan) FROM {$wpdb->prefix}wpl_cookie_scan" ),
 				'messages'     => array(
-					'scan_failed'       => __( 'The scan could not be started. Please try again. If the problem persists, please raise a support ticket.', 'gdpr-cookie-consent' ),
+					'scan_failed'       => __( 'This can happen if your website was temporarily unreachable. Please try again. If the problem continues, you can skip this step for now and run the scan later from the Cookie Consent dashboard.', 'gdpr-cookie-consent' ),
+					'no_plan'           => __( 'Your WPLP plan has no activations left for this site. Upgrade your plan, then try again.', 'gdpr-cookie-consent' ),
 					'scan_timeout'      => __( 'The scan did not finish. Please try again. If the problem persists, please raise a support ticket.', 'gdpr-cookie-consent' ),
 					'pages_limit'       => __( 'You have exhausted your pages limit. Please upgrade your plan to continue scanning.', 'gdpr-cookie-consent' ),
 					'monthly_limit'     => __( 'You have exhausted your monthly scan limit. Either wait for a month or upgrade your plan to continue scanning.', 'gdpr-cookie-consent' ),

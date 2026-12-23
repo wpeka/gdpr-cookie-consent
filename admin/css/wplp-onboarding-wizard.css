@@ -639,6 +639,22 @@ html:has(.wplp-wizard[open]) body {
 	height: 28px;
 }
 
+/* Scan couldn't start */
+.wplp-wizard .wplp-wizard-progress.is-failed .wplp-wizard-progress-icon {
+	border-radius: 12px;
+	background: #FBE4E4;
+	color: #C10F0F;
+}
+
+.wplp-wizard .wplp-wizard-progress.is-failed .wplp-wizard-progress-icon::after {
+	content: none;
+}
+
+.wplp-wizard .wplp-wizard-progress.is-failed .wplp-wizard-progress-icon svg {
+	width: 28px;
+	height: 28px;
+}
+
 /* The quarter ring that turns around the icon. */
 .wplp-wizard .wplp-wizard-progress-icon::after {
 	content: "";
