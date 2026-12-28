@@ -392,8 +392,8 @@ add_action( 'admin_init', 'appwplp_secret_key_version_check' );
 add_action( 'admin_init', 'activation_redirect' );
 
 /**
- * After activation, the first admin page opens the onboarding wizard, unless it was completed before:
- * then the dashboard, as before.
+ * After activation, the first admin page opens the Cookie Consent section, with the onboarding wizard
+ * unless it was completed before.
  *
  * Background requests (AJAX, cron, WP-CLI) leave the redirect for the next page the user opens.
  *
@@ -407,7 +407,7 @@ function activation_redirect() {
 
 	$wizard_done = class_exists( 'Gdpr_Cookie_Consent_Onboarding_Wizard' ) && 'completed' === Gdpr_Cookie_Consent_Onboarding_Wizard::get_state()['status'];
 	// wplp_wizard opens the wizard even if it was closed before (see Gdpr_Cookie_Consent_Onboarding_Wizard::render()).
-	wp_safe_redirect( admin_url( $wizard_done ? 'admin.php?page=wplp-dashboard' : 'admin.php?page=gdpr-cookie-consent&wplp_wizard=1' ) );
+	wp_safe_redirect( admin_url( 'admin.php?page=gdpr-cookie-consent' . ( $wizard_done ? '' : '&wplp_wizard=1' ) ) );
 	exit;
 }
 

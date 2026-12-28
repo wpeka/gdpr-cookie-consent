@@ -4,30 +4,8 @@
  * The wizard and its skip confirmation are native <dialog> elements opened with showModal(): they sit
  * in the browser's top layer, above the admin bar and menu, without any z-index.
  *
- * Fonts (from the design), self-hosted, no external requests:
- * - Outfit: headings, stepper, buttons.
- * - Plus Jakarta Sans: body text.
- * Both are SIL OFL 1.1 (licences in admin/fonts/), subset to Latin + Latin Extended-A and trimmed to
- * the weights used (about 42 KB together). The setup card uses them too. Other scripts (Cyrillic, Greek, ...) fall back to
- * Inter / the system font through unicode-range.
+ * Font: Roboto, the font the plugin screens already use. The wizard loads no font files of its own.
  */
-@font-face {
-	font-family: "WPLP Outfit";
-	font-style: normal;
-	font-weight: 500 700;
-	font-display: swap;
-	src: url("../fonts/Outfit-Latin-VF.woff2") format("woff2");
-	unicode-range: U+0020-007E, U+00A0-017F, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212;
-}
-
-@font-face {
-	font-family: "WPLP Plus Jakarta Sans";
-	font-style: normal;
-	font-weight: 400 600;
-	font-display: swap;
-	src: url("../fonts/PlusJakartaSans-Latin-VF.woff2") format("woff2");
-	unicode-range: U+0020-007E, U+00A0-017F, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212;
-}
 
 /*
  * While the wizard is open, the page behind doesn't scroll. Clipping it on both <html> and <body>
@@ -48,8 +26,7 @@ html:has(.wplp-wizard[open]) body {
 	--wplp-line: #E2E8F0;
 	--wplp-bg: #EEF2F7;
 	--wplp-header-h: 68px;
-	--wplp-font-heading: "WPLP Outfit", "Inter", "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-	--wplp-font-body: "WPLP Plus Jakarta Sans", "Inter", "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+	--wplp-font: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
 	/* Undo the browser's dialog box: fill the whole window. */
 	position: fixed;
@@ -62,7 +39,7 @@ html:has(.wplp-wizard[open]) body {
 	padding: 0;
 	border: 0;
 	background: var(--wplp-bg);
-	font-family: var(--wplp-font-body);
+	font-family: var(--wplp-font);
 	color: var(--wplp-text);
 	overflow: hidden;
 	-webkit-font-smoothing: antialiased;
@@ -263,13 +240,12 @@ html:has(.wplp-wizard[open]) body {
 	color: var(--wplp-blue);
 }
 
-/* Outfit: headings, stepper, buttons (as in the design). */
 .wplp-wizard .wplp-wizard-title,
 .wplp-wizard .wplp-wizard-modal-title,
 .wplp-wizard .wplp-wizard-stepper-dot,
 .wplp-wizard .wplp-wizard-stepper-label,
 .wplp-wizard .wplp-wizard-btn {
-	font-family: var(--wplp-font-heading);
+	font-family: var(--wplp-font);
 }
 
 /* Card */
@@ -548,7 +524,7 @@ html:has(.wplp-wizard[open]) body {
 
 .wplp-wizard .wplp-wizard-step[data-step="scan"] .wplp-wizard-site-name,
 .wplp-wizard .wplp-wizard-step[data-step="scan"] .wplp-wizard-badge {
-	font-family: var(--wplp-font-heading);
+	font-family: var(--wplp-font);
 }
 
 /* The link's text, not its padding, lines up with the card's content. */
@@ -836,7 +812,7 @@ html:has(.wplp-wizard[open]) body {
 .wplp-wizard .wplp-wizard-tip {
 	position: absolute;
 	text-align: start;
-	font-family: var(--wplp-font-body);
+	font-family: var(--wplp-font);
 	font-weight: 400;
 	bottom: calc(100% + 8px);
 	inset-inline-start: 0;
@@ -874,11 +850,34 @@ html:has(.wplp-wizard[open]) body {
 	transition: none;
 }
 
-.wplp-wizard .wplp-wizard-tip-pro {
+/* A tooltip with a link takes the pointer, and its ::after covers the gap to the chip, so it stays open on the way there. */
+.wplp-wizard .wplp-wizard-tip:has(.wplp-wizard-tip-pro) {
+	pointer-events: auto;
+}
+
+.wplp-wizard .wplp-wizard-tip:has(.wplp-wizard-tip-pro)::after {
+	content: "";
+	position: absolute;
+	top: 100%;
+	inset-inline: 0;
+	height: 8px;
+}
+
+.wplp-wizard .wplp-wizard-tip-pro,
+.wplp-wizard .wplp-wizard-tip-pro:visited {
 	display: block;
+	width: fit-content;
 	margin-top: 4px;
 	font-weight: 600;
 	color: #FCD34D;
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+
+.wplp-wizard .wplp-wizard-tip-pro:hover,
+.wplp-wizard .wplp-wizard-tip-pro:focus,
+.wplp-wizard .wplp-wizard-tip-pro:active {
+	color: #FDE68A;
 }
 
 /* Selects (WP admin styles them too: these win) */
@@ -1124,19 +1123,35 @@ html:has(.wplp-wizard[open]) body {
 
 .wplp-wizard .wplp-wizard-style.is-dark .wplp-wizard-style-preview {
 	--bg: #262626;
-	--text: #E5E5E5;
-	--accent: #1A63C2;
-	--link: #7CB3F0;
+	--text: #FFFFFF;
+	--accent: #4570DC;
+	--link: #FFFFFF;
 	border-color: #262626;
 }
 
 .wplp-wizard .wplp-wizard-style.is-minimal .wplp-wizard-style-preview {
 	--bg: #FFFFFF;
-	--text: #4B5563;
-	--accent: #0B1A3A;
-	--link: #0B1A3A;
-	--radius: 12px;
+	--text: #3F3F46;
+	--accent: #011638;
+	--link: #011638;
+	--radius: 6px;
 	border-color: #E5E7EB;
+}
+
+/* Minimal's buttons are stacked beside the text. */
+.wplp-wizard .wplp-wizard-style.is-minimal i {
+	grid-column: 1;
+	align-self: center;
+	margin: 0;
+}
+
+.wplp-wizard .wplp-wizard-style.is-minimal b {
+	grid-column: 2;
+	grid-row: 1;
+}
+
+.wplp-wizard .wplp-wizard-style.is-minimal b + b {
+	grid-row: 2;
 }
 
 .wplp-wizard .wplp-wizard-banner .wplp-wizard-actions {
@@ -1239,8 +1254,7 @@ html:has(.wplp-wizard[open]) body {
 .wplp-setup-card {
 	container-type: inline-size;
 	--wplp-blue: #074EA8;
-	--wplp-font-heading: "WPLP Outfit", "Inter", "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-	--wplp-font-body: "WPLP Plus Jakarta Sans", "Inter", "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+	--wplp-font: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 	-webkit-font-smoothing: antialiased;
 }
 
@@ -1277,7 +1291,7 @@ html:has(.wplp-wizard[open]) body {
 .wplp-setup-card .wplp-setup-card-title {
 	margin: 0 0 4px;
 	padding: 0;
-	font-family: var(--wplp-font-heading);
+	font-family: var(--wplp-font);
 	font-size: 20px;
 	font-weight: 500;
 	line-height: 28px;
@@ -1286,7 +1300,7 @@ html:has(.wplp-wizard[open]) body {
 
 .wplp-setup-card .wplp-setup-card-text {
 	margin: 0 0 18px;
-	font-family: var(--wplp-font-body);
+	font-family: var(--wplp-font);
 	font-size: 14px;
 	font-weight: 400;
 	line-height: 22px;
@@ -1308,7 +1322,7 @@ html:has(.wplp-wizard[open]) body {
 	align-items: center;
 	gap: 10px;
 	margin: 0;
-	font-family: var(--wplp-font-heading);
+	font-family: var(--wplp-font);
 	color: #2D2D32;
 }
 
@@ -1386,7 +1400,7 @@ html:has(.wplp-wizard[open]) body {
 	border: 1px solid var(--wplp-blue);
 	border-radius: 10px;
 	background: var(--wplp-blue);
-	font-family: var(--wplp-font-heading);
+	font-family: var(--wplp-font);
 	font-size: 14px;
 	font-weight: 600;
 	line-height: 20px;

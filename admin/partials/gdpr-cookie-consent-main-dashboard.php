@@ -105,8 +105,6 @@ $total_steps = 2;
   				</div>
 			</div>
 
-			<?php Gdpr_Cookie_Consent_Onboarding_Wizard::render( $is_user_connected ); ?>
-
 			<!-- Main top banner  -->
 			<div class="gdpr-cookie-consent-admin-fixed-banner">
 					<div class="gdpr-cookie-consent-admin-logo-and-label">
@@ -275,8 +273,6 @@ $total_steps = 2;
 
 					</div>
 				</div>
-
-				<?php Gdpr_Cookie_Consent_Onboarding_Wizard::render_card( $is_user_connected ); ?>
 
 				<div class="wplp-compliance-content-wrapper">
 					
