@@ -247,7 +247,7 @@ jQuery(function ($) {
 
 	// Called by admin-revamp.js once the account is saved, with its plan. False if the wizard is closed,
 	// so that script reloads the page as usual.
-	function accountConnected(plan) {
+	function accountConnected(plan, email) {
 		if (!wizard.open) {
 			return false;
 		}
@@ -257,6 +257,9 @@ jQuery(function ($) {
 		$connectError.prop('hidden', true);
 		$wizard.find('.wplp-wizard-stepper-item').removeAttr('data-skipped');
 		$scan.prop('disabled', false);
+		if (email) {
+			$wizard.find('.wplp-wizard-account-email').text(email);
+		}
 		// They came from step 1, so Scan gets a Back button. Dark and Minimal open up.
 		$wizard.find('.wplp-wizard-scan-back').prop('hidden', false);
 		$wizard.find('[data-connected-only]').prop('disabled', false).removeAttr('data-connected-only aria-describedby');

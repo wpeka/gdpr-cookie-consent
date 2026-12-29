@@ -241,6 +241,9 @@ class Gdpr_Cookie_Consent_Onboarding_Wizard {
 		$current_step = self::get_current_step( $state['current_step'], $is_connected );
 		$is_scanning  = (bool) get_option( 'gdpr_scanning_action_hash' );
 		$banner       = self::get_banner_fields();
+		// get_email() returns an array when no email is stored.
+		$account_email = $is_connected ? ( new GDPR_Cookie_Consent_Settings() )->get_email() : '';
+		$account_email = is_string( $account_email ) ? sanitize_email( $account_email ) : '';
 
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- only reads which screen this is.
 		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
@@ -255,19 +258,26 @@ class Gdpr_Cookie_Consent_Onboarding_Wizard {
 		wp_print_styles( 'wplp-onboarding-wizard' );
 		wp_enqueue_script( 'wplp-onboarding-wizard', GDPR_URL . 'admin/js/wplp-onboarding-wizard.js', array( 'jquery' ), GDPR_COOKIE_CONSENT_VERSION, true );
 		global $wpdb;
+		// The latest recorded scan: a scan the wizard watches has finished once a newer one appears.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- plugin table, read once per screen.
+		$last_scan    = $wpdb->get_row( "SELECT id_wpl_cookie_scan, status FROM {$wpdb->prefix}wpl_cookie_scan ORDER BY id_wpl_cookie_scan DESC LIMIT 1", ARRAY_A );
+		$scan_timeout = __( 'The scan did not finish. Please try again. If the problem persists, please raise a support ticket.', 'gdpr-cookie-consent' );
+		// How the latest scan ended, if it did while the wizard was closed and the JS wasn't there to show it:
+		// 1 is not completed (no results within an hour), 2 completed.
+		$scan_status    = $is_connected && ! $is_scanning ? (int) ( $last_scan['status'] ?? 0 ) : 0;
+		$scan_timed_out = 1 === $scan_status;
+		$scan_completed = 2 === $scan_status;
 		wp_localize_script(
 			'wplp-onboarding-wizard',
 			'wplp_wizard_data',
 			array(
 				'is_connected' => $is_connected,
 				'scan_nonce'   => wp_create_nonce( 'wpl_cookie_scanner' ),
-				// The latest recorded scan: a scan the wizard watches has finished once a newer one appears.
-				// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- plugin table, read once per screen.
-				'last_scan_id' => (int) $wpdb->get_var( "SELECT MAX(id_wpl_cookie_scan) FROM {$wpdb->prefix}wpl_cookie_scan" ),
+				'last_scan_id' => (int) ( $last_scan['id_wpl_cookie_scan'] ?? 0 ),
 				'messages'     => array(
 					'scan_failed'       => __( 'This can happen if your website was temporarily unreachable. Please try again. If the problem continues, you can skip this step for now and run the scan later from the Cookie Consent dashboard.', 'gdpr-cookie-consent' ),
 					'no_plan'           => __( 'Your WPLP plan has no activations left for this site. Upgrade your plan, then try again.', 'gdpr-cookie-consent' ),
-					'scan_timeout'      => __( 'The scan did not finish. Please try again. If the problem persists, please raise a support ticket.', 'gdpr-cookie-consent' ),
+					'scan_timeout'      => $scan_timeout,
 					'pages_limit'       => __( 'You have exhausted your pages limit. Please upgrade your plan to continue scanning.', 'gdpr-cookie-consent' ),
 					'monthly_limit'     => __( 'You have exhausted your monthly scan limit. Either wait for a month or upgrade your plan to continue scanning.', 'gdpr-cookie-consent' ),
 					'publish_failed'    => __( 'Your banner settings could not be saved. Please try again. If the problem persists, please raise a support ticket.', 'gdpr-cookie-consent' ),
