@@ -2918,438 +2918,7 @@ class Gdpr_Cookie_Consent_Admin {
 			'code'  => 'widget',
 		);
 
-		$show_language_as_options = array();
-		$show_language_as_options = array(
-			array(
-				'label' => 'Abkhazian',
-				'code'  => 'ab',
-			),
-			array(
-				'label' => 'Afar',
-				'code'  => 'aa',
-			),
-			array(
-				'label' => 'Afrikaans',
-				'code'  => 'af',
-			),
-			array(
-				'label' => 'Albanian',
-				'code'  => 'sq',
-			),
-			array(
-				'label' => 'Amharic',
-				'code'  => 'am',
-			),
-			array(
-				'label' => 'Arabic',
-				'code'  => 'ar',
-			),
-			array(
-				'label' => 'Armenian',
-				'code'  => 'hy',
-			),
-			array(
-				'label' => 'Azerbaijani',
-				'code'  => 'az',
-			),
-			array(
-				'label' => 'Basque',
-				'code'  => 'eu',
-			),
-			array(
-				'label' => 'Belarusian',
-				'code'  => 'be',
-			),
-			array(
-				'label' => 'Bengali',
-				'code'  => 'bn',
-			),
-			array(
-				'label' => 'Bosnian',
-				'code'  => 'bs',
-			),
-			array(
-				'label' => 'Bulgarian',
-				'code'  => 'bg',
-			),
-			array(
-				'label' => 'Catalan',
-				'code'  => 'ca',
-			),
-			array(
-				'label' => 'Corsican',
-				'code'  => 'co',
-			),
-			array(
-				'label' => 'Croatian',
-				'code'  => 'hr',
-			),
-			array(
-				'label' => 'Czech',
-				'code'  => 'cs',
-			),
-			array(
-				'label' => 'Danish',
-				'code'  => 'da',
-			),
-			array(
-				'label' => 'Dutch',
-				'code'  => 'nl',
-			),
-			array(
-				'label' => 'English',
-				'code'  => 'en',
-			),
-			array(
-				'label' => 'Esperanto',
-				'code'  => 'eo',
-			),
-			array(
-				'label' => 'Finnish',
-				'code'  => 'fi',
-			),
-			array(
-				'label' => 'French',
-				'code'  => 'fr',
-			),
-			array(
-				'label' => 'Frisian',
-				'code'  => 'fy',
-			),
-			array(
-				'label' => 'Galician',
-				'code'  => 'gl',
-			),
-			array(
-				'label' => 'Georgian',
-				'code'  => 'ka',
-			),
-			array(
-				'label' => 'German',
-				'code'  => 'de',
-			),
-			array(
-				'label' => 'Greek',
-				'code'  => 'gr',
-			),
-			array(
-				'label' => 'Gujarati',
-				'code'  => 'gu',
-			),
-			array(
-				'label' => 'Hausa',
-				'code'  => 'ha',
-			),
-			array(
-				'label' => 'Hebrew',
-				'code'  => 'he',
-			),
-			array(
-				'label' => 'Hindi',
-				'code'  => 'hi',
-			),
-			array(
-				'label' => 'Hungarian',
-				'code'  => 'hu',
-			),
-			array(
-				'label' => 'Icelandic',
-				'code'  => 'is',
-			),
-			array(
-				'label' => 'Igbo',
-				'code'  => 'ig',
-			),
-			array(
-				'label' => 'Indonesian',
-				'code'  => 'id',
-			),
-			array(
-				'label' => 'Irish',
-				'code'  => 'ga',
-			),
-			array(
-				'label' => 'Italian',
-				'code'  => 'it',
-			),
-			array(
-				'label' => 'Japanese',
-				'code'  => 'ja',
-			),
-			array(
-				'label' => 'Kannada',
-				'code'  => 'kn',
-			),
-			array(
-				'label' => 'Kazakh',
-				'code'  => 'kk',
-			),
-			array(
-				'label' => 'Kirghiz',
-				'code'  => 'ky',
-			),
-			array(
-				'label' => 'Korean',
-				'code'  => 'ko',
-			),
-			array(
-				'label' => 'Kurdish',
-				'code'  => 'ku',
-			),
-			array(
-				'label' => 'Laothian',
-				'code'  => 'lo',
-			),
-			array(
-				'label' => 'Latvian',
-				'code'  => 'lv',
-			),
-			array(
-				'label' => 'Luxembourgish',
-				'code'  => 'lb',
-			),
-			array(
-				'label' => 'Macedonian',
-				'code'  => 'mk',
-			),
-			array(
-				'label' => 'Malagasy',
-				'code'  => 'mg',
-			),
-			array(
-				'label' => 'Malay',
-				'code'  => 'ms',
-			),
-			array(
-				'label' => 'Malayalam',
-				'code'  => 'ml',
-			),
-			array(
-				'label' => 'Maltese',
-				'code'  => 'mt',
-			),
-			array(
-				'label' => 'Maori',
-				'code'  => 'mi',
-			),
-			array(
-				'label' => 'Marathi',
-				'code'  => 'mr',
-			),
-			array(
-				'label' => 'Mongolian',
-				'code'  => 'mn',
-			),
-			array(
-				'label' => 'Nepali',
-				'code'  => 'ne',
-			),
-			array(
-				'label' => 'Norwegian',
-				'code'  => 'no',
-			),
-			array(
-				'label' => 'Oriya',
-				'code'  => 'or',
-			),
-			array(
-				'label' => 'Pashto',
-				'code'  => 'ps',
-			),
-			array(
-				'label' => 'Persian',
-				'code'  => 'fa',
-			),
-			array(
-				'label' => 'Polish',
-				'code'  => 'po',
-			),
-			array(
-				'label' => 'Portuguese',
-				'code'  => 'pt',
-			),
-			array(
-				'label' => 'Punjabi',
-				'code'  => 'pa',
-			),
-			array(
-				'label' => 'Romanian',
-				'code'  => 'ro',
-			),
-			array(
-				'label' => 'Russian',
-				'code'  => 'ru',
-			),
-			array(
-				'label' => 'Samoan',
-				'code'  => 'sm',
-			),
-			array(
-				'label' => 'Scots Gaelic',
-				'code'  => 'gd',
-			),
-			array(
-				'label' => 'Sesotho',
-				'code'  => 'st',
-			),
-			array(
-				'label' => 'Shona',
-				'code'  => 'sn',
-			),
-			array(
-				'label' => 'Sindhi',
-				'code'  => 'sd',
-			),
-			array(
-				'label' => 'Singhalese',
-				'code'  => 'si',
-			),
-			array(
-				'label' => 'Slovak',
-				'code'  => 'sk',
-			),
-			array(
-				'label' => 'Slovenian',
-				'code'  => 'sl',
-			),
-			array(
-				'label' => 'Somali',
-				'code'  => 'so',
-			),
-			array(
-				'label' => 'Spanish',
-				'code'  => 'es',
-			),
-			array(
-				'label' => 'Sudanese',
-				'code'  => 'su',
-			),
-			array(
-				'label' => 'Swahili',
-				'code'  => 'sw',
-			),
-			array(
-				'label' => 'Swedish',
-				'code'  => 'sv',
-			),
-			array(
-				'label' => 'Tagalog',
-				'code'  => 'tl',
-			),
-			array(
-				'label' => 'Tajik',
-				'code'  => 'tg',
-			),
-			array(
-				'label' => 'Tamil',
-				'code'  => 'ta',
-			),
-			array(
-				'label' => 'Telugu',
-				'code'  => 'te',
-			),
-			array(
-				'label' => 'Thai',
-				'code'  => 'th',
-			),
-			array(
-				'label' => 'Turkish',
-				'code'  => 'tr',
-			),
-			array(
-				'label' => 'Ukrainian',
-				'code'  => 'uk',
-			),
-			array(
-				'label' => 'Urdu',
-				'code'  => 'ur',
-			),
-			array(
-				'label' => 'Uzbek',
-				'code'  => 'uz',
-			),
-			array(
-				'label' => 'Vietnamese',
-				'code'  => 'vi',
-			),
-			array(
-				'label' => 'Welsh',
-				'code'  => 'cy',
-			),
-			array(
-				'label' => 'Xhosa',
-				'code'  => 'xh',
-			),
-			array(
-				'label' => 'Yiddish',
-				'code'  => 'yi',
-			),
-			array(
-				'label' => 'Yoruba',
-				'code'  => 'yo',
-			),
-			array(
-				'label' => 'Zulu',
-				'code'  => 'zu',
-			),
-			array(
-				'label' => 'Cebuano',
-				'code'  => 'ceb',
-			),
-			array(
-				'label' => 'Chinese (Simplified)',
-				'code'  => 'zh-cn',
-			),
-			array(
-				'label' => 'Chinese (Traditional)',
-				'code'  => 'zh-tw',
-			),
-			array(
-				'label' => 'Estonian',
-				'code'  => 'et',
-			),
-			array(
-				'label' => 'Haitian Creole',
-				'code'  => 'ht',
-			),
-			array(
-				'label' => 'Hawaiian',
-				'code'  => 'haw',
-			),
-			array(
-				'label' => 'Hmong',
-				'code'  => 'hmn',
-			),
-			array(
-				'label' => 'Javanese',
-				'code'  => 'jw',
-			),
-			array(
-				'label' => 'Khmer',
-				'code'  => 'km',
-			),
-			array(
-				'label' => 'Latin',
-				'code'  => 'la',
-			),
-			array(
-				'label' => 'Lithuanian',
-				'code'  => 'lt',
-			),
-			array(
-				'label' => 'Myanmar (Burmese)',
-				'code'  => 'my',
-			),
-			array(
-				'label' => 'Serbian',
-				'code'  => 'sr',
-			),
-			array(
-				'label' => 'Uyghur',
-				'code'  => 'ug',
-			),
-
-		);
+		$show_language_as_options = self::get_banner_language_options();
 
 		// dropdown option for schedule scan.
 		$schedule_scan_options    = array();
@@ -4245,7 +3814,7 @@ class Gdpr_Cookie_Consent_Admin {
 	 *
 	 * @since 1.8.1
 	 */
-	public function get_cookie_usage_for_options() {
+	public static function get_cookie_usage_for_options() {
 		
 		$options = array(
 			__( 'Europe (GDPR)', 'gdpr-cookie-consent' )                => array( 'code' => 'gdpr',          'flag' => '🇪🇺' ),
@@ -4261,7 +3830,7 @@ class Gdpr_Cookie_Consent_Admin {
 		return apply_filters( 'gdprcookieconsent_cookie_usage_for_options', $options );
 	}
 
-	private function migrate_legacy_law_code( $code ) {
+	public static function migrate_legacy_law_code( $code ) {
 		if ( 'ccpa' === $code ) {
 			return 'us_state_laws';
 		}
@@ -4276,7 +3845,7 @@ class Gdpr_Cookie_Consent_Admin {
 	 *
 	 * Mirrors `pro_only_law_codes` in the Vue bundle — keep the two in sync.
 	 */
-	private function gdpr_pro_only_law_codes() {
+	public static function gdpr_pro_only_law_codes() {
 		return array( 'uk_gdpr', 'pipeda', 'au_app', 'sa_pdpl' );
 	}
 
@@ -4291,7 +3860,7 @@ class Gdpr_Cookie_Consent_Admin {
 	 * always-true inside that branch, which silently wipes the geo keys for
 	 * connected paid users running the bundled plugin.
 	 */
-	private function gdpr_is_free_tier() {
+	public static function gdpr_is_free_tier() {
 		require_once GDPR_COOKIE_CONSENT_PLUGIN_PATH . 'includes/settings/class-gdpr-cookie-consent-settings.php';
 		$settings = new GDPR_Cookie_Consent_Settings();
 
@@ -4314,6 +3883,451 @@ class Gdpr_Cookie_Consent_Admin {
 		$options = apply_filters( 'gdprcookieconsent_cookie_usage_for_options', $options );
 		return $options;
 
+	}
+
+	/**
+	 * Languages the banner can be shown in.
+	 *
+	 * @return array Rows of array( 'label' => ..., 'code' => ... ), sorted by label.
+	 */
+	public static function get_banner_language_options() {
+		$languages = array(
+				array(
+					'label' => 'Abkhazian',
+					'code'  => 'ab',
+				),
+				array(
+					'label' => 'Afar',
+					'code'  => 'aa',
+				),
+				array(
+					'label' => 'Afrikaans',
+					'code'  => 'af',
+				),
+				array(
+					'label' => 'Albanian',
+					'code'  => 'sq',
+				),
+				array(
+					'label' => 'Amharic',
+					'code'  => 'am',
+				),
+				array(
+					'label' => 'Arabic',
+					'code'  => 'ar',
+				),
+				array(
+					'label' => 'Armenian',
+					'code'  => 'hy',
+				),
+				array(
+					'label' => 'Azerbaijani',
+					'code'  => 'az',
+				),
+				array(
+					'label' => 'Basque',
+					'code'  => 'eu',
+				),
+				array(
+					'label' => 'Belarusian',
+					'code'  => 'be',
+				),
+				array(
+					'label' => 'Bengali',
+					'code'  => 'bn',
+				),
+				array(
+					'label' => 'Bosnian',
+					'code'  => 'bs',
+				),
+				array(
+					'label' => 'Bulgarian',
+					'code'  => 'bg',
+				),
+				array(
+					'label' => 'Catalan',
+					'code'  => 'ca',
+				),
+				array(
+					'label' => 'Corsican',
+					'code'  => 'co',
+				),
+				array(
+					'label' => 'Croatian',
+					'code'  => 'hr',
+				),
+				array(
+					'label' => 'Czech',
+					'code'  => 'cs',
+				),
+				array(
+					'label' => 'Danish',
+					'code'  => 'da',
+				),
+				array(
+					'label' => 'Dutch',
+					'code'  => 'nl',
+				),
+				array(
+					'label' => 'English',
+					'code'  => 'en',
+				),
+				array(
+					'label' => 'Esperanto',
+					'code'  => 'eo',
+				),
+				array(
+					'label' => 'Finnish',
+					'code'  => 'fi',
+				),
+				array(
+					'label' => 'French',
+					'code'  => 'fr',
+				),
+				array(
+					'label' => 'Frisian',
+					'code'  => 'fy',
+				),
+				array(
+					'label' => 'Galician',
+					'code'  => 'gl',
+				),
+				array(
+					'label' => 'Georgian',
+					'code'  => 'ka',
+				),
+				array(
+					'label' => 'German',
+					'code'  => 'de',
+				),
+				array(
+					'label' => 'Greek',
+					'code'  => 'gr',
+				),
+				array(
+					'label' => 'Gujarati',
+					'code'  => 'gu',
+				),
+				array(
+					'label' => 'Hausa',
+					'code'  => 'ha',
+				),
+				array(
+					'label' => 'Hebrew',
+					'code'  => 'he',
+				),
+				array(
+					'label' => 'Hindi',
+					'code'  => 'hi',
+				),
+				array(
+					'label' => 'Hungarian',
+					'code'  => 'hu',
+				),
+				array(
+					'label' => 'Icelandic',
+					'code'  => 'is',
+				),
+				array(
+					'label' => 'Igbo',
+					'code'  => 'ig',
+				),
+				array(
+					'label' => 'Indonesian',
+					'code'  => 'id',
+				),
+				array(
+					'label' => 'Irish',
+					'code'  => 'ga',
+				),
+				array(
+					'label' => 'Italian',
+					'code'  => 'it',
+				),
+				array(
+					'label' => 'Japanese',
+					'code'  => 'ja',
+				),
+				array(
+					'label' => 'Kannada',
+					'code'  => 'kn',
+				),
+				array(
+					'label' => 'Kazakh',
+					'code'  => 'kk',
+				),
+				array(
+					'label' => 'Kirghiz',
+					'code'  => 'ky',
+				),
+				array(
+					'label' => 'Korean',
+					'code'  => 'ko',
+				),
+				array(
+					'label' => 'Kurdish',
+					'code'  => 'ku',
+				),
+				array(
+					'label' => 'Laothian',
+					'code'  => 'lo',
+				),
+				array(
+					'label' => 'Latvian',
+					'code'  => 'lv',
+				),
+				array(
+					'label' => 'Luxembourgish',
+					'code'  => 'lb',
+				),
+				array(
+					'label' => 'Macedonian',
+					'code'  => 'mk',
+				),
+				array(
+					'label' => 'Malagasy',
+					'code'  => 'mg',
+				),
+				array(
+					'label' => 'Malay',
+					'code'  => 'ms',
+				),
+				array(
+					'label' => 'Malayalam',
+					'code'  => 'ml',
+				),
+				array(
+					'label' => 'Maltese',
+					'code'  => 'mt',
+				),
+				array(
+					'label' => 'Maori',
+					'code'  => 'mi',
+				),
+				array(
+					'label' => 'Marathi',
+					'code'  => 'mr',
+				),
+				array(
+					'label' => 'Mongolian',
+					'code'  => 'mn',
+				),
+				array(
+					'label' => 'Nepali',
+					'code'  => 'ne',
+				),
+				array(
+					'label' => 'Norwegian',
+					'code'  => 'no',
+				),
+				array(
+					'label' => 'Oriya',
+					'code'  => 'or',
+				),
+				array(
+					'label' => 'Pashto',
+					'code'  => 'ps',
+				),
+				array(
+					'label' => 'Persian',
+					'code'  => 'fa',
+				),
+				array(
+					'label' => 'Polish',
+					'code'  => 'po',
+				),
+				array(
+					'label' => 'Portuguese',
+					'code'  => 'pt',
+				),
+				array(
+					'label' => 'Punjabi',
+					'code'  => 'pa',
+				),
+				array(
+					'label' => 'Romanian',
+					'code'  => 'ro',
+				),
+				array(
+					'label' => 'Russian',
+					'code'  => 'ru',
+				),
+				array(
+					'label' => 'Samoan',
+					'code'  => 'sm',
+				),
+				array(
+					'label' => 'Scots Gaelic',
+					'code'  => 'gd',
+				),
+				array(
+					'label' => 'Sesotho',
+					'code'  => 'st',
+				),
+				array(
+					'label' => 'Shona',
+					'code'  => 'sn',
+				),
+				array(
+					'label' => 'Sindhi',
+					'code'  => 'sd',
+				),
+				array(
+					'label' => 'Singhalese',
+					'code'  => 'si',
+				),
+				array(
+					'label' => 'Slovak',
+					'code'  => 'sk',
+				),
+				array(
+					'label' => 'Slovenian',
+					'code'  => 'sl',
+				),
+				array(
+					'label' => 'Somali',
+					'code'  => 'so',
+				),
+				array(
+					'label' => 'Spanish',
+					'code'  => 'es',
+				),
+				array(
+					'label' => 'Sudanese',
+					'code'  => 'su',
+				),
+				array(
+					'label' => 'Swahili',
+					'code'  => 'sw',
+				),
+				array(
+					'label' => 'Swedish',
+					'code'  => 'sv',
+				),
+				array(
+					'label' => 'Tagalog',
+					'code'  => 'tl',
+				),
+				array(
+					'label' => 'Tajik',
+					'code'  => 'tg',
+				),
+				array(
+					'label' => 'Tamil',
+					'code'  => 'ta',
+				),
+				array(
+					'label' => 'Telugu',
+					'code'  => 'te',
+				),
+				array(
+					'label' => 'Thai',
+					'code'  => 'th',
+				),
+				array(
+					'label' => 'Turkish',
+					'code'  => 'tr',
+				),
+				array(
+					'label' => 'Ukrainian',
+					'code'  => 'uk',
+				),
+				array(
+					'label' => 'Urdu',
+					'code'  => 'ur',
+				),
+				array(
+					'label' => 'Uzbek',
+					'code'  => 'uz',
+				),
+				array(
+					'label' => 'Vietnamese',
+					'code'  => 'vi',
+				),
+				array(
+					'label' => 'Welsh',
+					'code'  => 'cy',
+				),
+				array(
+					'label' => 'Xhosa',
+					'code'  => 'xh',
+				),
+				array(
+					'label' => 'Yiddish',
+					'code'  => 'yi',
+				),
+				array(
+					'label' => 'Yoruba',
+					'code'  => 'yo',
+				),
+				array(
+					'label' => 'Zulu',
+					'code'  => 'zu',
+				),
+				array(
+					'label' => 'Cebuano',
+					'code'  => 'ceb',
+				),
+				array(
+					'label' => 'Chinese (Simplified)',
+					'code'  => 'zh-cn',
+				),
+				array(
+					'label' => 'Chinese (Traditional)',
+					'code'  => 'zh-tw',
+				),
+				array(
+					'label' => 'Estonian',
+					'code'  => 'et',
+				),
+				array(
+					'label' => 'Haitian Creole',
+					'code'  => 'ht',
+				),
+				array(
+					'label' => 'Hawaiian',
+					'code'  => 'haw',
+				),
+				array(
+					'label' => 'Hmong',
+					'code'  => 'hmn',
+				),
+				array(
+					'label' => 'Javanese',
+					'code'  => 'jw',
+				),
+				array(
+					'label' => 'Khmer',
+					'code'  => 'km',
+				),
+				array(
+					'label' => 'Latin',
+					'code'  => 'la',
+				),
+				array(
+					'label' => 'Lithuanian',
+					'code'  => 'lt',
+				),
+				array(
+					'label' => 'Myanmar (Burmese)',
+					'code'  => 'my',
+				),
+				array(
+					'label' => 'Serbian',
+					'code'  => 'sr',
+				),
+				array(
+					'label' => 'Uyghur',
+					'code'  => 'ug',
+				),
+		);
+		usort(
+			$languages,
+			function ( $a, $b ) {
+				return strcasecmp( $a['label'], $b['label'] );
+			}
+		);
+		return $languages;
 	}
 
 
@@ -5046,10 +5060,12 @@ class Gdpr_Cookie_Consent_Admin {
 		// Assuming $text is the key for the translation in the JSON file.
 		if ( isset( $translations[ $text ][ $target_language ] ) ) {
 			return $translations[ $text ][ $target_language ];
-		} else {
-			// Return the original text if no translation is found.
-			return $text;
 		}
+		// Not translated into this language: English, so the banner never shows the key itself.
+		if ( isset( $translations[ $text ]['en'] ) ) {
+			return $translations[ $text ]['en'];
+		}
+		return $text;
 	}
 
 	/**
@@ -5491,7 +5507,8 @@ class Gdpr_Cookie_Consent_Admin {
 
 			$the_options['is_on']                              = isset( $_POST['gcc-cookie-enable'] ) && ( true === $_POST['gcc-cookie-enable'] || 'true' === $_POST['gcc-cookie-enable'] ) ? 'true' : 'false';
 
-			if ( isset( $_POST['gcc-gdpr-policy'] ) && $the_options['cookie_usage_for'] !== $_POST['gcc-gdpr-policy'] ) {
+			// In auto mode the stored law is only a fallback, so a change to it must not reset the banner texts.
+			if ( 'auto' !== $law_selection_mode && isset( $_POST['gcc-gdpr-policy'] ) && $the_options['cookie_usage_for'] !== $_POST['gcc-gdpr-policy'] ) {
 				$changeLanguage = true;
 			}
 			
@@ -5500,6 +5517,11 @@ class Gdpr_Cookie_Consent_Admin {
 			$the_options['cookie_usage_for']                   = $this->migrate_legacy_law_code( $the_options['cookie_usage_for'] );
 			// Free installs cannot persist a Pro law code, however the POST was built.
 			if ( $is_free_tier && in_array( $the_options['cookie_usage_for'], $this->gdpr_pro_only_law_codes(), true ) ) {
+				$the_options['cookie_usage_for'] = 'gdpr';
+			}
+			// Auto mode resolves the law per visitor. The stored one only applies if auto stops working
+			// (account disconnected, plan lapsed), so keep it opt-in.
+			if ( 'auto' === $law_selection_mode ) {
 				$the_options['cookie_usage_for'] = 'gdpr';
 			}
 			$the_options['cookie_bar_as']                      = isset( $_POST['show-cookie-as'] ) ? sanitize_text_field( wp_unslash( $_POST['show-cookie-as'] ) ) : 'banner';
@@ -7989,438 +8011,7 @@ class Gdpr_Cookie_Consent_Admin {
 			'label' => 'Widget',
 			'code'  => 'widget',
 		);
-		$show_language_as_options  = array();
-		$show_language_as_options  = array(
-			array(
-				'label' => 'Abkhazian',
-				'code'  => 'ab',
-			),
-			array(
-				'label' => 'Afar',
-				'code'  => 'aa',
-			),
-			array(
-				'label' => 'Afrikaans',
-				'code'  => 'af',
-			),
-			array(
-				'label' => 'Albanian',
-				'code'  => 'sq',
-			),
-			array(
-				'label' => 'Amharic',
-				'code'  => 'am',
-			),
-			array(
-				'label' => 'Arabic',
-				'code'  => 'ar',
-			),
-			array(
-				'label' => 'Armenian',
-				'code'  => 'hy',
-			),
-			array(
-				'label' => 'Azerbaijani',
-				'code'  => 'az',
-			),
-			array(
-				'label' => 'Basque',
-				'code'  => 'eu',
-			),
-			array(
-				'label' => 'Belarusian',
-				'code'  => 'be',
-			),
-			array(
-				'label' => 'Bengali',
-				'code'  => 'bn',
-			),
-			array(
-				'label' => 'Bosnian',
-				'code'  => 'bs',
-			),
-			array(
-				'label' => 'Bulgarian',
-				'code'  => 'bg',
-			),
-			array(
-				'label' => 'Catalan',
-				'code'  => 'ca',
-			),
-			array(
-				'label' => 'Corsican',
-				'code'  => 'co',
-			),
-			array(
-				'label' => 'Croatian',
-				'code'  => 'hr',
-			),
-			array(
-				'label' => 'Czech',
-				'code'  => 'cs',
-			),
-			array(
-				'label' => 'Danish',
-				'code'  => 'da',
-			),
-			array(
-				'label' => 'Dutch',
-				'code'  => 'nl',
-			),
-			array(
-				'label' => 'English',
-				'code'  => 'en',
-			),
-			array(
-				'label' => 'Esperanto',
-				'code'  => 'eo',
-			),
-			array(
-				'label' => 'Finnish',
-				'code'  => 'fi',
-			),
-			array(
-				'label' => 'French',
-				'code'  => 'fr',
-			),
-			array(
-				'label' => 'Frisian',
-				'code'  => 'fy',
-			),
-			array(
-				'label' => 'Galician',
-				'code'  => 'gl',
-			),
-			array(
-				'label' => 'Georgian',
-				'code'  => 'ka',
-			),
-			array(
-				'label' => 'German',
-				'code'  => 'de',
-			),
-			array(
-				'label' => 'Greek',
-				'code'  => 'gr',
-			),
-			array(
-				'label' => 'Gujarati',
-				'code'  => 'gu',
-			),
-			array(
-				'label' => 'Hausa',
-				'code'  => 'ha',
-			),
-			array(
-				'label' => 'Hebrew',
-				'code'  => 'he',
-			),
-			array(
-				'label' => 'Hindi',
-				'code'  => 'hi',
-			),
-			array(
-				'label' => 'Hungarian',
-				'code'  => 'hu',
-			),
-			array(
-				'label' => 'Icelandic',
-				'code'  => 'is',
-			),
-			array(
-				'label' => 'Igbo',
-				'code'  => 'ig',
-			),
-			array(
-				'label' => 'Indonesian',
-				'code'  => 'id',
-			),
-			array(
-				'label' => 'Irish',
-				'code'  => 'ga',
-			),
-			array(
-				'label' => 'Italian',
-				'code'  => 'it',
-			),
-			array(
-				'label' => 'Japanese',
-				'code'  => 'ja',
-			),
-			array(
-				'label' => 'Kannada',
-				'code'  => 'kn',
-			),
-			array(
-				'label' => 'Kazakh',
-				'code'  => 'kk',
-			),
-			array(
-				'label' => 'Kirghiz',
-				'code'  => 'ky',
-			),
-			array(
-				'label' => 'Korean',
-				'code'  => 'ko',
-			),
-			array(
-				'label' => 'Kurdish',
-				'code'  => 'ku',
-			),
-			array(
-				'label' => 'Laothian',
-				'code'  => 'lo',
-			),
-			array(
-				'label' => 'Latvian',
-				'code'  => 'lv',
-			),
-			array(
-				'label' => 'Luxembourgish',
-				'code'  => 'lb',
-			),
-			array(
-				'label' => 'Macedonian',
-				'code'  => 'mk',
-			),
-			array(
-				'label' => 'Malagasy',
-				'code'  => 'mg',
-			),
-			array(
-				'label' => 'Malay',
-				'code'  => 'ms',
-			),
-			array(
-				'label' => 'Malayalam',
-				'code'  => 'ml',
-			),
-			array(
-				'label' => 'Maltese',
-				'code'  => 'mt',
-			),
-			array(
-				'label' => 'Maori',
-				'code'  => 'mi',
-			),
-			array(
-				'label' => 'Marathi',
-				'code'  => 'mr',
-			),
-			array(
-				'label' => 'Mongolian',
-				'code'  => 'mn',
-			),
-			array(
-				'label' => 'Nepali',
-				'code'  => 'ne',
-			),
-			array(
-				'label' => 'Norwegian',
-				'code'  => 'no',
-			),
-			array(
-				'label' => 'Oriya',
-				'code'  => 'or',
-			),
-			array(
-				'label' => 'Pashto',
-				'code'  => 'ps',
-			),
-			array(
-				'label' => 'Persian',
-				'code'  => 'fa',
-			),
-			array(
-				'label' => 'Polish',
-				'code'  => 'po',
-			),
-			array(
-				'label' => 'Portuguese',
-				'code'  => 'pt',
-			),
-			array(
-				'label' => 'Punjabi',
-				'code'  => 'pa',
-			),
-			array(
-				'label' => 'Romanian',
-				'code'  => 'ro',
-			),
-			array(
-				'label' => 'Russian',
-				'code'  => 'ru',
-			),
-			array(
-				'label' => 'Samoan',
-				'code'  => 'sm',
-			),
-			array(
-				'label' => 'Scots Gaelic',
-				'code'  => 'gd',
-			),
-			array(
-				'label' => 'Sesotho',
-				'code'  => 'st',
-			),
-			array(
-				'label' => 'Shona',
-				'code'  => 'sn',
-			),
-			array(
-				'label' => 'Sindhi',
-				'code'  => 'sd',
-			),
-			array(
-				'label' => 'Singhalese',
-				'code'  => 'si',
-			),
-			array(
-				'label' => 'Slovak',
-				'code'  => 'sk',
-			),
-			array(
-				'label' => 'Slovenian',
-				'code'  => 'sl',
-			),
-			array(
-				'label' => 'Somali',
-				'code'  => 'so',
-			),
-			array(
-				'label' => 'Spanish',
-				'code'  => 'es',
-			),
-			array(
-				'label' => 'Sudanese',
-				'code'  => 'su',
-			),
-			array(
-				'label' => 'Swahili',
-				'code'  => 'sw',
-			),
-			array(
-				'label' => 'Swedish',
-				'code'  => 'sv',
-			),
-			array(
-				'label' => 'Tagalog',
-				'code'  => 'tl',
-			),
-			array(
-				'label' => 'Tajik',
-				'code'  => 'tg',
-			),
-			array(
-				'label' => 'Tamil',
-				'code'  => 'ta',
-			),
-			array(
-				'label' => 'Telugu',
-				'code'  => 'te',
-			),
-			array(
-				'label' => 'Thai',
-				'code'  => 'th',
-			),
-			array(
-				'label' => 'Turkish',
-				'code'  => 'tr',
-			),
-			array(
-				'label' => 'Ukrainian',
-				'code'  => 'uk',
-			),
-			array(
-				'label' => 'Urdu',
-				'code'  => 'ur',
-			),
-			array(
-				'label' => 'Uzbek',
-				'code'  => 'uz',
-			),
-			array(
-				'label' => 'Vietnamese',
-				'code'  => 'vi',
-			),
-			array(
-				'label' => 'Welsh',
-				'code'  => 'cy',
-			),
-			array(
-				'label' => 'Xhosa',
-				'code'  => 'xh',
-			),
-			array(
-				'label' => 'Yiddish',
-				'code'  => 'yi',
-			),
-			array(
-				'label' => 'Yoruba',
-				'code'  => 'yo',
-			),
-			array(
-				'label' => 'Zulu',
-				'code'  => 'zu',
-			),
-			array(
-				'label' => 'Cebuano',
-				'code'  => 'ceb',
-			),
-			array(
-				'label' => 'Chinese (Simplified)',
-				'code'  => 'zh-cn',
-			),
-			array(
-				'label' => 'Chinese (Traditional)',
-				'code'  => 'zh-tw',
-			),
-			array(
-				'label' => 'Estonian',
-				'code'  => 'et',
-			),
-			array(
-				'label' => 'Haitian Creole',
-				'code'  => 'ht',
-			),
-			array(
-				'label' => 'Hawaiian',
-				'code'  => 'haw',
-			),
-			array(
-				'label' => 'Hmong',
-				'code'  => 'hmn',
-			),
-			array(
-				'label' => 'Javanese',
-				'code'  => 'jw',
-			),
-			array(
-				'label' => 'Khmer',
-				'code'  => 'km',
-			),
-			array(
-				'label' => 'Latin',
-				'code'  => 'la',
-			),
-			array(
-				'label' => 'Lithuanian',
-				'code'  => 'lt',
-			),
-			array(
-				'label' => 'Myanmar (Burmese)',
-				'code'  => 'my',
-			),
-			array(
-				'label' => 'Serbian',
-				'code'  => 'sr',
-			),
-			array(
-				'label' => 'Uyghur',
-				'code'  => 'ug',
-			),
-
-		);
+		$show_language_as_options = self::get_banner_language_options();
 
 		// dropdown option for schedule scan.
 		$schedule_scan_options    = array();
@@ -10315,6 +9906,11 @@ class Gdpr_Cookie_Consent_Admin {
 			}
 			update_option( 'gdpr_law_selection_mode', $law_selection_mode );
 			unset( $the_options['law_selection_mode'] );
+			// Auto mode resolves the law per visitor. The stored one only applies if auto stops working
+			// (account disconnected, plan lapsed), so keep it opt-in.
+			if ( 'auto' === $law_selection_mode ) {
+				$the_options['cookie_usage_for'] = 'gdpr';
+			}
 			if ( isset( $the_options['cookie_usage_for'] ) ) {
 				switch ( $the_options['cookie_usage_for'] ) {
 					case 'both':
@@ -11484,6 +11080,19 @@ class Gdpr_Cookie_Consent_Admin {
 		$rest_server = rest_get_server();
 		$routes      = $rest_server->get_routes();
 
+		// WPLegalPages registers this same route; whichever plugin gets here first owns it.
+		if ( ! array_key_exists( '/wplp-react-gdpr/v1/connection_status', $routes ) ) {
+			register_rest_route(
+				'wplp-react-gdpr/v1',
+				'/connection_status',
+				array(
+					'methods'             => 'POST',
+					'callback'            => array( $this, 'gdpr_get_connection_status' ),
+					'permission_callback' => array( $this, 'permission_callback_for_react_app' ),
+				)
+			);
+		}
+
 		if ( ! array_key_exists( $appwplp_payment_status_full_route, $routes ) ) {
 			register_rest_route(
 				$appwplp_namespace,
@@ -11515,6 +11124,37 @@ class Gdpr_Cookie_Consent_Admin {
 				'callback'            => array($this, 'appwplp_verify_connection'),
 				'permission_callback' => '__return_true', 
 				) 
+		);
+	}
+
+	/**
+	 * REST API callback reporting whether this site is connected to a SaaS account, and to which one.
+	 *
+	 * Reads the locally stored connection only; it does not ask the app to confirm it.
+	 * The API token and site key are deliberately left out of the response.
+	 *
+	 * @return WP_REST_Response
+	 */
+	public function gdpr_get_connection_status() {
+		$settings  = new GDPR_Cookie_Consent_Settings();
+		$connected = (bool) $settings->is_connected();
+		$account   = null;
+
+		if ( $connected ) {
+			$stored  = $settings->get( 'account' );
+			$account = array(
+				'email' => sanitize_email( $stored['email'] ?? '' ),
+				'id'    => (string) ( $stored['id'] ?? '' ),
+				'plan'  => (string) ( $stored['plan'] ?? 'free' ),
+			);
+		}
+
+		return rest_ensure_response(
+			array(
+				'connected' => $connected,
+				'site_url'  => get_site_url(),
+				'account'   => $account,
+			)
 		);
 	}
 
@@ -12744,436 +12384,15 @@ public function gdpr_support_request_handler() {
 		}
 
 		$plan                = $this->settings->get_plan();
-		$show_language_as_options = array(
-			array(
-				'label' => 'Abkhazian',
-				'value'  => 'ab',
-			),
-			array(
-				'label' => 'Afar',
-				'value'  => 'aa',
-			),
-			array(
-				'label' => 'Afrikaans',
-				'value'  => 'af',
-			),
-			array(
-				'label' => 'Albanian',
-				'value'  => 'sq',
-			),
-			array(
-				'label' => 'Amharic',
-				'value'  => 'am',
-			),
-			array(
-				'label' => 'Arabic',
-				'value'  => 'ar',
-			),
-			array(
-				'label' => 'Armenian',
-				'value'  => 'hy',
-			),
-			array(
-				'label' => 'Azerbaijani',
-				'value'  => 'az',
-			),
-			array(
-				'label' => 'Basque',
-				'value'  => 'eu',
-			),
-			array(
-				'label' => 'Belarusian',
-				'value'  => 'be',
-			),
-			array(
-				'label' => 'Bengali',
-				'value'  => 'bn',
-			),
-			array(
-				'label' => 'Bosnian',
-				'value'  => 'bs',
-			),
-			array(
-				'label' => 'Bulgarian',
-				'value'  => 'bg',
-			),
-			array(
-				'label' => 'Catalan',
-				'value'  => 'ca',
-			),
-			array(
-				'label' => 'Corsican',
-				'value'  => 'co',
-			),
-			array(
-				'label' => 'Croatian',
-				'value'  => 'hr',
-			),
-			array(
-				'label' => 'Czech',
-				'value'  => 'cs',
-			),
-			array(
-				'label' => 'Danish',
-				'value'  => 'da',
-			),
-			array(
-				'label' => 'Dutch',
-				'value'  => 'nl',
-			),
-			array(
-				'label' => 'English',
-				'value'  => 'en',
-			),
-			array(
-				'label' => 'Esperanto',
-				'value'  => 'eo',
-			),
-			array(
-				'label' => 'Finnish',
-				'value'  => 'fi',
-			),
-			array(
-				'label' => 'French',
-				'value'  => 'fr',
-			),
-			array(
-				'label' => 'Frisian',
-				'value'  => 'fy',
-			),
-			array(
-				'label' => 'Galician',
-				'value'  => 'gl',
-			),
-			array(
-				'label' => 'Georgian',
-				'value'  => 'ka',
-			),
-			array(
-				'label' => 'German',
-				'value'  => 'de',
-			),
-			array(
-				'label' => 'Greek',
-				'value'  => 'gr',
-			),
-			array(
-				'label' => 'Gujarati',
-				'value'  => 'gu',
-			),
-			array(
-				'label' => 'Hausa',
-				'value'  => 'ha',
-			),
-			array(
-				'label' => 'Hebrew',
-				'value'  => 'he',
-			),
-			array(
-				'label' => 'Hindi',
-				'value'  => 'hi',
-			),
-			array(
-				'label' => 'Hungarian',
-				'value'  => 'hu',
-			),
-			array(
-				'label' => 'Icelandic',
-				'value'  => 'is',
-			),
-			array(
-				'label' => 'Igbo',
-				'value'  => 'ig',
-			),
-			array(
-				'label' => 'Indonesian',
-				'value'  => 'id',
-			),
-			array(
-				'label' => 'Irish',
-				'value'  => 'ga',
-			),
-			array(
-				'label' => 'Italian',
-				'value'  => 'it',
-			),
-			array(
-				'label' => 'Japanese',
-				'value'  => 'ja',
-			),
-			array(
-				'label' => 'Kannada',
-				'value'  => 'kn',
-			),
-			array(
-				'label' => 'Kazakh',
-				'value'  => 'kk',
-			),
-			array(
-				'label' => 'Kirghiz',
-				'value'  => 'ky',
-			),
-			array(
-				'label' => 'Korean',
-				'value'  => 'ko',
-			),
-			array(
-				'label' => 'Kurdish',
-				'value'  => 'ku',
-			),
-			array(
-				'label' => 'Laothian',
-				'value'  => 'lo',
-			),
-			array(
-				'label' => 'Latvian',
-				'value'  => 'lv',
-			),
-			array(
-				'label' => 'Luxembourgish',
-				'value'  => 'lb',
-			),
-			array(
-				'label' => 'Macedonian',
-				'value'  => 'mk',
-			),
-			array(
-				'label' => 'Malagasy',
-				'value'  => 'mg',
-			),
-			array(
-				'label' => 'Malay',
-				'value'  => 'ms',
-			),
-			array(
-				'label' => 'Malayalam',
-				'value'  => 'ml',
-			),
-			array(
-				'label' => 'Maltese',
-				'value'  => 'mt',
-			),
-			array(
-				'label' => 'Maori',
-				'value'  => 'mi',
-			),
-			array(
-				'label' => 'Marathi',
-				'value'  => 'mr',
-			),
-			array(
-				'label' => 'Mongolian',
-				'value'  => 'mn',
-			),
-			array(
-				'label' => 'Nepali',
-				'value'  => 'ne',
-			),
-			array(
-				'label' => 'Norwegian',
-				'value'  => 'no',
-			),
-			array(
-				'label' => 'Oriya',
-				'value'  => 'or',
-			),
-			array(
-				'label' => 'Pashto',
-				'value'  => 'ps',
-			),
-			array(
-				'label' => 'Persian',
-				'value'  => 'fa',
-			),
-			array(
-				'label' => 'Polish',
-				'value'  => 'po',
-			),
-			array(
-				'label' => 'Portuguese',
-				'value'  => 'pt',
-			),
-			array(
-				'label' => 'Punjabi',
-				'value'  => 'pa',
-			),
-			array(
-				'label' => 'Romanian',
-				'value'  => 'ro',
-			),
-			array(
-				'label' => 'Russian',
-				'value'  => 'ru',
-			),
-			array(
-				'label' => 'Samoan',
-				'value'  => 'sm',
-			),
-			array(
-				'label' => 'Scots Gaelic',
-				'value'  => 'gd',
-			),
-			array(
-				'label' => 'Sesotho',
-				'value'  => 'st',
-			),
-			array(
-				'label' => 'Shona',
-				'value'  => 'sn',
-			),
-			array(
-				'label' => 'Sindhi',
-				'value'  => 'sd',
-			),
-			array(
-				'label' => 'Singhalese',
-				'value'  => 'si',
-			),
-			array(
-				'label' => 'Slovak',
-				'value'  => 'sk',
-			),
-			array(
-				'label' => 'Slovenian',
-				'value'  => 'sl',
-			),
-			array(
-				'label' => 'Somali',
-				'value'  => 'so',
-			),
-			array(
-				'label' => 'Spanish',
-				'value'  => 'es',
-			),
-			array(
-				'label' => 'Sudanese',
-				'value'  => 'su',
-			),
-			array(
-				'label' => 'Swahili',
-				'value'  => 'sw',
-			),
-			array(
-				'label' => 'Swedish',
-				'value'  => 'sv',
-			),
-			array(
-				'label' => 'Tagalog',
-				'value'  => 'tl',
-			),
-			array(
-				'label' => 'Tajik',
-				'value'  => 'tg',
-			),
-			array(
-				'label' => 'Tamil',
-				'value'  => 'ta',
-			),
-			array(
-				'label' => 'Telugu',
-				'value'  => 'te',
-			),
-			array(
-				'label' => 'Thai',
-				'value'  => 'th',
-			),
-			array(
-				'label' => 'Turkish',
-				'value'  => 'tr',
-			),
-			array(
-				'label' => 'Ukrainian',
-				'value'  => 'uk',
-			),
-			array(
-				'label' => 'Urdu',
-				'value'  => 'ur',
-			),
-			array(
-				'label' => 'Uzbek',
-				'value'  => 'uz',
-			),
-			array(
-				'label' => 'Vietnamese',
-				'value'  => 'vi',
-			),
-			array(
-				'label' => 'Welsh',
-				'value'  => 'cy',
-			),
-			array(
-				'label' => 'Xhosa',
-				'value'  => 'xh',
-			),
-			array(
-				'label' => 'Yiddish',
-				'value'  => 'yi',
-			),
-			array(
-				'label' => 'Yoruba',
-				'value'  => 'yo',
-			),
-			array(
-				'label' => 'Zulu',
-				'value'  => 'zu',
-			),
-			array(
-				'label' => 'Cebuano',
-				'value'  => 'ceb',
-			),
-			array(
-				'label' => 'Chinese (Simplified)',
-				'value'  => 'zh-cn',
-			),
-			array(
-				'label' => 'Chinese (Traditional)',
-				'value'  => 'zh-tw',
-			),
-			array(
-				'label' => 'Estonian',
-				'value'  => 'et',
-			),
-			array(
-				'label' => 'Haitian Creole',
-				'value'  => 'ht',
-			),
-			array(
-				'label' => 'Hawaiian',
-				'value'  => 'haw',
-			),
-			array(
-				'label' => 'Hmong',
-				'value'  => 'hmn',
-			),
-			array(
-				'label' => 'Javanese',
-				'value'  => 'jw',
-			),
-			array(
-				'label' => 'Khmer',
-				'value'  => 'km',
-			),
-			array(
-				'label' => 'Latin',
-				'value'  => 'la',
-			),
-			array(
-				'label' => 'Lithuanian',
-				'value'  => 'lt',
-			),
-			array(
-				'label' => 'Myanmar (Burmese)',
-				'value'  => 'my',
-			),
-			array(
-				'label' => 'Serbian',
-				'value'  => 'sr',
-			),
-			array(
-				'label' => 'Uyghur',
-				'value'  => 'ug',
-			),
-
+		// The React dashboard reads the code as "value".
+		$show_language_as_options = array_map(
+			function ( $language ) {
+				return array(
+					'label' => $language['label'],
+					'value' => $language['code'],
+				);
+			},
+			self::get_banner_language_options()
 		);
 
 		return rest_ensure_response(

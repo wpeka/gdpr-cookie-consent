@@ -370,11 +370,21 @@ class Gdpr_Cookie_Consent_Cookie_Scanner_Ajax extends Gdpr_Cookie_Consent_Cookie
 
 		if ( get_option( 'gdpr_scanning_action_hash' ) ) {
 			$this->gdpr_check_scan_results();
+			// WP-Cron or the app's notification may have saved the results while this request waited for the
+			// scanner. Options are cached per request, so without this the finished scan still looks running.
+			wp_cache_delete( 'gdpr_scanning_action_hash', 'options' );
+			wp_cache_delete( 'alloptions', 'options' );
 		}
+
+		$in_progress = (bool) get_option( 'gdpr_scanning_action_hash' );
+		$last_scan   = $this->get_last_scan();
 
 		wp_send_json_success(
 			array(
-				'in_progress' => (bool) get_option( 'gdpr_scanning_action_hash' ),
+				'in_progress'      => $in_progress,
+				// How the latest recorded scan ended: 2 is completed, anything else is not.
+				'last_scan_id'     => (int) ( $last_scan['id_wpl_cookie_scan'] ?? 0 ),
+				'last_scan_status' => (int) ( $last_scan['status'] ?? 0 ),
 			)
 		);
 	}

@@ -929,6 +929,10 @@ jQuery(document).ready(function () {
 
         // Construct the full URL
         var fullUrl = baseUrl + relativePath + tabHash;
+
+        // The onboarding wizard, if open, goes to its next step instead of reloading the page.
+        var wizardHandled = !!(response && response.success && window.wplpWizard && window.wplpWizard.accountConnected(data.response && data.response.account && data.response.account.plan, data.response && data.response.account && data.response.account.email));
+
           // Save free trial first, then reload
             if (data.response && data.response.freeTrial) {
               jQuery.ajax({
@@ -940,6 +944,9 @@ jQuery(document).ready(function () {
                       _ajax_nonce: gdpr_localize_data._ajax_nonce,
                   },
                   complete: function () {
+                      if (wizardHandled) {
+                          return;
+                      }
                       // Reload only after trial data is saved
                       setTimeout(function () {
                           window.location.href = fullUrl;
@@ -947,7 +954,7 @@ jQuery(document).ready(function () {
                       }, 100);
                   }
               });
-          } else {
+          } else if (!wizardHandled) {
               setTimeout(function () {
                   window.location.href = fullUrl;
                   location.reload();
