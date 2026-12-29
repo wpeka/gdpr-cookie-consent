@@ -1,14 +1,14 @@
 === WPLP Cookie Consent – Cookie Banner, Cookie Notice, Cookie Scanner & Script Blocker for GDPR, CCPA & Google Consent Mode v2 ===
 Contributors: wplegalpages
 Tags: cookie consent, cookie banner, gdpr, ccpa, cookie notice
-Requires at least: 6.2
-Tested up to: 7.1.3
-Stable tag: 4.5.2
+Requires at least: 6.4
+Tested up to: 7.2
+Stable tag: 4.5.3
 Requires PHP: 7.4
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
-Cookie consent banner & cookie notice for GDPR, CCPA, ePrivacy. Cookie scanner, script blocker, consent log, Google Consent Mode v2, IAB TCF.
+Cookie consent banner & cookie notice for GDPR, CCPA. Cookie scanner, script blocker, cookie policy table, consent log, Google Consent Mode, IAB TCF.
 
 == Description ==
 
@@ -70,7 +70,7 @@ See the [pricing page](https://wplegalpages.com/pricing/?utm_source=wordpress.or
 #### Cookie banner, cookie notice, and cookie popup
 
 * Cookie bar, cookie box, and cookie popup layouts, plus ready-made banner templates
-* Your own text, colors, and custom CSS
+* Your own text and colors
 * Accept and Reject buttons on the first layer, as GDPR expects
 * Preference center with consent by category and by service
 * "Do Not Sell or Share My Personal Information" link for CCPA/CPRA
@@ -82,6 +82,7 @@ See the [pricing page](https://wplegalpages.com/pricing/?utm_source=wordpress.or
 #### Cookie scanner
 
 * 5 automated cookie scans a month, up to 100 pages per scan
+* Scheduled cookie scans
 * Finds cookies from common services and plugins and sorts them into categories
 * Sends results to your cookie policy through the WPLP Cookie Policy Details and WPLP Autoupdate Cookies List blocks
 * Add or edit cookies by hand at any time
@@ -99,7 +100,6 @@ The script blocker stops tracking scripts from loading until the visitor accepts
 #### Consent log and consent signals
 
 * Every consent decision is saved in the consent log in your WordPress database: status, category, date, and time
-* Export the consent log to CSV
 * Visitors can change or withdraw consent at any time
 * Ask visitors for consent again on a schedule you set
 * Google Consent Mode v2
@@ -118,11 +118,13 @@ The script blocker stops tracking scripts from loading until the visitor accepts
 Buy a paid plan and every pro feature turns on in this same plugin. You don't reinstall anything or move data. [Compare plans and prices](https://wplegalpages.com/pricing/?utm_source=wordpress.org&utm_medium=referral&utm_campaign=wpcookieconsent&utm_content=paid-pricing).
 
 * IAB TCF v2.4 for sites that run programmatic ads
-* Auto-detect law, with more laws: ePrivacy, UK GDPR, PIPEDA (Canada), PDPL (Saudi Arabia), APP (Australia), and 19 US state privacy laws
+* Auto-detect law, with more laws: ePrivacy, UK GDPR, PIPEDA (Canada), PDPL (Saudi Arabia), and APP (Australia)
 * Geo-targeting: show or hide the banner by visitor region
 * Automated DSAR processing: find a requester's data in WordPress, WooCommerce, and consent logs, then export or delete it after you confirm
 * Export and import cookie settings between sites
 * Custom logo and WPLP branding removal
+* Custom CSS for the cookie banner
+* Consent log export to CSV
 * Unlimited cookie scans and pageviews
 * A weekly cookie scan, turned on by default
 * Priority support
@@ -135,13 +137,13 @@ Buy a paid plan and every pro feature turns on in this same plugin. You don't re
 * [CCPA/CPRA](https://wplegalpages.com/ccpa-compliance/?utm_source=wordpress.org&utm_medium=referral&utm_campaign=wpcookieconsent&utm_content=laws-ccpa) (California), with a "Do Not Sell or Share" opt-out link
 * [LGPD](https://wplegalpages.com/lgpd-compliance/?utm_source=wordpress.org&utm_medium=referral&utm_campaign=wpcookieconsent&utm_content=laws-lgpd) (Brazil)
 * COPPA (US)
+* 19 US state privacy laws, including [VCDPA](https://wplegalpages.com/vcdpa-compliance/?utm_source=wordpress.org&utm_medium=referral&utm_campaign=wpcookieconsent&utm_content=laws-vcdpa) (Virginia)
 
 #### Paid plans add
 
 * [ePrivacy Directive](https://wplegalpages.com/eprivacy-directive-compliance/?utm_source=wordpress.org&utm_medium=referral&utm_campaign=wpcookieconsent&utm_content=laws-eprivacy) (the EU cookie law)
 * [UK GDPR](https://wplegalpages.com/uk-gdpr-compliance/?utm_source=wordpress.org&utm_medium=referral&utm_campaign=wpcookieconsent&utm_content=laws-uk-gdpr)
 * PIPEDA (Canada), PDPL (Saudi Arabia), and APP (Australia)
-* 19 US state privacy laws, including [VCDPA](https://wplegalpages.com/vcdpa-compliance/?utm_source=wordpress.org&utm_medium=referral&utm_campaign=wpcookieconsent&utm_content=laws-vcdpa) (Virginia)
 
 **Note:** privacy laws change, and each one asks for different things. WPLP Cookie Consent gives you the tools to collect and record consent. It doesn't give legal advice. Talk to a lawyer about your own situation.
 
@@ -233,6 +235,10 @@ All three. Choose a cookie bar at the top or bottom of the page, a cookie box in
 
 Yes. Google Analytics, Meta Pixel, Google Ads, and other tracking scripts stay blocked until the visitor accepts the matching category. This works for scripts added in your theme, by plugins, or through Google Tag Manager, and it works with full-page caching.
 
+= Will the cookie banner slow down my site? =
+
+The plugin works with full-page caching. The IAB TCF scripts load only when you turn on IAB TCF. Tracking scripts in a blocked category don't load until the visitor accepts that category.
+
 = Does it work for DSGVO and the EU cookie law? =
 
 Yes. DSGVO and RGPD are the German and French names for GDPR, which is on the free plan. The ePrivacy Directive, often called the EU cookie law, is on paid plans.
@@ -240,6 +246,10 @@ Yes. DSGVO and RGPD are the German and French names for GDPR, which is on the fr
 = Does it support the CCPA "Do Not Sell or Share" link? =
 
 Yes, on the free plan. The banner can show a "Do Not Sell or Share My Personal Information" link for California visitors under CCPA/CPRA.
+
+= Can I show a GDPR banner to EU visitors and a CCPA banner to California visitors? =
+
+Yes, on paid plans. Turn on auto-detect law. The plugin reads each visitor's location and shows the banner for the law that applies there: a GDPR consent banner in the EU, and a CCPA opt-out banner in California.
 
 = What is Google Consent Mode v2? =
 
@@ -283,7 +293,7 @@ Yes. Embedded videos, maps, and social media posts stay blocked until the visito
 
 = Where is the consent log stored? =
 
-In your own WordPress database. Each record has the consent status, category, date, and time, and you can export the consent log to CSV. If you connect the site to the WPLP web app, the records also sync to your WPLP account.
+In your own WordPress database. Each record has the consent status, category, date, and time. On paid plans, you can export the consent log to CSV. If you connect the site to the WPLP web app, the records also sync to your WPLP account.
 
 = The cookie banner is not showing. What should I check? =
 
@@ -324,6 +334,11 @@ No plugin can promise that. WPLP Cookie Consent gives you the tools to collect, 
 11. Consent Log table
 
 == Change Log ==
+
+= 4.5.3 =
+* **New:** Added a new guided setup wizard to connect your account, scan your site for cookies, and publish your cookie banner in three steps.
+* **Improvement:** The compliance wizard on the WPLP Compliance Platform is now optional.
+* **Fix:** Opting out under US State Laws now also denies analytics and preference cookies, not just marketing cookies.
 
 = 4.5.2 =
 * **Improvement:** Improved the cookie scanning process to detect more cookies on your site.

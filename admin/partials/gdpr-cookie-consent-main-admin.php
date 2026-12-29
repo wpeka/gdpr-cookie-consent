@@ -92,6 +92,8 @@ $site_domain = wp_parse_url($site_url, PHP_URL_HOST);
 
 			</div>
 
+			<?php Gdpr_Cookie_Consent_Onboarding_Wizard::render( $is_user_connected ); ?>
+
 			<!-- Main top banner  -->
 			<div class="gdpr-cookie-consent-admin-fixed-banner">
 					<div class="gdpr-cookie-consent-admin-logo-and-label">
@@ -380,6 +382,8 @@ $site_domain = wp_parse_url($site_url, PHP_URL_HOST);
 						</div>
 					<?php } ?>
 				</div>
+
+				<?php Gdpr_Cookie_Consent_Onboarding_Wizard::render_card( $is_user_connected ); ?>
 
 				<!-- tab content  -->
 

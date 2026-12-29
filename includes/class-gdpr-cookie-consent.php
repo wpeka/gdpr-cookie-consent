@@ -85,7 +85,7 @@ class Gdpr_Cookie_Consent {
 		if ( defined( 'GDPR_COOKIE_CONSENT_VERSION' ) ) {
 			$this->version = GDPR_COOKIE_CONSENT_VERSION;
 		} else {
-			$this->version = '4.5.2';
+			$this->version = '4.5.3';
 		}
 		add_action(
 			'current_screen',
@@ -277,6 +277,12 @@ class Gdpr_Cookie_Consent {
 			$this->loader->add_action( 'wp_ajax_gcc_clear_schedule_scan', $plugin_admin, 'gdpr_cookie_consent_ajax_clear_schedule_scan',10,1 );
 			// added ajax callback for wizard.
 			$this->loader->add_action( 'wp_ajax_gcc_save_wizard_settings', $plugin_admin, 'gdpr_cookie_consent_ajax_save_wizard_settings', 10, 1 );
+
+			// Onboarding wizard: rendered by the plugin screens, saves its progress and, at the end, the banner over AJAX.
+			require_once GDPR_COOKIE_CONSENT_PLUGIN_PATH . 'admin/class-gdpr-cookie-consent-onboarding-wizard.php';
+			$this->loader->add_action( 'wp_ajax_wplp_wizard_save', 'Gdpr_Cookie_Consent_Onboarding_Wizard', 'ajax_save' );
+			$this->loader->add_action( 'wp_ajax_wplp_wizard_publish', new Gdpr_Cookie_Consent_Onboarding_Wizard( $plugin_admin ), 'ajax_publish' );
+
 			// added ajax for import settings.
 			$this->loader->add_action( 'wp_ajax_gcc_update_imported_settings', $plugin_admin, 'gdpr_cookie_consent_import_settings', 10, 1 );
 
