@@ -208,7 +208,7 @@
     necessary.necessary = true;
   }
 
-  var optoutCategories = cfg.optoutCategories || ["marketing"];
+  var optoutCategories = cfg.optoutCategories || ["marketing", "analytics", "preferences"];
 
   function consentVersion() {
     return Number(cfg.consentVersion) || 1;

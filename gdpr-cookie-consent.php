@@ -10,7 +10,7 @@
  * Plugin Name:       Cookie Banner for GDPR / CCPA - WPLP Cookie Consent
  * Plugin URI:        https://wplegalpages.com/
  * Description:       Cookie Consent will help you put up a subtle banner in the footer of your website to showcase compliance status regarding the EU Cookie law.
- * Version:           4.5.2
+ * Version:           4.5.3
  * Author:            WPLP Compliance Platform
  * Author URI:        https://wplegalpages.com
  * License:           GPLv3
@@ -31,7 +31,7 @@ define( 'GDPR_COOKIE_CONSENT_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 /**
  * Currently plugin version.
  */
-define( 'GDPR_COOKIE_CONSENT_VERSION', '4.5.2' );
+define( 'GDPR_COOKIE_CONSENT_VERSION', '4.5.3' );
 define( 'GDPR_COOKIE_CONSENT_PLUGIN_DEVELOPMENT_MODE', false );
 define( 'GDPR_COOKIE_CONSENT_PLUGIN_BASENAME', plugin_basename( __FILE__ ) );
 define( 'GDPR_COOKIE_CONSENT_PLUGIN_PATH', plugin_dir_path( __FILE__ ) );
@@ -392,16 +392,23 @@ add_action( 'admin_init', 'appwplp_secret_key_version_check' );
 add_action( 'admin_init', 'activation_redirect' );
 
 /**
- * It will redirect to the wizard page after plugin activation.
+ * After activation, the first admin page opens the Cookie Consent section, with the onboarding wizard
+ * unless it was completed before.
+ *
+ * Background requests (AJAX, cron, WP-CLI) leave the redirect for the next page the user opens.
  *
  * @return void
  */
 function activation_redirect() {
-	if ( get_option( 'redirect_after_activation_option', false ) ) {
-		delete_option( 'redirect_after_activation_option' );
-		wp_safe_redirect( admin_url( 'admin.php?page=wplp-dashboard' ) );
-		exit;
+	if ( ! get_option( 'redirect_after_activation_option', false ) || wp_doing_ajax() || wp_doing_cron() || ( defined( 'WP_CLI' ) && WP_CLI ) ) {
+		return;
 	}
+	delete_option( 'redirect_after_activation_option' );
+
+	$wizard_done = class_exists( 'Gdpr_Cookie_Consent_Onboarding_Wizard' ) && 'completed' === Gdpr_Cookie_Consent_Onboarding_Wizard::get_state()['status'];
+	// wplp_wizard opens the wizard even if it was closed before (see Gdpr_Cookie_Consent_Onboarding_Wizard::render()).
+	wp_safe_redirect( admin_url( 'admin.php?page=gdpr-cookie-consent' . ( $wizard_done ? '' : '&wplp_wizard=1' ) ) );
+	exit;
 }
 
 /**
@@ -436,6 +443,8 @@ function uninstall_gdpr_cookie_consent() {
 	delete_option( GDPR_COOKIE_CONSENT_SETTINGS_REVOKE_ICON2 );
 
 	delete_option('gdpr_default_template_object');
+
+	delete_option( 'wplp_onboarding_wizard_gdpr' );
 }
 /**
  * The core plugin class that is used to define internationalization,

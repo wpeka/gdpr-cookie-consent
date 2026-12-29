@@ -172,13 +172,14 @@ class GDPR_Cookie_Consent_Settings {
 	public function is_connected() {
 		$gdpr_connected = $this->get('account', 'connected');
 
-		if ($gdpr_connected) {
-			update_option('gdpr_connected', true);
+		// Store '1' / '' (what true / false are saved as) and only write on change. update_option()
+		// compares strictly, so true/false never matched the stored strings and every call (about
+		// 25 per plugin page load) ran an UPDATE.
+		$gdpr_connected_flag = $gdpr_connected ? '1' : '';
+		if ( get_option( 'gdpr_connected' ) !== $gdpr_connected_flag ) {
+			update_option( 'gdpr_connected', $gdpr_connected_flag );
 		}
-		else{
-			update_option('gdpr_connected', false);
-		}
-		
+
 		return $gdpr_connected;
 	}
 

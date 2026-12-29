@@ -193,10 +193,15 @@ class Gdpr_Cookie_Consent_Public {
 			/**
 			 * Categories a US-law opt-out of sale/sharing (or GPC) denies.
 			 *
+			 * The "Do Not Sell or Share" notice tells visitors it also opts them
+			 * out of analytics cookies, so analytics and preferences are denied
+			 * along with marketing (analytics_storage and personalization_storage
+			 * in Google Consent Mode).
+			 *
 			 * @since 4.5.0
 			 * @param string[] $slugs Category slugs.
 			 */
-			'optoutCategories' => array_values( (array) apply_filters( 'gdprcookieconsent_us_optout_categories', array( 'marketing' ) ) ),
+			'optoutCategories' => array_values( (array) apply_filters( 'gdprcookieconsent_us_optout_categories', array( 'marketing', 'analytics', 'preferences' ) ) ),
 			// Without worldwide targeting the uncached geo endpoint decides whether
 			// the banner (and so blocking) applies to this visitor.
 			'geoTargeted'      => ! $geo['worldwide'],
