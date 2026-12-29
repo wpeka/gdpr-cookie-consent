@@ -3,7 +3,7 @@ Contributors: wplegalpages
 Tags: cookie consent, cookie banner, gdpr, ccpa, cookie notice
 Requires at least: 6.4
 Tested up to: 7.1.3
-Stable tag: 4.5.2
+Stable tag: 4.5.3
 Requires PHP: 7.4
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -324,6 +324,11 @@ No plugin can promise that. WPLP Cookie Consent gives you the tools to collect, 
 11. Consent Log table
 
 == Change Log ==
+
+= 4.5.3 =
+* **New:** Added a guided setup wizard to connect your account, scan your site for cookies, and publish your cookie banner in three steps.
+* **Improvement:** The compliance wizard on the WPLP Compliance Platform is now optional.
+* **Fix:** Opting out under US State Laws now also denies analytics and preference cookies, not just marketing cookies.
 
 = 4.5.2 =
 * **Improvement:** Improved the cookie scanning process to detect more cookies on your site.
