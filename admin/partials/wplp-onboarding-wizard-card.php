@@ -26,7 +26,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		</span>
 
 		<div class="wplp-setup-card-body">
-			<h2 id="wplp-setup-card-title" class="wplp-setup-card-title"><?php esc_html_e( 'Your WPLP Cookie Consent setup isn’t complete', 'gdpr-cookie-consent' ); ?></h2>
+			<h2 id="wplp-setup-card-title" class="wplp-setup-card-title"><?php esc_html_e( 'Finish setting up WPLP Cookie Consent', 'gdpr-cookie-consent' ); ?></h2>
 			<p class="wplp-setup-card-text"><?php esc_html_e( 'You left the setup before it was finished. Complete the remaining steps to get WPLP Cookie Consent fully set up on your site.', 'gdpr-cookie-consent' ); ?></p>
 
 			<?php // The same markup rules as the wizard's stepper: aria-current is the current step, data-skipped the steps skipped without a connection. ?>
