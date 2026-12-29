@@ -477,12 +477,18 @@ class Gdpr_Cookie_Consent_Onboarding_Wizard {
 				$law = 'gdpr';
 			}
 		}
+		// Auto mode resolves the law per visitor. The stored one only applies if auto stops working
+		// (account disconnected, plan lapsed), so keep it opt-in.
+		if ( 'auto' === $law_mode ) {
+			$law = 'gdpr';
+		}
 
 		$options  = Gdpr_Cookie_Consent::gdpr_get_settings();
 		$old_mode = get_option( 'gdpr_law_selection_mode', 'manual' );
 		// The banner texts depend on the law and the language: translate them again if either changed,
 		// as the settings page does. Unchanged, any texts the user edited stay as they are.
-		$translate = $options['cookie_usage_for'] !== $law || ( $options['lang_selected'] ?? 'en' ) !== $language || $old_mode !== $law_mode;
+		// In auto mode the stored law is only a fallback, so a change to it doesn't count.
+		$translate = ( 'auto' !== $law_mode && $options['cookie_usage_for'] !== $law ) || ( $options['lang_selected'] ?? 'en' ) !== $language || $old_mode !== $law_mode;
 
 		$options['cookie_usage_for'] = $law;
 		$options['lang_selected']    = $language;

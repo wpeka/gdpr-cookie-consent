@@ -5507,7 +5507,8 @@ class Gdpr_Cookie_Consent_Admin {
 
 			$the_options['is_on']                              = isset( $_POST['gcc-cookie-enable'] ) && ( true === $_POST['gcc-cookie-enable'] || 'true' === $_POST['gcc-cookie-enable'] ) ? 'true' : 'false';
 
-			if ( isset( $_POST['gcc-gdpr-policy'] ) && $the_options['cookie_usage_for'] !== $_POST['gcc-gdpr-policy'] ) {
+			// In auto mode the stored law is only a fallback, so a change to it must not reset the banner texts.
+			if ( 'auto' !== $law_selection_mode && isset( $_POST['gcc-gdpr-policy'] ) && $the_options['cookie_usage_for'] !== $_POST['gcc-gdpr-policy'] ) {
 				$changeLanguage = true;
 			}
 			
@@ -5516,6 +5517,11 @@ class Gdpr_Cookie_Consent_Admin {
 			$the_options['cookie_usage_for']                   = $this->migrate_legacy_law_code( $the_options['cookie_usage_for'] );
 			// Free installs cannot persist a Pro law code, however the POST was built.
 			if ( $is_free_tier && in_array( $the_options['cookie_usage_for'], $this->gdpr_pro_only_law_codes(), true ) ) {
+				$the_options['cookie_usage_for'] = 'gdpr';
+			}
+			// Auto mode resolves the law per visitor. The stored one only applies if auto stops working
+			// (account disconnected, plan lapsed), so keep it opt-in.
+			if ( 'auto' === $law_selection_mode ) {
 				$the_options['cookie_usage_for'] = 'gdpr';
 			}
 			$the_options['cookie_bar_as']                      = isset( $_POST['show-cookie-as'] ) ? sanitize_text_field( wp_unslash( $_POST['show-cookie-as'] ) ) : 'banner';
@@ -9900,6 +9906,11 @@ class Gdpr_Cookie_Consent_Admin {
 			}
 			update_option( 'gdpr_law_selection_mode', $law_selection_mode );
 			unset( $the_options['law_selection_mode'] );
+			// Auto mode resolves the law per visitor. The stored one only applies if auto stops working
+			// (account disconnected, plan lapsed), so keep it opt-in.
+			if ( 'auto' === $law_selection_mode ) {
+				$the_options['cookie_usage_for'] = 'gdpr';
+			}
 			if ( isset( $the_options['cookie_usage_for'] ) ) {
 				switch ( $the_options['cookie_usage_for'] ) {
 					case 'both':
