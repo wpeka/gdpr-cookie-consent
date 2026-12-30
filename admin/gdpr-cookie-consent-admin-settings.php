@@ -5428,10 +5428,10 @@ $remaining_percentage_scan_limit = ( get_option( 'gdpr_no_of_page_scan' ) / $tot
 						<c-card-body v-show="active_default_multiple_legislation === 'ccpa'">
 
 									<c-card  v-show="is_us_state_laws">
-								<c-card-header class="gdpr-cookie-consent-design-subheading"><?php esc_html_e( 'Save Prefernces Button', 'gdpr-cookie-consent' ); ?></c-card-header>
+								<c-card-header class="gdpr-cookie-consent-design-subheading"><?php esc_html_e( 'Save Preferences Button', 'gdpr-cookie-consent' ); ?></c-card-header>
 								<c-card-body>
 									<c-row>
-										<c-col class="col-sm-4"><label><?php esc_html_e( 'Save Prefernces Button Settings', 'gdpr-cookie-consent' ); ?></label></c-col>
+										<c-col class="col-sm-4"><label><?php esc_html_e( 'Save Preferences Button Settings', 'gdpr-cookie-consent' ); ?></label></c-col>
 										<c-col class="col-sm-8">
 											<c-button class="gdpr-configure-button" @click="confirm_button_popup=true">
 												<span>
@@ -5443,14 +5443,14 @@ $remaining_percentage_scan_limit = ( get_option( 'gdpr_no_of_page_scan' ) / $tot
 									</c-row>
 									<div class="opt-out-link-container">
 									<c-modal
-										title="Save Prefernces Button"
+										title="Save Preferences Button"
 										:show.sync="confirm_button_popup"
 										size="lg"
 										:close-on-backdrop="closeOnBackdrop"
 										:centered="centered"
 									>
 									<div class="optout-settings-tittle-bar">
-											<div class="optout-setting-tittle"><?php esc_html_e( 'Save Prefernces Button', 'gdpr-cookie-consent' ); ?></div>
+											<div class="optout-setting-tittle"><?php esc_html_e( 'Save Preferences Button', 'gdpr-cookie-consent' ); ?></div>
 											<img @click="confirm_button_popup=false" class="add-new-entry-img" src="<?php echo esc_url( GDPR_COOKIE_CONSENT_PLUGIN_URL ) . 'admin/images/cancel.svg'; ?>" alt="Add new entry logo">
 											</div>
 										<c-row class="gdpr-label-row">
@@ -6038,10 +6038,10 @@ $remaining_percentage_scan_limit = ( get_option( 'gdpr_no_of_page_scan' ) / $tot
 						</c-card-body>
 					</c-card>
 					<c-card  v-show="is_auto_mode || is_us_state_laws">
-						<c-card-header class="gdpr-cookie-consent-design-subheading"><?php esc_html_e( 'Save Prefernces Button', 'gdpr-cookie-consent' ); ?></c-card-header>
+						<c-card-header class="gdpr-cookie-consent-design-subheading"><?php esc_html_e( 'Save Preferences Button', 'gdpr-cookie-consent' ); ?></c-card-header>
 						<c-card-body>
 							<c-row class="privacy-policy-row">
-								<c-col class="col-sm-5"><label><?php esc_html_e( 'Save Prefernces Button Settings', 'gdpr-cookie-consent' ); ?></label></c-col>
+								<c-col class="col-sm-5"><label><?php esc_html_e( 'Save Preferences Button Settings', 'gdpr-cookie-consent' ); ?></label></c-col>
 									<c-col class="col-sm-6">
 										<c-input
 											name="button_confirm_text_field1"
@@ -6339,10 +6339,10 @@ $remaining_percentage_scan_limit = ( get_option( 'gdpr_no_of_page_scan' ) / $tot
 					</c-card-body>
 				</c-card>
 				<c-card  v-show="is_auto_mode || is_us_state_laws">
-					<c-card-header class="gdpr-cookie-consent-design-subheading"><?php esc_html_e( 'Save Prefernces Button', 'gdpr-cookie-consent' ); ?></c-card-header>
+					<c-card-header class="gdpr-cookie-consent-design-subheading"><?php esc_html_e( 'Save Preferences Button', 'gdpr-cookie-consent' ); ?></c-card-header>
 					<c-card-body>
 						<c-row class="privacy-policy-row">
-							<c-col class="col-sm-5"><label><?php esc_html_e( 'Save Prefernces Button Settings', 'gdpr-cookie-consent' ); ?></label></c-col>
+							<c-col class="col-sm-5"><label><?php esc_html_e( 'Save Preferences Button Settings', 'gdpr-cookie-consent' ); ?></label></c-col>
 							<c-col class="col-sm-6">
 								<label
 									for="button_confirm_text_field2"
@@ -8405,7 +8405,7 @@ $remaining_percentage_scan_limit = ( get_option( 'gdpr_no_of_page_scan' ) / $tot
 						>
 						<div class="optout-settings-tittle-bar">
 							<div class="optout-setting-tittle">
-								<?php esc_html_e( 'Save Prefernces Button', 'gdpr-cookie-consent' ); ?>
+								<?php esc_html_e( 'Save Preferences Button', 'gdpr-cookie-consent' ); ?>
 							</div>
 
 							<img
@@ -10794,7 +10794,7 @@ $remaining_percentage_scan_limit = ( get_option( 'gdpr_no_of_page_scan' ) / $tot
 								>
 								<div class="optout-settings-tittle-bar">
 									<div class="optout-setting-tittle">
-										<?php esc_html_e( 'Save Prefernces Button', 'gdpr-cookie-consent' ); ?>
+										<?php esc_html_e( 'Save Preferences Button', 'gdpr-cookie-consent' ); ?>
 									</div>
 
 									<img

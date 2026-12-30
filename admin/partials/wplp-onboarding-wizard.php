@@ -109,8 +109,8 @@ $wplp_wizard_icon_crown = '<svg width="16" height="16" viewBox="0 0 640 640" fil
 					<?php // Both sets are printed: the account can connect without a reload, and Back can return here. ?>
 					<div class="wplp-wizard-actions">
 						<button type="button" class="wplp-wizard-btn wplp-wizard-btn-primary" data-goto="scan" data-when="connected"<?php echo $is_connected ? '' : ' hidden'; ?>><?php esc_html_e( 'Continue', 'gdpr-cookie-consent' ); ?></button>
-						<?php // .gdpr-dashboard-start-auth: admin-revamp.js runs the existing sign-in. ?>
-						<button type="button" class="wplp-wizard-btn wplp-wizard-btn-primary wplp-wizard-connect gdpr-dashboard-start-auth" data-when="disconnected"<?php echo $is_connected ? ' hidden' : ''; ?>><?php esc_html_e( 'Connect your WPLP account', 'gdpr-cookie-consent' ); ?></button>
+						<?php // .gdpr-dashboard-start-auth: admin-revamp.js runs the existing sign-in. .gdpr-signup makes it open the signup page, which links to login; the login page doesn't link to signup. ?>
+						<button type="button" class="wplp-wizard-btn wplp-wizard-btn-primary wplp-wizard-connect gdpr-dashboard-start-auth gdpr-signup" data-when="disconnected"<?php echo $is_connected ? ' hidden' : ''; ?>><?php esc_html_e( 'Connect your WPLP account', 'gdpr-cookie-consent' ); ?></button>
 						<button type="button" class="wplp-wizard-btn wplp-wizard-btn-link wplp-wizard-skip" data-when="disconnected"<?php echo $is_connected ? ' hidden' : ''; ?>><?php esc_html_e( 'Skip for now', 'gdpr-cookie-consent' ); ?></button>
 					</div>
 				</div>
