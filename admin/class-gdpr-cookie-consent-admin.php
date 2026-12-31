@@ -746,7 +746,10 @@ class Gdpr_Cookie_Consent_Admin {
 				delete_option( 'gdpr_admin_modules' );
 				delete_option( 'gdpr_public_modules' );
 				delete_option( 'gdpr_version_number' );
-				delete_option( '	analytics_activation_redirect_gdpr-cookie-consent' );
+				// With gdpr_version_number, how the onboarding wizard tells an existing site from a new one.
+				delete_option( 'my_plugin_version' );
+				delete_option( 'wplp_onboarding_wizard_gdpr' );
+				delete_option( 'analytics_activation_redirect_gdpr-cookie-consent' );
 				delete_option( 'wpl_logs_admin' );
 				delete_option( 'wpl_datarequests_db_version' );
 				delete_option( 'wpl_cl_decline' );
@@ -4416,6 +4419,22 @@ class Gdpr_Cookie_Consent_Admin {
 		);
 		$readmore_pages = get_pages( $args );
 		return apply_filters( 'gdprcookieconsent_readmore_pages', $readmore_pages );
+	}
+
+	/**
+	 * Returns button sizes, for the settings page shown with old versions of the Pro plugin.
+	 *
+	 * @since 1.0
+	 * @return array
+	 */
+	public function get_button_sizes() {
+		$sizes = array(
+			__( 'Large', 'gdpr-cookie-consent' )  => 'large',
+			__( 'Medium', 'gdpr-cookie-consent' ) => 'medium',
+			__( 'Small', 'gdpr-cookie-consent' )  => 'small',
+		);
+		$sizes = apply_filters( 'gdprcookieconsent_sizes', $sizes );
+		return $sizes;
 	}
 
 	/**
@@ -9089,7 +9108,7 @@ class Gdpr_Cookie_Consent_Admin {
 		 * Total No of scanned cookies.
 		 */
 		if ( ! empty( $cookie_scan_settings ) ) {
-			$total_no_of_found_cookies = $cookie_scan_settings['scan_cookie_list']['total'];
+			$total_no_of_found_cookies = self::get_consent_proof_cookie_list()['total'];
 		} else {
 			$total_no_of_found_cookies = 0;
 		}
@@ -9208,7 +9227,7 @@ class Gdpr_Cookie_Consent_Admin {
 		 * Total No of scanned cookies.
 		 */
 		if ( ! empty( $cookie_scan_settings ) ) {
-			$total_no_of_found_cookies = $cookie_scan_settings['scan_cookie_list']['total'];
+			$total_no_of_found_cookies = self::get_consent_proof_cookie_list()['total'];
 		} else {
 			$total_no_of_found_cookies = 0;
 		}
@@ -12291,17 +12310,10 @@ public function gdpr_support_request_handler() {
 		global $wpdb;
 		$custom_cookies_list = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM `' . $wpdb->prefix . 'gdpr_cookie_post_cookies` ORDER BY id_gdpr_cookie_post_cookies DESC'), ARRAY_A );
 
-		$cookies_table          = $wpdb->prefix . 'wpl_cookie_scan_cookies';
 		$cookie_scan            = $wpdb->prefix . 'wpl_cookie_scan';
 		$advanced_scripts_table = $wpdb->prefix . 'wpl_cookie_scripts';
 
-		$scanned_cookies = $wpdb->get_results(
-			$wpdb->prepare(
-				'SELECT id_wpl_cookie_scan_cookies, name, domain, duration, type, category, category_id, description FROM %i ORDER BY id_wpl_cookie_scan_cookies DESC',
-				$cookies_table
-			),
-			ARRAY_A
-		);
+		$scanned_cookies = ( new Gdpr_Cookie_Consent_Cookie_Scanner() )->get_scan_cookie_list( 0, 0 )['data'];
 
 		$cookie_scan_list = $wpdb->get_results(
 			$wpdb->prepare(
@@ -13451,11 +13463,13 @@ public function gdpr_support_request_handler() {
 				'code'    => 400,
 			);
 		}
+		$cookie_id = $wpdb->insert_id; // Before the action, which may insert rows of its own.
+		do_action( 'gdpr_cookie_consent_scan_data_changed' );
 
 		return array(
 			'status'  => 'success',
 			'message' => __( 'Cookie Saved Successfully!!!', 'gdpr-cookie-consent' ),
-			'cookie_id'=> $wpdb -> insert_id,
+			'cookie_id'=> $cookie_id,
 			'code'    => 201,
 		);
 	}
@@ -13561,6 +13575,7 @@ public function gdpr_support_request_handler() {
 				'code'    => 400,
 			);
 		}
+		do_action( 'gdpr_cookie_consent_scan_data_changed' );
 
 		return array(
 			'status'  => 'success',
@@ -13651,6 +13666,7 @@ public function gdpr_support_request_handler() {
 
 		$cleared        = $wpdb->query( $wpdb->prepare( 'TRUNCATE TABLE %i', $post_cookies_table ) );
 		$cleared_custom = $wpdb->query( $wpdb->prepare( 'TRUNCATE TABLE %i', $post_custom_cookies_table ) );
+		do_action( 'gdpr_cookie_consent_scan_data_changed' );
 
 		if ( ! $cleared || !$cleared_custom) {
 			return array(
@@ -14069,15 +14085,10 @@ public function gdpr_support_request_handler() {
 				200
 			);
 		}
-		global $wpdb;
-
-		$cookies_table = $wpdb->prefix . 'wpl_cookie_scan_cookies';
-		$total_cookies = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', $cookies_table ) );
-
 		return new WP_REST_Response(
 			array(
 				'message' => 'Scanning Completed',
-				'number_of_cookies' => $total_cookies
+				'number_of_cookies' => self::get_consent_proof_cookie_list()['total'],
 			),
 			200
 		);

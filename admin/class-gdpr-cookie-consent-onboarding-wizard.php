@@ -20,12 +20,18 @@ class Gdpr_Cookie_Consent_Onboarding_Wizard {
 	const OPTION = 'wplp_onboarding_wizard_gdpr';
 
 	/**
+	 * The first release with the wizard. A site that ran an older one is an existing site.
+	 */
+	const FIRST_VERSION = '4.5.3';
+
+	/**
 	 * The only screen where the wizard opens by itself.
 	 */
 	const AUTO_OPEN_PAGE = 'gdpr-cookie-consent';
 
 	/**
-	 * Every status. 'not_started' and 'in_progress' open the wizard by itself. Only ajax_publish() sets 'completed'.
+	 * Every status. 'not_started' and 'in_progress' open the wizard by itself. Only ajax_publish() and
+	 * check_existing_site() set 'completed'.
 	 */
 	const STATUSES = array( 'not_started', 'in_progress', 'dismissed', 'completed' );
 
@@ -152,7 +158,7 @@ class Gdpr_Cookie_Consent_Onboarding_Wizard {
 	/**
 	 * Saved progress, with defaults for a fresh install and anything invalid.
 	 *
-	 * @return array { status, current_step, updated_at, and banner_style once published }
+	 * @return array { status, current_step, updated_at, existing once check_existing_site() has run, and banner_style once published }
 	 */
 	public static function get_state() {
 		$stored = get_option( self::OPTION );
@@ -173,6 +179,47 @@ class Gdpr_Cookie_Consent_Onboarding_Wizard {
 		}
 
 		return $state;
+	}
+
+	/**
+	 * Finds out, once per site, whether the plugin was already in use before the wizard existed, and saves it
+	 * as 'existing'. An existing site with a connected account is already set up, so its wizard is marked completed.
+	 *
+	 * Hooked to admin_init before priority 5, where Gdpr_Cookie_Consent_Admin::admin_init() overwrites
+	 * gdpr_version_number. That happens on AJAX requests too, so this can't skip them.
+	 *
+	 * Once only: an existing site can connect its account in the wizard's first step, and must still get the
+	 * other steps after the page reloads.
+	 *
+	 * @return void
+	 */
+	public static function check_existing_site() {
+		$state = self::get_state();
+		if ( 'completed' === $state['status'] || isset( $state['existing'] ) ) {
+			return;
+		}
+
+		require_once GDPR_COOKIE_CONSENT_PLUGIN_PATH . 'includes/settings/class-gdpr-cookie-consent-settings.php';
+		$is_connected = filter_var( ( new GDPR_Cookie_Consent_Settings() )->get( 'account', 'connected' ), FILTER_VALIDATE_BOOLEAN );
+
+		// my_plugin_version is the first version from 4.3.5 on that the site ran, gdpr_version_number the last one.
+		$last_version  = get_option( 'gdpr_version_number' );
+		$first_version = get_option( 'my_plugin_version', $last_version );
+
+		// Sites from before 4.3.5 lost both when they updated to 4.5.3. There, a connection without any wizard
+		// progress is an older one, as connecting in the wizard saves progress.
+		$state['existing'] = ( $first_version && version_compare( $first_version, self::FIRST_VERSION, '<' ) )
+			|| ( self::FIRST_VERSION === $last_version && $is_connected && ! $state['updated_at'] );
+		if ( $state['existing'] && $is_connected ) {
+			$state['status']     = 'completed';
+			$state['updated_at'] = time();
+		}
+		if ( ! update_option( self::OPTION, $state, false ) ) {
+			// Another request saved the same answer first. WordPress then keeps the old value cached, and this
+			// page would still show the wizard.
+			wp_cache_delete( self::OPTION, 'options' );
+			wp_cache_delete( 'notoptions', 'options' );
+		}
 	}
 
 	/**

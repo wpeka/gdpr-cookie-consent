@@ -87,6 +87,7 @@ class Gdpr_Cookie_Consent_Cookie_Custom_Ajax extends Gdpr_Cookie_Consent_Cookie_
 			);
 			$insert_status      = $wpdb->insert( $post_cookies_table, $data_arr ); // db call ok; no-cache ok.
 			if ( $insert_status ) {
+				do_action( 'gdpr_cookie_consent_scan_data_changed' );
 				$out['response'] = true;
 				$out['message']  = __( 'Cookie added successfully', 'gdpr-cookie-consent' );
 			}
@@ -185,6 +186,7 @@ class Gdpr_Cookie_Consent_Cookie_Custom_Ajax extends Gdpr_Cookie_Consent_Cookie_
 			$post_cookies_table = $wpdb->prefix . $this->post_cookies_table;
 			$delete_status      = $wpdb->delete( $post_cookies_table, array( 'id_gdpr_cookie_post_cookies' => $cookie_id ) ); // db call ok; no-cache ok.
 			if ( $delete_status ) {
+				do_action( 'gdpr_cookie_consent_scan_data_changed' );
 				$out['response'] = true;
 				$out['message']  = __( 'Cookie deleted successfully', 'gdpr-cookie-consent' );
 			}
