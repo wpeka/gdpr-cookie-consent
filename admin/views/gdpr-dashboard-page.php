@@ -59,7 +59,7 @@ $class_for_card_body_blur_content = $is_user_connected ? '' : 'gdpr-body-blur-ba
  * Total No of scanned cookies.
  */
 if ( ! empty( $cookie_scan_settings ) ) {
-	$total_no_of_found_cookies = $cookie_scan_settings['scan_cookie_list']['total'];
+	$total_no_of_found_cookies = Gdpr_Cookie_Consent_Admin::get_consent_proof_cookie_list()['total'];
 } else {
 	$total_no_of_found_cookies = 0;
 }

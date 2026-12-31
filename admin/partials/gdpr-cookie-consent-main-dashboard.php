@@ -588,7 +588,7 @@ $total_steps = 2;
 																			</svg>
 																		</div>
 																	<p>
-																		<?php esc_html_e(" You’ll get a detailed cookie report, category breakdown and recommendations to stay fully complaint.", 'gdpr-cookie-consent' ); 
+																		<?php esc_html_e(" You’ll get a detailed cookie report, category breakdown and recommendations to stay fully compliant.", 'gdpr-cookie-consent' ); 
 																		?>
 																	</p>
 																</div>
@@ -1005,7 +1005,7 @@ $total_steps = 2;
 																			</svg>
 																		</div>
 																	<p>
-																		<?php esc_html_e(" You’ll get a detailed cookie report, category breakdown and recommendations to stay fully complaint.", 'gdpr-cookie-consent' ); 
+																		<?php esc_html_e(" You’ll get a detailed cookie report, category breakdown and recommendations to stay fully compliant.", 'gdpr-cookie-consent' ); 
 																		?>
 																	</p>
 																</div>

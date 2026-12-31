@@ -85,7 +85,7 @@ class Gdpr_Cookie_Consent {
 		if ( defined( 'GDPR_COOKIE_CONSENT_VERSION' ) ) {
 			$this->version = GDPR_COOKIE_CONSENT_VERSION;
 		} else {
-			$this->version = '4.5.3';
+			$this->version = '4.5.4';
 		}
 		add_action(
 			'current_screen',
@@ -280,6 +280,8 @@ class Gdpr_Cookie_Consent {
 
 			// Onboarding wizard: rendered by the plugin screens, saves its progress and, at the end, the banner over AJAX.
 			require_once GDPR_COOKIE_CONSENT_PLUGIN_PATH . 'admin/class-gdpr-cookie-consent-onboarding-wizard.php';
+			// Before $plugin_admin->admin_init() (5), which overwrites the version this reads.
+			$this->loader->add_action( 'admin_init', 'Gdpr_Cookie_Consent_Onboarding_Wizard', 'check_existing_site', 1 );
 			$this->loader->add_action( 'wp_ajax_wplp_wizard_save', 'Gdpr_Cookie_Consent_Onboarding_Wizard', 'ajax_save' );
 			$this->loader->add_action( 'wp_ajax_wplp_wizard_publish', new Gdpr_Cookie_Consent_Onboarding_Wizard( $plugin_admin ), 'ajax_publish' );
 
