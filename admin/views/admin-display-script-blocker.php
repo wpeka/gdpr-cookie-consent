@@ -72,6 +72,6 @@ $script_blocker_sub_tab = apply_filters( 'gdprcookieconsent_script_blocker_sub_t
 		</div>
 	</div>
 	<?php
-	require plugin_dir_path( __FILE__ ) . 'admin-displays-saave-button.php';
+	require plugin_dir_path( __FILE__ ) . 'admin-display-save-button.php';
 	?>
 </div>
