@@ -42,21 +42,13 @@ function gdpr_cookie_consent_push_other_cookie_plugin_active() {
 function gdpr_cookie_consent_dashboard_push_data() {
 	global $wpdb;
 
-	$scan_table    = $wpdb->prefix . 'wpl_cookie_scan';
-	$cookies_table = $wpdb->prefix . 'wpl_cookie_scan_cookies';
-
+	$scan_table     = $wpdb->prefix . 'wpl_cookie_scan';
 	$last_scan_time = null;
-	$total_cookies  = 0;
 
 	// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 	if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $scan_table ) ) === $scan_table ) {
-		// Same rows the dashboard endpoint uses: latest scan of any status for the time,
-		// latest completed scan for the cookie count.
+		// Same as the dashboard endpoint: latest scan of any status.
 		$last_scan_time = $wpdb->get_var( "SELECT created_at FROM `$scan_table` ORDER BY id_wpl_cookie_scan DESC LIMIT 1" );
-		$latest_scan_id = (int) $wpdb->get_var( "SELECT id_wpl_cookie_scan FROM `$scan_table` WHERE status = '2' ORDER BY created_at DESC, id_wpl_cookie_scan DESC LIMIT 1" );
-		if ( $latest_scan_id && $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $cookies_table ) ) === $cookies_table ) {
-			$total_cookies = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(id_wpl_cookie_scan_cookies) FROM `$cookies_table` WHERE id_wpl_cookie_scan = %d", $latest_scan_id ) );
-		}
 	}
 	// phpcs:enable
 
@@ -66,7 +58,7 @@ function gdpr_cookie_consent_dashboard_push_data() {
 
 	return array(
 		'last_scan_time'                   => $last_scan_time,
-		'total_no_of_found_cookies'        => $total_cookies,
+		'total_no_of_found_cookies'        => Gdpr_Cookie_Consent_Admin::get_consent_proof_cookie_list()['total'],
 		'total_scanned_pages'              => get_option( 'gdpr_last_scan' ) . ' Pages',
 		'schedule_scan_when'               => is_array( $schedule_data ) && isset( $schedule_data['schedule_scan_when'] ) ? $schedule_data['schedule_scan_when'] : null,
 		'is_user_connected'                => is_array( $app_settings ) && ! empty( $app_settings['account']['connected'] ),
@@ -109,5 +101,5 @@ function gdpr_cookie_consent_queue_push_on_plugin_toggle( $plugin ) {
 }
 add_action( 'activated_plugin', 'gdpr_cookie_consent_queue_push_on_plugin_toggle' );
 add_action( 'deactivated_plugin', 'gdpr_cookie_consent_queue_push_on_plugin_toggle' );
-// Scan finished / timed out / cookies cleared: called from the cookie scanner.
+// Scan finished / timed out, cookies cleared, custom cookie added or deleted.
 add_action( 'gdpr_cookie_consent_scan_data_changed', 'gdpr_cookie_consent_queue_dashboard_push' );
