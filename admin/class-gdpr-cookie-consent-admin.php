@@ -749,7 +749,7 @@ class Gdpr_Cookie_Consent_Admin {
 				// With gdpr_version_number, how the onboarding wizard tells an existing site from a new one.
 				delete_option( 'my_plugin_version' );
 				delete_option( 'wplp_onboarding_wizard_gdpr' );
-				delete_option( '	analytics_activation_redirect_gdpr-cookie-consent' );
+				delete_option( 'analytics_activation_redirect_gdpr-cookie-consent' );
 				delete_option( 'wpl_logs_admin' );
 				delete_option( 'wpl_datarequests_db_version' );
 				delete_option( 'wpl_cl_decline' );
